@@ -1,0 +1,281 @@
+if not SERVER then return end
+
+ACE_ACF_Profile = ACE_ACF_Profile or {}
+
+local Profile = ACE_ACF_Profile
+local Store
+local HOOK_PREFIX = "ACE_ACF_Profile."
+local CONTROL_FILE = "ace_acf_profile_control.json"
+local ACK_FILE = "ace_acf_profile_ack.json"
+local OUTPUT_DIR = "ace_acf_profiles"
+local GPROFILER_INSTALL_VERSION = "v2.1.0"
+local SAMPLE_HOOK = HOOK_PREFIX .. "Sample"
+
+local EVENT_HOOKS = {
+
+	"ACF_OnDamageEntity", "ACF_PreFireWeapon", "ACF_OnLaunchMissile", "ACF_BulletDamage",
+	"cfw.contraption.created", "cfw.contraption.entityAdded", "cfw.contraption.entityRemoved",
+	"cfw.contraption.split", "cfw.contraption.merged", "cfw.contraption.removed",
+	"OnEntityCreated", "EntityRemoved", "EntityTakeDamage"
+}
+
+local function percentile(values, fraction)
+	if #values == 0 then return 0 end
+	table.sort(values)
+	local index = math.max(1, math.ceil(#values * fraction))
+	return values[index]
+end
+
+local function slug(value)
+	return string.gsub(tostring(value), "[^%w_.-]", "_")
+end
+
+local function class_counts()
+	local counts = {}
+	for _, ent in ipairs(ents.GetAll()) do
+		local class = ent:GetClass()
+		if string.StartWith(class, "acf_") or string.StartWith(class, "ace_") then
+			counts[class] = (counts[class] or 0) + 1
+		end
+	end
+	return counts
+end
+
+local function write_result(result)
+	file.CreateDir(OUTPUT_DIR)
+	local id = slug(result.id or ("profile_" .. os.time()))
+	file.Write(OUTPUT_DIR .. "/" .. id .. ".json", util.TableToJSON(result, true))
+end
+
+local function write_ack(payload)
+	file.Write(ACK_FILE, util.TableToJSON(payload, false))
+end
+
+local function mounted_backend()
+	if ACE and isfunction(ACE.PerformHitResolution) then return "ace" end
+	if ACF and istable(ACF.Ballistics) then return "acf" end
+	return "unknown"
+end
+
+local function remove_hooks()
+	hook.Remove("Tick", SAMPLE_HOOK)
+	for _, event_name in ipairs(EVENT_HOOKS) do
+		hook.Remove(event_name, HOOK_PREFIX .. event_name)
+	end
+end
+
+local function stop(reason)
+	if not Profile.active then return false end
+	remove_hooks()
+	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
+
+	local runtime = Profile.runtime
+	for name, state in pairs(runtime.attribution or {}) do
+		if state == "started" then
+			local profiler = GProfiler.Profilers.Get(name)
+			if profiler then
+				if profiler.OnStop then profiler.OnStop("Server", Entity(0)) end
+				profiler.Store:Stop("Server", Entity(0))
+				runtime.attribution[name] = "stopped"
+			end
+		end
+	end
+	local started = runtime.started_at
+	local elapsed = SysTime() - started
+	local result = {
+		schema = 1,
+		id = runtime.id,
+		backend = runtime.backend,
+		backend_detected = mounted_backend(),
+		candidate_id = runtime.candidate_id,
+		control_nonce = runtime.control_nonce,
+		scenario = runtime.scenario,
+		started_at = started,
+		started_at_unix = runtime.started_unix,
+		elapsed_seconds = elapsed,
+		reason = reason or "manual",
+		server = {
+			tick_interval = engine.TickInterval(),
+			map = game.GetMap(),
+			gprofiler = GProfiler ~= nil,
+		gprofiler_version = GProfiler and GPROFILER_INSTALL_VERSION or nil
+		},
+		attribution = runtime.attribution,
+		samples = runtime.samples,
+		tick_deltas = runtime.tick_deltas,
+		events = runtime.events,
+		entity_counts = class_counts(),
+		summary = {
+			samples = #runtime.samples,
+			frametime_p50 = percentile(runtime.frame_times, 0.50),
+			frametime_p95 = percentile(runtime.frame_times, 0.95),
+			frametime_p99 = percentile(runtime.frame_times, 0.99),
+			tick_delta_p95_ms = percentile(runtime.tick_deltas, 0.95) * 1000,
+			sample_cost_p95_us = percentile(runtime.sample_costs, 0.95) * 1000000
+		}
+	}
+
+	Profile.last_result = result
+	Profile.active = false
+	Store:Stop("Server")
+	Store:SetData("Server", result)
+	write_result(result)
+	return true
+end
+
+local function start(backend, scenario, duration, sample_every)
+	if backend ~= "ace" and backend ~= "acf" then return false, "backend must be ace or acf" end
+	if not Store then return false, "GProfiler has not loaded" end
+	local detected = mounted_backend()
+	if detected ~= backend then return false, "mounted backend is " .. detected end
+	if Profile.active then return false, "profile already active" end
+	if not Store:Start("Server", Entity(0)) then return false, "GProfiler store is busy" end
+
+	local id = string.format("%s_%s_%d", backend, slug(scenario), os.time())
+	Profile.runtime = {
+		id = id,
+		backend = backend,
+		scenario = scenario,
+		candidate_id = Profile.pending_candidate_id or (backend .. ":" .. scenario),
+		control_nonce = Profile.pending_nonce,
+		started_at = SysTime(),
+		started_unix = os.time(),
+		last_sample = SysTime(),
+		last_tick = SysTime(),
+		sequence = 0,
+		sample_every = math.max(1, tonumber(sample_every) or 6),
+		warmup = math.max(0, tonumber(Profile.pending_warmup) or 0),
+		samples = {},
+		frame_times = {},
+		sample_costs = {},
+		tick_deltas = {},
+		events = {},
+		attribution = {}
+	}
+	Profile.active = true
+	for _, name in ipairs(Profile.pending_attribution or {}) do
+		local profiler = GProfiler.Profilers.Get(name)
+		if profiler and profiler.Store and not profiler.Store:IsActive("Server") then
+			profiler.Store:Start("Server", Entity(0))
+			if profiler.OnStart then profiler.OnStart("Server", Entity(0)) end
+			runtime.attribution[name] = "started"
+		else
+			runtime.attribution[name] = "unavailable"
+		end
+	end
+
+	hook.Add("Tick", SAMPLE_HOOK, function()
+		local runtime = Profile.runtime
+		runtime.sequence = runtime.sequence + 1
+		local tick_now = SysTime()
+		runtime.tick_deltas[#runtime.tick_deltas + 1] = tick_now - runtime.last_tick
+		runtime.last_tick = tick_now
+		if runtime.sequence % runtime.sample_every ~= 0 then return end
+		if SysTime() - runtime.started_at < runtime.warmup then return end
+		local started_at = SysTime()
+		local now = CurTime()
+		local frame_time = FrameTime()
+		runtime.frame_times[#runtime.frame_times + 1] = frame_time
+		runtime.samples[#runtime.samples + 1] = {
+			sequence = runtime.sequence,
+			curtime = now,
+			walltime = SysTime(),
+			frame_time = frame_time,
+			players = #player.GetAll(),
+			entities = #ents.GetAll()
+		}
+		runtime.sample_costs[#runtime.sample_costs + 1] = SysTime() - started_at
+	end)
+
+	for _, event_name in ipairs(EVENT_HOOKS) do
+		hook.Add(event_name, HOOK_PREFIX .. event_name, function()
+			local events = Profile.runtime.events
+			events[event_name] = (events[event_name] or 0) + 1
+		end)
+	end
+
+	if duration and tonumber(duration) and tonumber(duration) > 0 then
+		timer.Create(HOOK_PREFIX .. "AutoStop", tonumber(duration), 1, function() stop("duration") end)
+	end
+	return true
+end
+
+local function mark(name, amount)
+	if not Profile.active then return false end
+	local events = Profile.runtime.events
+	events[name] = (events[name] or 0) + (tonumber(amount) or 1)
+	return true
+end
+
+local function handle_control()
+	if not file.Exists(CONTROL_FILE, "DATA") then return end
+	local raw = file.Read(CONTROL_FILE, "DATA")
+	file.Delete(CONTROL_FILE)
+	local command = util.JSONToTable(raw or "")
+	if not istable(command) then return end
+
+	if command.op == "start" then
+		Profile.pending_candidate_id = command.candidate_id
+		Profile.pending_warmup = command.warmup
+		Profile.pending_attribution = command.attribution or {}
+		Profile.pending_nonce = command.nonce
+		local ok, err = start(command.backend, command.scenario or "manual", command.duration, command.sample_every)
+		write_ack({ op = "start", ok = ok, error = err, nonce = command.nonce, id = Profile.runtime and Profile.runtime.id })
+	elseif command.op == "stop" then
+		local ok = stop(command.reason or "control")
+		write_ack({ op = "stop", ok = ok, nonce = command.nonce, id = Profile.last_result and Profile.last_result.id })
+	elseif command.op == "mark" then
+		local ok = mark(command.name or "unnamed", command.amount)
+		write_ack({ op = "mark", ok = ok, nonce = command.nonce })
+	end
+end
+
+local function console_only(ply)
+	return not IsValid(ply)
+end
+
+timer.Create(HOOK_PREFIX .. "Control", 0.25, 0, handle_control)
+
+hook.Add("ShutDown", HOOK_PREFIX .. "Shutdown", function()
+	timer.Remove(HOOK_PREFIX .. "Control")
+	if Profile.active then stop("shutdown") end
+end)
+
+concommand.Add("ace_acf_profile_start", function(ply, _, args)
+	if not console_only(ply) then return end
+	local ok, err = start(args[1], args[2] or "manual", args[3], args[4])
+	print(string.format("[ACE/ACF profiler] start=%s%s", tostring(ok), err and (" error=" .. err) or ""))
+end)
+
+concommand.Add("ace_acf_profile_stop", function(ply, _, args)
+	if not console_only(ply) then return end
+	print(string.format("[ACE/ACF profiler] stop=%s", tostring(stop(args[1] or "manual"))))
+end)
+
+concommand.Add("ace_acf_profile_mark", function(ply, _, args)
+	if not console_only(ply) then return end
+	print(string.format("[ACE/ACF profiler] mark=%s", tostring(mark(args[1] or "unnamed", args[2]))))
+end)
+
+concommand.Add("ace_acf_profile_dump", function(ply)
+	if not console_only(ply) then return end
+	if Profile.last_result then write_result(Profile.last_result) end
+	print("[ACE/ACF profiler] last result written")
+end)
+
+local function register_profiler()
+	if Store or not GProfiler or not GProfiler.Profilers then return end
+	Store = GProfiler.Profilers.Register("ACE/ACF Scenario", {
+		Realms = { "Server" },
+		ServerOnly = true,
+		OnStart = function() end,
+		OnStop = function() end,
+		WriteData = function() if Profile.last_result then write_result(Profile.last_result) end end
+	})
+end
+
+hook.Add("GProfiler.Loaded", HOOK_PREFIX .. "Register", register_profiler)
+
+if GProfiler and GProfiler.Ready then
+	register_profiler()
+end

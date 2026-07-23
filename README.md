@@ -1,0 +1,28 @@
+# ACE/ACF profiling bridge
+
+This is a server-side bridge mounted as `addons/ACE-ACF-Profiling`. It reuses one running GMod
+server and injects commands through a small JSON control file under `garrysmod/data`; no server
+restart is needed between trials. It integrates with the installed GProfiler v2.1.0 checkout and
+also provides console commands for headless/server-console use.
+
+The bridge records fixed-cadence server samples, frame-time percentiles, entity counts, and
+source-backed combat/contraption hook event counts. It does not claim to replace GProfiler's
+Hooks/Functions/Timers profilers. Enable those through GProfiler for attribution, then use this
+bridge to label the same scenario and write a comparable JSON artifact.
+
+Example control commands:
+
+```powershell
+python tools/profile_control.py start ace tank_duel_ap --duration 30
+python tools/profile_control.py mark fire --amount 1
+python tools/profile_control.py stop --reason complete
+```
+
+The start acknowledgement is written to `garrysmod/data/ace_acf_profile_ack.json` with the control
+nonce. The server rejects a requested backend unless its loaded markers agree (`ACE.PerformHitResolution`
+for ACE or `ACF.Ballistics` for ACF), so the backend label is not trusted metadata.
+
+`autoresearch_profile.py` applies fixed-duration repeated trials and keep/discard decisions using
+every-tick wall-clock delta p95 after a warm-up window. It requires a candidate ID and reports
+record-only for the first replicate; it follows autoresearch's experiment discipline, but does not
+import its single-GPU training code or mutate the GMod addon under test.

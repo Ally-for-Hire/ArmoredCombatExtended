@@ -1,0 +1,6 @@
+{
+  "title": "ACE/ACF Profiling Bridge",
+  "type": "server",
+  "tags": ["profiling", "acf", "ace"],
+  "ignore": [".git/*", "tools/*", "tests/*"]
+}
