@@ -35,10 +35,16 @@ def accepted_trials(report: dict) -> list[dict]:
 
 def summarize(report: dict) -> dict:
     trials = accepted_trials(report)
+    revisions = {trial.get("backend_source_revision") for trial in report["trials"]}
+    if revisions == {None} or "" in revisions:
+        raise ValueError(f"artifact lacks declared backend source revision: {report.get('backend')}")
+    if len(revisions) != 1:
+        raise ValueError(f"artifact has inconsistent backend source revisions: {sorted(revisions)}")
     return {
         "backend": report.get("backend"),
         "scenario": report.get("scenario"),
         "candidate_id": report.get("candidate_id"),
+        "backend_source_revision": next(iter(revisions)),
         "trials": len(trials),
         "clients": sorted({trial["clients"] for trial in trials}),
         "messages": sorted({trial["messages"] for trial in trials}),
