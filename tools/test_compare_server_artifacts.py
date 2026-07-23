@@ -12,10 +12,12 @@ def trial(backend, scenario="shooting", revision="rev", p95=16.0, shots=100):
         "profile_backend_zero_at_stop": 1,
         "profile_backend_active_baseline": 0,
         "profile_bullet_cleanup_errors": 0,
+        "profile_bullets_removed": shots,
     }
     return {"backend": backend, "backend_source_revision": revision, "summary": {
         "tick_delta_p95_ms": p95, "tick_delta_p99_ms": p95 + 0.1,
         "tick_delta_p999_ms": p95 + 0.2, "tick_delta_max_ms": p95 + 0.3,
+        "hitches_over_25ms": 0, "hitches_over_50ms": 0, "hitches_over_100ms": 0,
     }, "fixture": fixture}
 
 
@@ -42,6 +44,18 @@ class ServerArtifactTests(unittest.TestCase):
     def test_rejects_missing_revision(self):
         with self.assertRaisesRegex(ValueError, "revision"):
             summarize(report("ace", revision=None))
+
+    def test_rejects_removal_mismatch(self):
+        bad = report("ace")
+        bad["trials"][0]["fixture"]["profile_bullets_removed"] = 99
+        with self.assertRaisesRegex(ValueError, "removal count"):
+            summarize(bad)
+
+    def test_rejects_missing_hitch_fields(self):
+        bad = report("ace")
+        del bad["trials"][0]["summary"]["hitches_over_25ms"]
+        with self.assertRaisesRegex(ValueError, "hitch fields"):
+            summarize(bad)
 
 
 if __name__ == "__main__":

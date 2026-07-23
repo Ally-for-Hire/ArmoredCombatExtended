@@ -53,6 +53,9 @@ def validate_trial(report: dict, trial: dict) -> dict:
             raise ValueError("ballistic trial did not prove zero tracked/backend bullets at stop")
         if int(fixture.get("profile_backend_active_baseline") or 0) != 0 or int(fixture.get("profile_bullet_cleanup_errors") or 0):
             raise ValueError("ballistic trial failed baseline or cleanup invariant")
+        expected_removed = 120 if scenario == "tank_duel_30s" else _positive_int(fixture, "shot_target", "shot target")
+        if int(fixture.get("profile_bullets_removed") or 0) != expected_removed:
+            raise ValueError(f"ballistic removal count mismatch: {fixture.get('profile_bullets_removed')} target={expected_removed}")
         if scenario == "tank_duel_30s":
             target = _positive_int(fixture, "tank_shot_target", "tank shot target")
             for side in ("a", "b"):
@@ -85,6 +88,12 @@ def summarize(report: dict) -> dict:
     revisions = {trial["revision"] for trial in trials}
     if revisions == {None} or "" in revisions or len(revisions) != 1:
         raise ValueError(f"artifact lacks one declared backend source revision: {backend}")
+    required_hitches = ("hitches_over_25ms", "hitches_over_50ms", "hitches_over_100ms")
+    for trial in report["trials"]:
+        summary = trial.get("summary") or {}
+        missing = [key for key in required_hitches if key not in summary]
+        if missing:
+            raise ValueError(f"trial summary missing hitch fields: {', '.join(missing)}")
     return {
         "backend": backend,
         "scenario": report.get("scenario"),
@@ -93,9 +102,9 @@ def summarize(report: dict) -> dict:
         "trials": len(trials),
         "workloads": [trial["workload"] for trial in trials],
         "median": {key: statistics.median(trial["metrics"][key] for trial in trials) for key in trials[0]["metrics"]},
-        "hitches_over_25ms": [int((report["trials"][index].get("summary") or {}).get("hitches_over_25ms") or 0) for index in range(len(trials))],
-        "hitches_over_50ms": [int((report["trials"][index].get("summary") or {}).get("hitches_over_50ms") or 0) for index in range(len(trials))],
-        "hitches_over_100ms": [int((report["trials"][index].get("summary") or {}).get("hitches_over_100ms") or 0) for index in range(len(trials))],
+        "hitches_over_25ms": [int(report["trials"][index]["summary"]["hitches_over_25ms"]) for index in range(len(trials))],
+        "hitches_over_50ms": [int(report["trials"][index]["summary"]["hitches_over_50ms"]) for index in range(len(trials))],
+        "hitches_over_100ms": [int(report["trials"][index]["summary"]["hitches_over_100ms"]) for index in range(len(trials))],
     }
 
 
