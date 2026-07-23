@@ -109,7 +109,7 @@ local function fixture_start(runtime)
 		if runtime.scenario == "shooting" or runtime.scenario == "rounds" or runtime.scenario == "spall" or runtime.scenario == "mixed_combat" then
 			local origin = IsValid(fixture.mover) and fixture.mover:GetPos() or Vector(0, 0, 64)
 			local destination = IsValid(fixture.target) and fixture.target:GetPos() or Vector(256, 0, 64)
-			local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Gun = fixture.mover, Entity = fixture.mover, ProjMass = 1, ProjArea = 1, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, Energy = { Kinetic = 50000 }, Filter = { fixture.mover }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
+			local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "fixture_ap", Gun = fixture.mover, Entity = fixture.mover, Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { fixture.mover }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
 			local ok = pcall(function()
 				if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
 					ACF.Ballistics.CreateBullet(data)
