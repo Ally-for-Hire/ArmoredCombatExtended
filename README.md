@@ -76,3 +76,14 @@ python tools/compare_backend_hooks.py `
 The comparison must use the intended upstream `dev` commit, not a legacy ACF snapshot. Runtime
 ballistics timing remains inadmissible until the fixture proves backend-neutral termination and zero
 active test bullets before measurement.
+
+Run the read-only isolation preflight before connecting a client or starting a paired trial:
+
+```powershell
+python tools/check_backend_isolation.py `
+  --server-addons C:\path\to\server\garrysmod\addons `
+  --client-addons C:\path\to\garrysmod\addons `
+  --expected acf
+```
+
+It fails if either side exposes both backends or if the server and client backends differ.
