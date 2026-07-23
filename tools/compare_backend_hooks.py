@@ -38,6 +38,7 @@ EVIDENCE_PATTERNS = {
     "ballistics_tick_hook": re.compile(r"\b(?:ACF_OnTick|ACF_ManageBullets|ACF_Iterate_Bullets)\b", re.I),
     "network_entrypoint": re.compile(r"\b(?:net\.Start|net\.Receive|SetNW2?\w*)\b", re.I),
 }
+EXPIRY_PATTERN = re.compile(r"\b(?:KillTime|LifeTime)\b", re.I)
 
 
 def iter_sources(root: Path):
@@ -63,6 +64,7 @@ def scan(root: Path) -> dict:
         raise ValueError(f"source root does not exist: {root}")
     hits: list[dict] = []
     killtime_lines: list[dict] = []
+    expiry_lines: list[dict] = []
     evidence: list[dict] = []
     hot_file_hits: Counter[str] = Counter()
     for path, text in iter_sources(root):
@@ -71,6 +73,8 @@ def scan(root: Path) -> dict:
                 hot_file_hits[str(path.relative_to(root)).replace("\\", "/")] += 1
             if "killtime" in line.lower():
                 killtime_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
+            if EXPIRY_PATTERN.search(line):
+                expiry_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
             for evidence_kind, pattern in EVIDENCE_PATTERNS.items():
                 if pattern.search(line):
                     evidence.append({"kind": evidence_kind, "file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
@@ -92,6 +96,7 @@ def scan(root: Path) -> dict:
         "hits": hits,
         "by_kind": by_kind,
         "killtime": killtime_lines,
+        "expiry": expiry_lines,
         "hot_symbols": sorted(hot_symbols),
         "hot_files": [{"file": file, "lines": count} for file, count in hot_file_hits.most_common(25)],
         "evidence": evidence,
@@ -163,13 +168,13 @@ def compare(ace: dict, acf: dict) -> dict:
             "acf_count": sum(1 for hit in acf["hits"] if hit["kind"] == kind),
         }
     opportunities = []
-    if len(acf["killtime"]) > len(ace["killtime"]):
+    if not ace["expiry"] or not acf["expiry"]:
         opportunities.append({
             "id": "lifetime-termination-parity",
             "priority": "high",
-            "claim": "Review ACE projectile expiry against ACF3's KillTime guard before comparing flight cost.",
-            "why": "The source inventories are asymmetric; this can change active-projectile residency and invalidate equal-work timing.",
-            "evidence": {"ace_killtime_lines": len(ace["killtime"]), "acf_killtime_lines": len(acf["killtime"])},
+            "claim": "Review projectile expiry in the backend that lacks an explicit lifetime marker before comparing flight cost.",
+            "why": "One source inventory lacks an identifiable KillTime/LifeTime marker; this can change active-projectile residency and invalidate equal-work timing.",
+            "evidence": {"ace_expiry_lines": len(ace["expiry"]), "acf3_expiry_lines": len(acf["expiry"]), "ace_killtime_lines": len(ace["killtime"]), "acf3_killtime_lines": len(acf["killtime"])},
         })
     ace_evidence = {item["kind"] for item in ace["evidence"]}
     acf_evidence = {item["kind"] for item in acf["evidence"]}
@@ -215,6 +220,8 @@ def compare(ace: dict, acf: dict) -> dict:
         "termination_audit": {
             "ace_killtime_hits": len(ace["killtime"]),
             "acf_killtime_hits": len(acf["killtime"]),
+            "ace_expiry_hits": len(ace["expiry"]),
+            "acf_expiry_hits": len(acf["expiry"]),
             "action_required": "Confirm backend-neutral expiry and zero active fixture bullets before timing.",
         },
     }
@@ -231,7 +238,7 @@ def markdown(report: dict) -> str:
     for label, tree in (("ACE", report["ace"]), ("ACF3", report["acf"])):
         top = ", ".join(f"`{item['file']}` ({item['lines']})" for item in tree["hot_files"][:10]) or "(none)"
         lines.append(f"- {label}: {top}")
-    lines += ["", "## Termination audit", "", f"- ACE source lines containing `KillTime`: {report['termination_audit']['ace_killtime_hits']}", f"- ACF3 source lines containing `KillTime`: {report['termination_audit']['acf_killtime_hits']}", f"- Required gate: {report['termination_audit']['action_required']}", "", "## Backend-only surfaces", ""]
+    lines += ["", "## Termination audit", "", f"- ACE source lines containing `KillTime`/`LifeTime`: {report['termination_audit']['ace_expiry_hits']}", f"- ACF3 source lines containing `KillTime`/`LifeTime`: {report['termination_audit']['acf_expiry_hits']}", f"- Required gate: {report['termination_audit']['action_required']}", "", "## Backend-only surfaces", ""]
     for kind, data in report["surfaces"].items():
         if data["ace_only"] or data["acf_only"]:
             lines.append(f"### `{kind}`")
