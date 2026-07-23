@@ -336,10 +336,24 @@ local function stop(reason)
 			frametime_p50 = percentile(runtime.frame_times, 0.50),
 			frametime_p95 = percentile(runtime.frame_times, 0.95),
 			frametime_p99 = percentile(runtime.frame_times, 0.99),
+			frametime_p999 = percentile(runtime.frame_times, 0.999),
+			frametime_max = #runtime.frame_times > 0 and math.max(unpack(runtime.frame_times)) or 0,
 			tick_delta_p95_ms = percentile(runtime.tick_deltas, 0.95) * 1000,
+			tick_delta_p99_ms = percentile(runtime.tick_deltas, 0.99) * 1000,
+			tick_delta_p999_ms = percentile(runtime.tick_deltas, 0.999) * 1000,
+			tick_delta_max_ms = (#runtime.tick_deltas > 0 and math.max(unpack(runtime.tick_deltas)) or 0) * 1000,
+			hitches_over_25ms = 0,
+			hitches_over_50ms = 0,
+			hitches_over_100ms = 0,
 			sample_cost_p95_us = percentile(runtime.sample_costs, 0.95) * 1000000
 		}
 	}
+	for _, delta in ipairs(runtime.tick_deltas) do
+		local ms = delta * 1000
+		if ms > 25 then result.summary.hitches_over_25ms = result.summary.hitches_over_25ms + 1 end
+		if ms > 50 then result.summary.hitches_over_50ms = result.summary.hitches_over_50ms + 1 end
+		if ms > 100 then result.summary.hitches_over_100ms = result.summary.hitches_over_100ms + 1 end
+	end
 
 	Profile.last_result = result
 	Profile.active = false
