@@ -91,7 +91,7 @@ local function fixture_start(runtime)
 		mover:Activate()
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
 	end
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100 }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0 }
 	runtime.events.fixture_started = 1
 	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
 		if not Profile.active then return end
@@ -122,6 +122,19 @@ local function fixture_start(runtime)
 				end)
 				if ok then fixture.shots = fixture.shots + 1 else fixture.errors = fixture.errors + 1; fixture.last_error = tostring(err) end
 				runtime.events.fixture_round_attempt = (runtime.events.fixture_round_attempt or 0) + 1
+			end
+			if runtime.scenario == "spall" and fixture.spall_calls == 0 then
+				local spall_ok, spall_err = pcall(function()
+					if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.DoSpall) then
+						ACF.Ballistics.DoSpall({ Energy = { Kinetic = 500 }, ProjArea = 1, Flight = (destination - origin):GetNormalized() * 1200, Filter = { fixture.mover }, Entity = fixture.mover, Owner = nil, Gun = fixture.mover }, { HitPos = destination, Entity = fixture.target, HitNormal = Vector(-1, 0, 0) }, { Damage = 1, Kill = true, Overkill = 1, Loss = 0.2 }, 1200)
+					elseif isfunction(ACF_Spall) then
+						ACF_Spall(destination, (destination - origin):GetNormalized() * 1200, { fixture.mover, fixture.target }, 500, 3.1, 20, nil, "RHA")
+					else
+						error("no verified spall API")
+					end
+				end)
+				if spall_ok then fixture.spall_calls = fixture.spall_calls + 1 else fixture.spall_errors = fixture.spall_errors + 1; fixture.last_error = tostring(spall_err) end
+				runtime.events.fixture_spall_call = (runtime.events.fixture_spall_call or 0) + 1
 			end
 		end
 	end)
@@ -222,7 +235,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, last_error = runtime.fixture.last_error } or nil,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
 		hot_timers = runtime.hot_timers,
