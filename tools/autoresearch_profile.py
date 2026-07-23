@@ -108,6 +108,7 @@ def main() -> int:
     parser.add_argument("--duration", type=float, default=30)
     parser.add_argument("--warmup", type=float, default=5)
     parser.add_argument("--candidate-id", required=True)
+    parser.add_argument("--backend-source-revision", help="declared mounted backend Git revision recorded in each trial")
     parser.add_argument("--gprofiler", nargs="*", default=[])
     parser.add_argument("--require-connected-client", action="store_true", help="fail unless each trial has client receipts, frame samples, and RTT samples")
     parser.add_argument("--minimum-clients", type=int, default=1)
@@ -124,7 +125,7 @@ def main() -> int:
         if trial > 1:
             time.sleep(args.cooldown)
         start_nonce = send(args.data_dir, {"op": "start", "backend": args.backend, "scenario": args.scenario,
-                             "candidate_id": args.candidate_id, "warmup": args.warmup,
+                             "candidate_id": args.candidate_id, "backend_source_revision": args.backend_source_revision, "warmup": args.warmup,
                              "stimulus_duration": args.duration,
                              "duration": args.duration + args.warmup + 30, "sample_every": 6, "nonce": str(time.time_ns()),
                              "attribution": args.gprofiler})

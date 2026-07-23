@@ -438,6 +438,7 @@ local function stop(reason)
 		backend = runtime.backend,
 		backend_detected = mounted_backend(),
 		candidate_id = runtime.candidate_id,
+		backend_source_revision = runtime.backend_source_revision,
 		control_nonce = runtime.control_nonce,
 		scenario = runtime.scenario,
 		started_at = started,
@@ -511,6 +512,7 @@ local function start(backend, scenario, duration, sample_every)
 		backend = backend,
 		scenario = scenario,
 		candidate_id = Profile.pending_candidate_id or (backend .. ":" .. scenario),
+		backend_source_revision = Profile.pending_backend_source_revision,
 		control_nonce = Profile.pending_nonce,
 		started_at = SysTime(),
 		started_unix = os.time(),
@@ -531,6 +533,7 @@ local function start(backend, scenario, duration, sample_every)
 	local runtime = Profile.runtime
 	local pending_attribution = Profile.pending_attribution or {}
 	Profile.pending_candidate_id = nil
+	Profile.pending_backend_source_revision = nil
 	Profile.pending_warmup = nil
 	Profile.pending_duration = nil
 	Profile.pending_attribution = nil
@@ -620,6 +623,7 @@ local function handle_control()
 
 	if command.op == "start" then
 		Profile.pending_candidate_id = command.candidate_id
+		Profile.pending_backend_source_revision = command.backend_source_revision
 		Profile.pending_warmup = command.warmup
 		Profile.pending_duration = command.stimulus_duration
 		Profile.pending_attribution = command.attribution or {}
@@ -659,6 +663,7 @@ end)
 concommand.Add("ace_acf_profile_start", function(ply, _, args)
 	if not console_only(ply) then return end
 	Profile.pending_candidate_id = nil
+	Profile.pending_backend_source_revision = nil
 	Profile.pending_warmup = nil
 	Profile.pending_duration = nil
 	Profile.pending_attribution = nil

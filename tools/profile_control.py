@@ -32,6 +32,7 @@ def main() -> int:
     start.add_argument("--sample-every", type=int, default=6)
     start.add_argument("--warmup", type=float, default=0)
     start.add_argument("--candidate-id", default=None)
+    start.add_argument("--backend-source-revision", default=None, help="declared mounted backend Git revision recorded in the artifact")
     start.add_argument("--gprofiler", nargs="*", default=[])
 
     stop = sub.add_parser("stop")
@@ -46,7 +47,8 @@ def main() -> int:
     if args.op == "start":
         payload.update(backend=args.backend, scenario=args.scenario, duration=args.duration,
                        sample_every=args.sample_every, warmup=args.warmup,
-                       candidate_id=args.candidate_id, attribution=args.gprofiler)
+                       candidate_id=args.candidate_id, backend_source_revision=args.backend_source_revision,
+                       attribution=args.gprofiler)
     elif args.op == "stop":
         payload["reason"] = args.reason
     else:
