@@ -113,9 +113,9 @@ def git_value(root: Path, *args: str) -> str:
         raise ValueError(f"not a usable Git checkout: {root} ({' '.join(args)})") from exc
 
 
-def live_ref(root: Path, ref: str) -> str:
+def live_ref(root: Path, ref: str, remote: str = "origin") -> str:
     try:
-        line = subprocess.check_output(["git", "-C", str(root), "ls-remote", "origin", ref], text=True, stderr=subprocess.DEVNULL).strip()
+        line = subprocess.check_output(["git", "-C", str(root), "ls-remote", remote, ref], text=True, stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError) as exc:
         raise ValueError(f"could not verify live upstream ref {ref}") from exc
     if not line:
@@ -133,7 +133,7 @@ def require_upstream_dev(root: Path, ref: str, live: str, allowed_remotes: set[s
     normalized = remote.lower().replace("\\", "/").rstrip("/")
     if normalized not in allowed_remotes:
         raise ValueError(f"upstream remote is not an allowed ACE upstream: {remote}")
-    live_head = live_ref(root, live)
+    live_head = live_ref(root, live, "upstream")
     if head != live_head:
         raise ValueError(f"checkout {head} is stale; live {live} is {live_head}")
     return {"head": head, "ref": ref, "live_ref": live, "remote": remote, "live_head": live_head}

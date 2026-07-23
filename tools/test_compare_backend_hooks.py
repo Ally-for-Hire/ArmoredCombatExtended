@@ -3,10 +3,12 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 from compare_backend_hooks import require_upstream_dev
+import compare_backend_hooks
 
 
 SCRIPT = Path(__file__).with_name("compare_backend_hooks.py")
@@ -25,6 +27,22 @@ class CompareBackendHooksTests(unittest.TestCase):
             subprocess.run(["git", "-C", str(root), "remote", "add", "upstream", "https://example.invalid/ace.git"], check=True)
             with self.assertRaisesRegex(ValueError, "allowed ACE upstream"):
                 require_upstream_dev(root, "HEAD", "refs/heads/dev", {"https://github.com/ace-project-team/armoredcombatextended.git"})
+
+    def test_upstream_dev_helper_queries_upstream_remote(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test"], check=True)
+            (root / "x.lua").write_text("", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "x.lua"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "init"], check=True)
+            subprocess.run(["git", "-C", str(root), "remote", "add", "upstream", "https://github.com/ACE-Project-Team/ArmoredCombatExtended.git"], check=True)
+            subprocess.run(["git", "-C", str(root), "remote", "add", "origin", "https://example.invalid/fork.git"], check=True)
+            with mock.patch.object(compare_backend_hooks, "live_ref", return_value="ignored") as live:
+                with self.assertRaisesRegex(ValueError, "stale"):
+                    require_upstream_dev(root, "HEAD", "refs/heads/dev", {"https://github.com/ace-project-team/armoredcombatextended.git"})
+            self.assertEqual(live.call_args.args[2], "upstream")
 
     def test_local_function_is_not_double_counted(self):
         with tempfile.TemporaryDirectory() as td:
