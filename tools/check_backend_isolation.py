@@ -30,7 +30,7 @@ def inspect_root(root: Path) -> dict:
     for backend, names in BACKEND_DIRS.items():
         for name in names:
             path = root / name
-            if not path.exists():
+            if not path.is_dir() or not ((path / "lua").is_dir() or (path / "addon.json").is_file()):
                 continue
             entries[backend] = {
                 "name": name,
@@ -38,7 +38,7 @@ def inspect_root(root: Path) -> dict:
                 "resolved": str(path.resolve()),
                 "git_head": git_head(path.resolve()),
             }
-    return {"root": str(root), "active": entries}
+    return {"root": str(root), "active": entries, "detection": "known direct addon names with lua/ or addon.json"}
 
 
 def check(server_root: Path, client_root: Path | None, expected: str | None) -> dict:
