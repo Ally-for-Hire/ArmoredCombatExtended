@@ -59,6 +59,11 @@ Once both backends have accepted client artifacts, `tools/compare_profile_artifa
 server-only or mismatched-client workloads and reports median server tick p95, client frame-sample
 means, and ACK RTT deltas.
 
+For server-only real-use-case rows, `tools/compare_server_artifacts.py` is the separate gate. It
+requires declared source revisions, matching trial/workload signatures, complete driving/tracking
+counters, and zero tracked/backend bullets plus zero cleanup errors for ballistic scenarios. Its
+output is a server microbenchmark comparison and must not be presented as player-felt performance.
+
 ## Source hook comparison
 
 `tools/compare_backend_hooks.py` compares an ACE tree with a current ACF-3 `dev` checkout. It
