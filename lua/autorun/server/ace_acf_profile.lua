@@ -104,17 +104,21 @@ local function fixture_start(runtime)
 	local target = ents.Create("prop_physics")
 	local mover = ents.Create("prop_physics")
 	if IsValid(target) then
-		target:SetModel("models/hunter/plates/plate1x1.mdl")
+		target:SetModel("models/hunter/blocks/cube4x4x4.mdl")
 		target:SetPos(Vector(256, 0, 64))
 		target:Spawn()
 		target:Activate()
+		local phys = target:GetPhysicsObject()
+		if IsValid(phys) then phys:EnableMotion(false) end
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = target
 	end
 	if IsValid(mover) then
-		mover:SetModel("models/hunter/blocks/cube1x1x1.mdl")
+		mover:SetModel("models/hunter/blocks/cube4x4x4.mdl")
 		mover:SetPos(Vector(0, 0, 64))
 		mover:Spawn()
 		mover:Activate()
+		local phys = mover:GetPhysicsObject()
+		if IsValid(phys) then phys:EnableMotion(false) end
 		 runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
 	end
 	if runtime.scenario == "tank_duel_30s" then
