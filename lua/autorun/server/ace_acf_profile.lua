@@ -64,9 +64,31 @@ end
 
 local function remove_hooks()
 	hook.Remove("Tick", SAMPLE_HOOK)
+	hook.Remove("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage")
+	hook.Remove("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage")
 	for _, event_name in ipairs(EVENT_HOOKS) do
 		hook.Remove(event_name, HOOK_PREFIX .. event_name)
 	end
+end
+
+local function tank_round(runtime, from, target, side)
+	local fixture = runtime.fixture
+	local origin = from:GetPos()
+	local destination = target:GetPos()
+	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
+	local ok, err = pcall(function()
+		if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
+			ACF.Ballistics.CreateBullet(data)
+		elseif isfunction(ACF_CreateBullet) then
+			ACF_CreateBullet(data)
+		else
+			error("no verified ballistics create API")
+		end
+	end)
+	fixture["tank_shots_" .. side] = fixture["tank_shots_" .. side] + (ok and 1 or 0)
+	fixture.tank_errors = fixture.tank_errors + (ok and 0 or 1)
+	if not ok then fixture.last_error = tostring(err) end
+	runtime.events["tank_round_" .. side] = (runtime.events["tank_round_" .. side] or 0) + 1
 end
 
 local function fixture_cleanup(runtime)
@@ -93,15 +115,50 @@ local function fixture_start(runtime)
 		mover:SetPos(Vector(0, 0, 64))
 		mover:Spawn()
 		mover:Activate()
-		runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
+		 runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
 	end
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0 }
+	if runtime.scenario == "tank_duel_30s" then
+		if IsValid(target) then target:SetPos(Vector(300, 0, 64)) end
+		if IsValid(mover) then mover:SetPos(Vector(-300, 0, 64)) end
+	end
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
 	runtime.events.fixture_started = 1
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
+	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
+		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if entity == runtime.fixture.target then
+			runtime.fixture.tank_damage_a = runtime.fixture.tank_damage_a + 1
+			if activated then runtime.fixture.tank_penetrations_a = runtime.fixture.tank_penetrations_a + 1 end
+		elseif entity == runtime.fixture.mover then
+			runtime.fixture.tank_damage_b = runtime.fixture.tank_damage_b + 1
+			if activated then runtime.fixture.tank_penetrations_b = runtime.fixture.tank_penetrations_b + 1 end
+		end
+	end)
+	hook.Add("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage", function(entity)
+		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if entity == runtime.fixture.target then
+			runtime.fixture.tank_entity_damage_a = runtime.fixture.tank_entity_damage_a + 1
+			runtime.fixture.tank_penetrations_a = runtime.fixture.tank_penetrations_a + 1
+		elseif entity == runtime.fixture.mover then
+			runtime.fixture.tank_entity_damage_b = runtime.fixture.tank_entity_damage_b + 1
+			runtime.fixture.tank_penetrations_b = runtime.fixture.tank_penetrations_b + 1
+		end
+	end)
 	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
 		if not Profile.active then return end
 		local fixture = Profile.runtime.fixture
 		if not fixture then return end
+		if runtime.scenario == "tank_duel_30s" then
+			local now = SysTime()
+			while now >= fixture.tank_next_fire and now < fixture.tank_end do
+				if IsValid(fixture.mover) and IsValid(fixture.target) then
+					tank_round(runtime, fixture.mover, fixture.target, "a")
+					tank_round(runtime, fixture.target, fixture.mover, "b")
+				end
+				fixture.tank_next_fire = fixture.tank_next_fire + 0.5
+				now = SysTime()
+			end
+		end
 		if runtime.scenario == "networking" then
 			while fixture.network_messages < fixture.network_target do
 				net.Start(NETWORK_MESSAGE)
@@ -265,7 +322,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, last_error = runtime.fixture.last_error } or nil,
 		network_profile = runtime.network_profile,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
@@ -314,6 +371,7 @@ local function start(backend, scenario, duration, sample_every)
 		sequence = 0,
 		sample_every = math.max(1, tonumber(sample_every) or 6),
 		warmup = math.max(0, tonumber(Profile.pending_warmup) or 0),
+		test_duration = math.max(0, tonumber(Profile.pending_duration) or 30),
 		samples = {},
 		frame_times = {},
 		sample_costs = {},
@@ -326,6 +384,7 @@ local function start(backend, scenario, duration, sample_every)
 	local pending_attribution = Profile.pending_attribution or {}
 	Profile.pending_candidate_id = nil
 	Profile.pending_warmup = nil
+	Profile.pending_duration = nil
 	Profile.pending_attribution = nil
 	Profile.pending_nonce = nil
 	for _, name in ipairs(pending_attribution) do
@@ -414,6 +473,7 @@ local function handle_control()
 	if command.op == "start" then
 		Profile.pending_candidate_id = command.candidate_id
 		Profile.pending_warmup = command.warmup
+		Profile.pending_duration = command.stimulus_duration
 		Profile.pending_attribution = command.attribution or {}
 		Profile.pending_nonce = command.nonce
 		local ok, err = pcall(start, command.backend, command.scenario or "manual", command.duration, command.sample_every)
@@ -452,6 +512,7 @@ concommand.Add("ace_acf_profile_start", function(ply, _, args)
 	if not console_only(ply) then return end
 	Profile.pending_candidate_id = nil
 	Profile.pending_warmup = nil
+	Profile.pending_duration = nil
 	Profile.pending_attribution = nil
 	Profile.pending_nonce = nil
 	local ok, err = start(args[1], args[2] or "manual", args[3], args[4])
