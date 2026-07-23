@@ -125,6 +125,21 @@ local function fixture_start(runtime)
 	end)
 end
 
+local function summarize_functions()
+	local data = GProfiler and GProfiler.Functions and GProfiler.Functions.ProfileData
+	if not istable(data) then return nil end
+	local rows = {}
+	for _, entry in pairs(data) do
+		if istable(entry) then rows[#rows + 1] = {
+			name = entry.name or "Unknown", source = entry.source or "", lines = entry.lines or "0 - 0",
+			calls = entry.calls or 0, time = entry.time or 0, average = entry.average or 0
+		} end
+	end
+	table.sort(rows, function(a, b) return a.time > b.time end)
+	while #rows > 25 do rows[#rows] = nil end
+	return rows
+end
+
 local function stop(reason)
 	if not Profile.active then return false end
 	remove_hooks()
@@ -132,6 +147,11 @@ local function stop(reason)
 	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
 
 	local runtime = Profile.runtime
+	local function_profiler = GProfiler and GProfiler.Profilers and GProfiler.Profilers.Get("Functions")
+	if runtime.functions_active and function_profiler and function_profiler.OnStop then
+		function_profiler.OnStop("Server", nil)
+		runtime.hot_functions = summarize_functions()
+	end
 	for name, state in pairs(runtime.attribution or {}) do
 		if state == "requested" then runtime.attribution[name] = "manual_required" end
 	end
@@ -161,6 +181,7 @@ local function stop(reason)
 		},
 		attribution = runtime.attribution,
 		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors } or nil,
+		hot_functions = runtime.hot_functions,
 		samples = runtime.samples,
 		tick_deltas = runtime.tick_deltas,
 		events = runtime.events,
@@ -221,6 +242,13 @@ local function start(backend, scenario, duration, sample_every)
 	Profile.pending_nonce = nil
 	for _, name in ipairs(pending_attribution) do
 		runtime.attribution[name] = GProfiler.Profilers.Get(name) and "requested" or "unavailable"
+		if name == "Functions" and runtime.attribution[name] == "requested" then
+			local function_profiler = GProfiler.Profilers.Get("Functions")
+			if function_profiler and function_profiler.OnStart then
+				function_profiler.OnStart("Server", nil)
+				runtime.functions_active = true
+			end
+		end
 	end
 	fixture_start(runtime)
 
