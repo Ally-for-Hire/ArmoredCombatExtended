@@ -62,10 +62,11 @@ def main() -> int:
                 subprocess.run(args.stimulus, check=True)
             time.sleep(args.duration + args.warmup + 0.25)
         finally:
-            stop_nonce = send(args.data_dir, {"op": "stop", "reason": f"trial_{trial}", "nonce": str(time.time_ns())})
-            stop_ack = wait_ack(args.data_dir, stop_nonce)
-            if not stop_ack.get("ok") and start_ack.get("ok"):
-                raise RuntimeError("server rejected profile stop")
+            if start_ack.get("ok"):
+                stop_nonce = send(args.data_dir, {"op": "stop", "reason": f"trial_{trial}", "nonce": str(time.time_ns())})
+                stop_ack = wait_ack(args.data_dir, stop_nonce)
+                if not stop_ack.get("ok"):
+                    raise RuntimeError("server rejected profile stop")
         result = latest_result(args.output_dir, args.backend, args.scenario, started_after,
                                args.candidate_id, start_nonce)
         result["trial"] = trial
