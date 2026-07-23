@@ -32,6 +32,18 @@ def score(result: dict) -> float:
     return float(result.get("summary", {}).get("tick_delta_p95_ms", float("inf")))
 
 
+def validate_fixture(result: dict, scenario: str) -> None:
+    fixture = result.get("fixture") or {}
+    errors = int(fixture.get("errors") or 0)
+    if errors:
+        raise RuntimeError(f"fixture rejected {errors} calls: {fixture.get('last_error', '')}")
+    if scenario in {"shooting", "spall", "rounds", "mixed_combat"}:
+        target = int(fixture.get("shot_target") or 0)
+        shots = int(fixture.get("shots") or 0)
+        if target <= 0 or shots != target:
+            raise RuntimeError(f"fixture stimulus incomplete: {shots}/{target} shots")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("backend", choices=("ace", "acf"))
@@ -73,6 +85,7 @@ def main() -> int:
                     raise RuntimeError("server rejected profile stop")
         result = latest_result(args.output_dir, args.backend, args.scenario,
                                args.candidate_id, start_nonce)
+        validate_fixture(result, args.scenario)
         result["trial"] = trial
         result["score_tick_delta_p95_ms"] = score(result)
         values.append(result["score_tick_delta_p95_ms"])
