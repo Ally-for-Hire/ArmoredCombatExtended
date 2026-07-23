@@ -140,6 +140,37 @@ local function summarize_functions()
 	return rows
 end
 
+local function summarize_hooks()
+	local data = GProfiler and GProfiler.Hooks and GProfiler.Hooks.ProfileData
+	if not istable(data) then return nil end
+	local rows = {}
+	for _, entry in pairs(data) do
+		if istable(entry) and (entry.c or 0) > 0 then rows[#rows + 1] = {
+			hook = entry.h or "", receiver = entry.r or "", source = entry.Source or "",
+			calls = entry.c or 0, time = entry.t or 0, average = (entry.t or 0) / math.max(entry.c or 1, 1)
+		} end
+	end
+	table.sort(rows, function(a, b) return a.time > b.time end)
+	while #rows > 25 do rows[#rows] = nil end
+	return rows
+end
+
+local function summarize_timers()
+	local timers = GProfiler and GProfiler.Timers
+	if not timers then return nil end
+	local rows = {}
+	for kind, data in pairs({ Simple = timers.Simple or {}, Create = timers.Create or {} }) do
+		for name, entry in pairs(data) do
+			rows[#rows + 1] = { kind = kind, name = tostring(name), source = entry.Source or "",
+				calls = entry.Count or 0, time = entry.TotalTime or 0, longest = entry.LongestTime or 0,
+				average = entry.AverageTime or 0 }
+		end
+	end
+	table.sort(rows, function(a, b) return a.time > b.time end)
+	while #rows > 25 do rows[#rows] = nil end
+	return rows
+end
+
 local function stop(reason)
 	if not Profile.active then return false end
 	remove_hooks()
@@ -151,6 +182,15 @@ local function stop(reason)
 	if runtime.functions_active and function_profiler and function_profiler.OnStop then
 		function_profiler.OnStop("Server", nil)
 		runtime.hot_functions = summarize_functions()
+	end
+	local hooks_profiler = GProfiler and GProfiler.Profilers and GProfiler.Profilers.Get("Hooks")
+	if runtime.hooks_active and hooks_profiler and hooks_profiler.OnStop then
+		hooks_profiler.OnStop("Server", nil)
+		runtime.hot_hooks = summarize_hooks()
+	end
+	if runtime.timers_active and GProfiler and GProfiler.Timers then
+		GProfiler.Timers.IsDetoured = false
+		runtime.hot_timers = summarize_timers()
 	end
 	for name, state in pairs(runtime.attribution or {}) do
 		if state == "requested" then runtime.attribution[name] = "manual_required" end
@@ -182,6 +222,8 @@ local function stop(reason)
 		attribution = runtime.attribution,
 		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors } or nil,
 		hot_functions = runtime.hot_functions,
+		hot_hooks = runtime.hot_hooks,
+		hot_timers = runtime.hot_timers,
 		samples = runtime.samples,
 		tick_deltas = runtime.tick_deltas,
 		events = runtime.events,
@@ -248,6 +290,16 @@ local function start(backend, scenario, duration, sample_every)
 				function_profiler.OnStart("Server", nil)
 				runtime.functions_active = true
 			end
+		end
+		if name == "Hooks" and runtime.attribution[name] == "requested" then
+			local hooks_profiler = GProfiler.Profilers.Get("Hooks")
+			if hooks_profiler and hooks_profiler.OnStart then hooks_profiler.OnStart("Server", nil); runtime.hooks_active = true end
+		end
+		if name == "Timers" and runtime.attribution[name] == "requested" and GProfiler.Timers then
+			GProfiler.Timers.Simple = {}
+			GProfiler.Timers.Create = {}
+			GProfiler.Timers.IsDetoured = true
+			runtime.timers_active = true
 		end
 	end
 	fixture_start(runtime)
