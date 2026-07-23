@@ -109,8 +109,8 @@ local function fixture_start(runtime)
 		if runtime.scenario == "shooting" or runtime.scenario == "rounds" or runtime.scenario == "spall" or runtime.scenario == "mixed_combat" then
 			local origin = IsValid(fixture.mover) and fixture.mover:GetPos() or Vector(0, 0, 64)
 			local destination = IsValid(fixture.target) and fixture.target:GetPos() or Vector(256, 0, 64)
-			local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "fixture_ap", Gun = fixture.mover, Entity = fixture.mover, Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { fixture.mover }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
-			local ok = pcall(function()
+			local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "fixture_ap", Gun = fixture.mover, Entity = fixture.mover, Crate = fixture.mover, Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { fixture.mover }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
+			local ok, err = pcall(function()
 				if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
 					ACF.Ballistics.CreateBullet(data)
 				elseif isfunction(ACF_CreateBullet) then
@@ -119,7 +119,7 @@ local function fixture_start(runtime)
 					error("no verified ballistics create API")
 				end
 			end)
-			if ok then fixture.shots = fixture.shots + 1 else fixture.errors = fixture.errors + 1 end
+			if ok then fixture.shots = fixture.shots + 1 else fixture.errors = fixture.errors + 1; fixture.last_error = tostring(err) end
 			runtime.events.fixture_round_attempt = (runtime.events.fixture_round_attempt or 0) + 1
 		end
 	end)
@@ -220,7 +220,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, last_error = runtime.fixture.last_error } or nil,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
 		hot_timers = runtime.hot_timers,
