@@ -26,6 +26,7 @@ class CompareProfileArtifactsTests(unittest.TestCase):
     def test_compares_only_accepted_matching_workloads(self):
         result = compare(report("ace", server=16.2), report("acf", server=16.0))
         self.assertAlmostEqual(result["ace_minus_acf3_median"]["tick_p95_ms"], 0.2)
+        self.assertAlmostEqual(result["ace"]["median"]["client_frame_ms"], 12.0)
 
     def test_rejects_server_only_artifact(self):
         bad = report("ace", clients=0, messages=0)
@@ -35,6 +36,16 @@ class CompareProfileArtifactsTests(unittest.TestCase):
     def test_rejects_client_workload_mismatch(self):
         with self.assertRaisesRegex(ValueError, "workload mismatch"):
             compare(report("ace", clients=1), report("acf", clients=2))
+
+    def test_rejects_backend_identity_mismatch(self):
+        with self.assertRaisesRegex(ValueError, "backend identity"):
+            compare(report("acf"), report("ace"))
+
+    def test_rejects_trial_count_mismatch(self):
+        acf = report("acf")
+        acf["trials"].append(acf["trials"][0])
+        with self.assertRaisesRegex(ValueError, "workload mismatch"):
+            compare(report("ace"), acf)
 
     def test_load_round_trip(self):
         with tempfile.TemporaryDirectory() as td:

@@ -24,8 +24,8 @@ def accepted_trials(report: dict) -> list[dict]:
         fixture = trial.get("fixture") or {}
         accepted.append({
             "tick_p95_ms": float(trial.get("summary", {}).get("tick_delta_p95_ms")),
-            "client_frame_ms": float(fixture.get("network_client_frame_time_mean")),
-            "client_real_frame_ms": float(fixture.get("network_client_real_frame_time_mean")),
+            "client_frame_ms": float(fixture.get("network_client_frame_time_mean")) * 1000,
+            "client_real_frame_ms": float(fixture.get("network_client_real_frame_time_mean")) * 1000,
             "rtt_ms": float(fixture.get("network_client_rtt_mean")) * 1000,
             "clients": int(fixture.get("network_clients")),
             "messages": int(fixture.get("network_messages")),
@@ -42,15 +42,18 @@ def summarize(report: dict) -> dict:
         "trials": len(trials),
         "clients": sorted({trial["clients"] for trial in trials}),
         "messages": sorted({trial["messages"] for trial in trials}),
+        "trial_workloads": [(trial["clients"], trial["messages"]) for trial in trials],
         "median": {key: statistics.median(trial[key] for trial in trials) for key in ("tick_p95_ms", "client_frame_ms", "client_real_frame_ms", "rtt_ms")},
     }
 
 
 def compare(left: dict, right: dict) -> dict:
     ace, acf = summarize(left), summarize(right)
+    if ace["backend"] != "ace" or acf["backend"] not in {"acf", "acf3"}:
+        raise ValueError(f"backend identity mismatch: expected ACE then ACF3, got {ace['backend']} then {acf['backend']}")
     if ace["scenario"] != acf["scenario"]:
         raise ValueError(f"scenario mismatch: {ace['scenario']} vs {acf['scenario']}")
-    if ace["clients"] != acf["clients"] or ace["messages"] != acf["messages"]:
+    if ace["trials"] != acf["trials"] or ace["trial_workloads"] != acf["trial_workloads"]:
         raise ValueError("connected-client workload mismatch")
     return {
         "schema": 1,
