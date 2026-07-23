@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import time
 
 
-DEFAULT_DATA = Path(r"C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\garrysmod\data")
+DEFAULT_DATA = Path(os.environ.get(
+    "ACE_ACF_PROFILE_DATA_DIR",
+    r"C:\Users\dabes\gmodds\server\garrysmod\data",
+))
 
 
 def send(data_dir: Path, payload: dict) -> str:

@@ -23,6 +23,10 @@ nonce. The server rejects a requested backend unless its loaded markers agree
 (`ACE_PerformHitResolution` for ACE or `ACF.Ballistics` for ACF), so the backend label is not trusted
 metadata.
 
+The controller defaults to the retained server data directory on this machine. Set
+`ACE_ACF_PROFILE_DATA_DIR` or pass `--data-dir` when using another server; do not point the control
+file at the client data directory.
+
 `autoresearch_profile.py` applies fixed-duration repeated trials and keep/discard decisions using
 every-tick wall-clock delta p95 after a warm-up window. It requires a candidate ID and reports
 record-only for the first replicate; it follows autoresearch's experiment discipline, but does not
