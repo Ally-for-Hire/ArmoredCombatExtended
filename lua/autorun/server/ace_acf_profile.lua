@@ -107,7 +107,8 @@ local function fixture_start(runtime)
 	local target = ents.Create("prop_physics")
 	local mover = ents.Create("prop_physics")
 	if IsValid(target) then
-		target:SetModel("models/hunter/blocks/cube4x4x4.mdl")
+		target:SetModel("models/hunter/plates/plate2x2.mdl")
+		target:SetAngles(Angle(0, 90, 0))
 		target:SetPos(Vector(256, 0, 64))
 		target:Spawn()
 		target:Activate()
@@ -116,7 +117,8 @@ local function fixture_start(runtime)
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = target
 	end
 	if IsValid(mover) then
-		mover:SetModel("models/hunter/blocks/cube4x4x4.mdl")
+		mover:SetModel("models/hunter/plates/plate2x2.mdl")
+		mover:SetAngles(Angle(0, 90, 0))
 		mover:SetPos(Vector(0, 0, 64))
 		mover:Spawn()
 		mover:Activate()
