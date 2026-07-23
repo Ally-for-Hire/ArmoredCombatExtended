@@ -65,9 +65,70 @@ local function remove_hooks()
 	end
 end
 
+local function fixture_cleanup(runtime)
+	for _, ent in ipairs(runtime.fixture_entities or {}) do
+		if IsValid(ent) then ent:Remove() end
+	end
+	runtime.fixture_entities = {}
+	if timer.Exists(HOOK_PREFIX .. "Fixture") then timer.Remove(HOOK_PREFIX .. "Fixture") end
+end
+
+local function fixture_start(runtime)
+	runtime.fixture_entities = {}
+	local target = ents.Create("prop_physics")
+	local mover = ents.Create("prop_physics")
+	if IsValid(target) then
+		target:SetModel("models/hunter/plates/plate1x1.mdl")
+		target:SetPos(Vector(256, 0, 64))
+		target:Spawn()
+		target:Activate()
+		runtime.fixture_entities[#runtime.fixture_entities + 1] = target
+	end
+	if IsValid(mover) then
+		mover:SetModel("models/hunter/blocks/cube1x1x1.mdl")
+		mover:SetPos(Vector(0, 0, 64))
+		mover:Spawn()
+		mover:Activate()
+		runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
+	end
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0 }
+	runtime.events.fixture_started = 1
+	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
+		if not Profile.active then return end
+		local fixture = Profile.runtime.fixture
+		if not fixture then return end
+		if (runtime.scenario == "vehicle_driving" or runtime.scenario == "driving") and IsValid(fixture.mover) then
+			local phys = fixture.mover:GetPhysicsObject()
+			if IsValid(phys) then phys:ApplyForceCenter(Vector(1200, 0, 0)) end
+			runtime.events.fixture_drive_step = (runtime.events.fixture_drive_step or 0) + 1
+		end
+		if runtime.scenario == "entity_tracking" then
+			local origin = IsValid(fixture.target) and fixture.target:GetPos() or vector_origin
+			runtime.events.fixture_tracking_scan = (runtime.events.fixture_tracking_scan or 0) + #ents.FindInSphere(origin, 512)
+		end
+		if runtime.scenario == "shooting" or runtime.scenario == "rounds" or runtime.scenario == "spall" or runtime.scenario == "mixed_combat" then
+			local origin = IsValid(fixture.mover) and fixture.mover:GetPos() or Vector(0, 0, 64)
+			local destination = IsValid(fixture.target) and fixture.target:GetPos() or Vector(256, 0, 64)
+			local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Gun = fixture.mover, Entity = fixture.mover, ProjMass = 1, ProjArea = 1, Caliber = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, Energy = { Kinetic = 50000 }, Filter = { fixture.mover } }
+			local ok = pcall(function()
+				if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
+					ACF.Ballistics.CreateBullet(data)
+				elseif isfunction(ACF_CreateBullet) then
+					ACF_CreateBullet(data)
+				else
+					error("no verified ballistics create API")
+				end
+			end)
+			if ok then fixture.shots = fixture.shots + 1 else fixture.errors = fixture.errors + 1 end
+			runtime.events.fixture_round_attempt = (runtime.events.fixture_round_attempt or 0) + 1
+		end
+	end)
+end
+
 local function stop(reason)
 	if not Profile.active then return false end
 	remove_hooks()
+	fixture_cleanup(Profile.runtime)
 	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
 
 	local runtime = Profile.runtime
@@ -95,9 +156,11 @@ local function stop(reason)
 			gprofiler_version = GProfiler and GPROFILER_INSTALL_VERSION or nil,
 			runtime_version = GProfiler and GProfiler.Version or nil,
 			gprofiler_allow_superadmin = GProfiler and GProfiler.Config.AllowSuperAdmin or nil,
-			gprofiler_use_express = GProfiler and GProfiler.Config.UseExpressNetworking or nil
+			gprofiler_use_express = GProfiler and GProfiler.Config.UseExpressNetworking or nil,
+			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors } or nil,
 		samples = runtime.samples,
 		tick_deltas = runtime.tick_deltas,
 		events = runtime.events,
@@ -159,6 +222,7 @@ local function start(backend, scenario, duration, sample_every)
 	for _, name in ipairs(pending_attribution) do
 		runtime.attribution[name] = GProfiler.Profilers.Get(name) and "requested" or "unavailable"
 	end
+	fixture_start(runtime)
 
 	hook.Add("Tick", SAMPLE_HOOK, function()
 		local runtime = Profile.runtime

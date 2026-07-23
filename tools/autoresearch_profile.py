@@ -11,31 +11,32 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import statistics
 import time
 
 from profile_control import DEFAULT_DATA, send, wait_ack
 
 
-def latest_result(output_dir: Path, backend: str, scenario: str, started_after: float,
-                  candidate_id: str, control_nonce: int) -> dict:
+def latest_result(output_dir: Path, backend: str, scenario: str, candidate_id: str,
+                  control_nonce: str) -> dict:
     safe_scenario = re.sub(r"[^A-Za-z0-9_.-]", "_", scenario)
     candidates = sorted(output_dir.glob(f"{backend}_{safe_scenario}_*.json"), key=lambda p: p.stat().st_mtime)
     for path in reversed(candidates):
         result = json.loads(path.read_text(encoding="utf-8"))
-        if result.get("control_nonce") == control_nonce and result.get("candidate_id") == candidate_id:
+        if str(result.get("control_nonce")) == str(control_nonce) and result.get("candidate_id") == candidate_id:
             return result
     raise RuntimeError("profile artifact was not written by the shared server")
 
 
 def score(result: dict) -> float:
-    return float(result.get("summary", {}).get("frametime_p95", float("inf")))
+    return float(result.get("summary", {}).get("tick_delta_p95_ms", float("inf")))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("backend", choices=("ace", "acf"))
     parser.add_argument("scenario")
-    parser.add_argument("--trials", type=int, default=3)
+    parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--duration", type=float, default=30)
     parser.add_argument("--warmup", type=float, default=5)
     parser.add_argument("--candidate-id", required=True)
@@ -43,12 +44,15 @@ def main() -> int:
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_DATA / "ace_acf_profiles")
     parser.add_argument("--stimulus", nargs=argparse.REMAINDER, help="optional external scenario command")
+    parser.add_argument("--cooldown", type=float, default=2.0)
     args = parser.parse_args()
 
     results = []
-    incumbent = None
+    values = []
+    started_at = time.monotonic()
     for trial in range(1, args.trials + 1):
-        started_after = time.time()
+        if trial > 1:
+            time.sleep(args.cooldown)
         start_nonce = send(args.data_dir, {"op": "start", "backend": args.backend, "scenario": args.scenario,
                              "candidate_id": args.candidate_id, "warmup": args.warmup,
                              "duration": args.duration + args.warmup + 30, "sample_every": 6, "nonce": str(time.time_ns()),
@@ -67,20 +71,25 @@ def main() -> int:
                 stop_ack = wait_ack(args.data_dir, stop_nonce)
                 if not stop_ack.get("ok"):
                     raise RuntimeError("server rejected profile stop")
-        result = latest_result(args.output_dir, args.backend, args.scenario, started_after,
+        result = latest_result(args.output_dir, args.backend, args.scenario,
                                args.candidate_id, start_nonce)
         result["trial"] = trial
-        result["score_tick_delta_p95_ms"] = float(result.get("summary", {}).get("tick_delta_p95_ms", float("inf")))
-        result["decision"] = "record-only" if incumbent is None else ("keep" if result["score_tick_delta_p95_ms"] <= incumbent else "discard")
-        incumbent = min(incumbent, result["score_tick_delta_p95_ms"]) if incumbent is not None else result["score_tick_delta_p95_ms"]
+        result["score_tick_delta_p95_ms"] = score(result)
+        values.append(result["score_tick_delta_p95_ms"])
+        result["decision"] = "record-only"
         results.append(result)
-        print(json.dumps({"trial": trial, "score_tick_delta_p95_ms": result["score_tick_delta_p95_ms"], "decision": result["decision"]}))
+        print(json.dumps({"trial": trial, "score_tick_delta_p95_ms": result["score_tick_delta_p95_ms"]}))
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     report = args.output_dir / f"autoresearch_{args.backend}_{args.scenario}_{int(time.time())}.json"
-    report.write_text(json.dumps({"schema": 1, "backend": args.backend, "scenario": args.scenario,
+    report.write_text(json.dumps({"schema": 2, "backend": args.backend, "scenario": args.scenario,
                                   "candidate_id": args.candidate_id, "trials": results,
-                                  "metric": "server_tick_delta_p95_ms"}, indent=2), encoding="utf-8")
+                                  "metric": "server_tick_delta_p95_ms",
+                                  "statistics": {"n": len(values), "median_ms": statistics.median(values),
+                                                 "mean_ms": statistics.mean(values),
+                                                 "stdev_ms": statistics.stdev(values) if len(values) > 1 else 0.0,
+                                                 "min_ms": min(values), "max_ms": max(values)},
+                                  "controller_elapsed_seconds": time.monotonic() - started_at}, indent=2), encoding="utf-8")
     print(report)
     return 0
 
