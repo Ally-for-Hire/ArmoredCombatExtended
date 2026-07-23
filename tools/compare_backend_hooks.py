@@ -123,6 +123,22 @@ def live_ref(root: Path, ref: str) -> str:
     return line.split()[0]
 
 
+def require_upstream_dev(root: Path, ref: str, live: str, allowed_remotes: set[str]) -> dict:
+    """Fail closed unless a checkout is exactly the requested live upstream ref."""
+    head = git_value(root, "rev-parse", "HEAD")
+    expected = git_value(root, "rev-parse", ref)
+    if head != expected:
+        raise ValueError(f"checkout is {head}, not requested {ref} ({expected})")
+    remote = git_value(root, "remote", "get-url", "upstream")
+    normalized = remote.lower().replace("\\", "/").rstrip("/")
+    if normalized not in allowed_remotes:
+        raise ValueError(f"upstream remote is not an allowed ACE upstream: {remote}")
+    live_head = live_ref(root, live)
+    if head != live_head:
+        raise ValueError(f"checkout {head} is stale; live {live} is {live_head}")
+    return {"head": head, "ref": ref, "live_ref": live, "remote": remote, "live_head": live_head}
+
+
 def names(scan_result: dict, kind: str) -> set[str]:
     return {hit["name"] for hit in scan_result["hits"] if hit["kind"] == kind}
 
@@ -238,6 +254,9 @@ def main() -> int:
     parser.add_argument("--acf", type=Path, required=True)
     parser.add_argument("--acf-ref", default="origin/dev", help="Git ref that must resolve to the scanned ACF tree")
     parser.add_argument("--acf-live-ref", default="refs/heads/dev", help="Live upstream ref checked with git ls-remote")
+    parser.add_argument("--require-ace-upstream-dev", action="store_true", help="fail unless ACE is exactly the live ACE-Project-Team upstream dev ref")
+    parser.add_argument("--ace-ref", default="upstream/dev", help="ACE ref required with --require-ace-upstream-dev")
+    parser.add_argument("--ace-live-ref", default="refs/heads/dev", help="Live ACE ref checked with git ls-remote")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--markdown", type=Path)
     args = parser.parse_args()
@@ -255,8 +274,16 @@ def main() -> int:
     live_acf = live_ref(acf_root, args.acf_live_ref)
     if acf_rev != live_acf:
         raise SystemExit(f"ACF checkout {acf_rev} is stale; live {args.acf_live_ref} is {live_acf}")
+    ace_provenance = None
+    if args.require_ace_upstream_dev:
+        ace_provenance = require_upstream_dev(
+            ace_root,
+            args.ace_ref,
+            args.ace_live_ref,
+            {"https://github.com/ace-project-team/armoredcombatextended.git", "https://github.com/ace-project-team/armoredcombatextended"},
+        )
     report = compare(scan(ace_root), scan(acf_root))
-    report["provenance"] = {"ace_head": ace_rev, "acf_head": acf_rev, "acf_ref": args.acf_ref, "acf_live_ref": args.acf_live_ref, "acf_origin": remote}
+    report["provenance"] = {"ace_head": ace_rev, "acf_head": acf_rev, "acf_ref": args.acf_ref, "acf_live_ref": args.acf_live_ref, "acf_origin": remote, "ace_upstream": ace_provenance}
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")

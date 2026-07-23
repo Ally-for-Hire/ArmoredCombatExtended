@@ -5,11 +5,27 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).parent))
+from compare_backend_hooks import require_upstream_dev
+
 
 SCRIPT = Path(__file__).with_name("compare_backend_hooks.py")
 
 
 class CompareBackendHooksTests(unittest.TestCase):
+    def test_upstream_dev_helper_rejects_non_upstream_remote(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.email", "test@example.invalid"], check=True)
+            subprocess.run(["git", "-C", str(root), "config", "user.name", "Test"], check=True)
+            (root / "x.lua").write_text("", encoding="utf-8")
+            subprocess.run(["git", "-C", str(root), "add", "x.lua"], check=True)
+            subprocess.run(["git", "-C", str(root), "commit", "-qm", "init"], check=True)
+            subprocess.run(["git", "-C", str(root), "remote", "add", "upstream", "https://example.invalid/ace.git"], check=True)
+            with self.assertRaisesRegex(ValueError, "allowed ACE upstream"):
+                require_upstream_dev(root, "HEAD", "refs/heads/dev", {"https://github.com/ace-project-team/armoredcombatextended.git"})
+
     def test_local_function_is_not_double_counted(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
