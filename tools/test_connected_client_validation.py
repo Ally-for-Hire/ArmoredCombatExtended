@@ -1,0 +1,36 @@
+import unittest
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent))
+from autoresearch_profile import validate_connected_client
+
+
+def fixture(**overrides):
+    values = {
+        "network_messages": 100,
+        "network_clients": 1,
+        "network_client_acks": 100,
+        "network_client_unmatched": 0,
+        "network_client_frame_samples": 100,
+        "network_client_rtt_samples": 100,
+    }
+    values.update(overrides)
+    return {"fixture": values}
+
+
+class ConnectedClientValidationTests(unittest.TestCase):
+    def test_accepts_complete_client_evidence(self):
+        validate_connected_client(fixture())
+
+    def test_rejects_server_only_artifact(self):
+        with self.assertRaisesRegex(RuntimeError, "requires 1 client"):
+            validate_connected_client(fixture(network_clients=0, network_client_acks=0, network_client_frame_samples=0, network_client_rtt_samples=0))
+
+    def test_rejects_unmatched_or_incomplete_telemetry(self):
+        with self.assertRaisesRegex(RuntimeError, "telemetry incomplete"):
+            validate_connected_client(fixture(network_client_unmatched=1))
+
+
+if __name__ == "__main__":
+    unittest.main()

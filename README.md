@@ -32,6 +32,21 @@ The `--gprofiler` names are recorded as requested attribution only. Start/stop o
 Functions, or Timers profilers must be done from the GProfiler UI by a real authorized player; the
 bridge deliberately never passes `Entity(0)` to GProfiler's player-networking callbacks.
 
+## Connected-client gate
+
+The optional client autorun `lua/autorun/client/ace_acf_profile_client.lua` ACKs each controlled
+`NetBurst` and reports `FrameTime()`/`RealFrameTime()` samples. The server stores client count,
+receipt/ACK counts, unmatched messages, round-trip samples, and frame-sample means in the artifact.
+Use `--require-connected-client` with `autoresearch_profile.py` to reject server-only artifacts:
+
+```powershell
+python tools/autoresearch_profile.py acf networking --trials 5 --duration 30 `
+  --candidate-id acf-client-net-v1 --require-connected-client
+```
+
+This gate measures connected-client receipt and ACK/frame telemetry; it still does not by itself
+prove visual impact acknowledgement, socket loss/bandwidth, or multi-observer replication.
+
 ## Source hook comparison
 
 `tools/compare_backend_hooks.py` compares an ACE tree with a current ACF-3 `dev` checkout. It

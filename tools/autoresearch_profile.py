@@ -78,6 +78,25 @@ def validate_fixture(result: dict, scenario: str) -> None:
             raise RuntimeError(f"fixture did not prove zero active bullets: tracked={fixture.get('profile_bullets_active')}, backend={fixture.get('profile_backend_active_at_stop')}, baseline={fixture.get('profile_backend_active_baseline')}, cleanup_errors={fixture.get('profile_bullet_cleanup_errors')}")
 
 
+def validate_connected_client(result: dict, minimum_clients: int = 1) -> None:
+    """Fail closed unless a client actually received and acknowledged the network fixture."""
+    fixture = result.get("fixture") or {}
+    messages = int(fixture.get("network_messages") or 0)
+    clients = int(fixture.get("network_clients") or 0)
+    acks = int(fixture.get("network_client_acks") or 0)
+    unmatched = int(fixture.get("network_client_unmatched") or 0)
+    frame_samples = int(fixture.get("network_client_frame_samples") or 0)
+    rtt_samples = int(fixture.get("network_client_rtt_samples") or 0)
+    if clients < minimum_clients:
+        raise RuntimeError(f"connected-client gate requires {minimum_clients} client(s), observed {clients}")
+    if messages <= 0 or acks != messages:
+        raise RuntimeError(f"client receipt gate incomplete: messages={messages}, acknowledgements={acks}")
+    if unmatched or frame_samples < acks or rtt_samples < acks:
+        raise RuntimeError(
+            f"client telemetry incomplete: unmatched={unmatched}, frame_samples={frame_samples}/{acks}, rtt_samples={rtt_samples}/{acks}"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("backend", choices=("ace", "acf"))
@@ -87,6 +106,8 @@ def main() -> int:
     parser.add_argument("--warmup", type=float, default=5)
     parser.add_argument("--candidate-id", required=True)
     parser.add_argument("--gprofiler", nargs="*", default=[])
+    parser.add_argument("--require-connected-client", action="store_true", help="fail unless each trial has client receipts, frame samples, and RTT samples")
+    parser.add_argument("--minimum-clients", type=int, default=1)
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_DATA / "ace_acf_profiles")
     parser.add_argument("--stimulus", nargs=argparse.REMAINDER, help="optional external scenario command")
@@ -121,6 +142,8 @@ def main() -> int:
         result = latest_result(args.output_dir, args.backend, args.scenario,
                                args.candidate_id, start_nonce)
         validate_fixture(result, args.scenario)
+        if args.require_connected_client:
+            validate_connected_client(result, args.minimum_clients)
         result["trial"] = trial
         result["score_tick_delta_p95_ms"] = score(result)
         values.append(result["score_tick_delta_p95_ms"])

@@ -12,8 +12,36 @@ local OUTPUT_DIR = "ace_acf_profiles"
 local GPROFILER_INSTALL_VERSION = "v2.1.0-dirty"
 local SAMPLE_HOOK = HOOK_PREFIX .. "Sample"
 local NETWORK_MESSAGE = "ACE_ACF_Profile.NetBurst"
+local NETWORK_ACK_MESSAGE = "ACE_ACF_Profile.NetBurstAck"
 
 util.AddNetworkString(NETWORK_MESSAGE)
+util.AddNetworkString(NETWORK_ACK_MESSAGE)
+
+net.Receive(NETWORK_ACK_MESSAGE, function(_, player)
+	local runtime = Profile.runtime
+	if not runtime or runtime.scenario ~= "networking" or not runtime.fixture then return end
+
+	local sequence = net.ReadUInt(16)
+	local frame_time = net.ReadFloat()
+	local real_frame_time = net.ReadFloat()
+	local fixture = runtime.fixture
+	local player_id = IsValid(player) and (player:SteamID64() or player:EntIndex()) or "unknown"
+	fixture.network_clients[player_id] = true
+	fixture.network_client_acks = fixture.network_client_acks + 1
+	fixture.network_client_frame_samples = fixture.network_client_frame_samples + 1
+	fixture.network_client_frame_time_sum = fixture.network_client_frame_time_sum + math.max(0, frame_time)
+	fixture.network_client_real_frame_time_sum = fixture.network_client_real_frame_time_sum + math.max(0, real_frame_time)
+
+	local sent_at = fixture.network_pending[sequence]
+	if not sent_at then
+		fixture.network_client_unmatched = fixture.network_client_unmatched + 1
+		return
+	end
+
+	fixture.network_pending[sequence] = nil
+	fixture.network_client_rtt_samples = fixture.network_client_rtt_samples + 1
+	fixture.network_client_rtt_sum = fixture.network_client_rtt_sum + math.max(0, SysTime() - sent_at)
+end)
 
 local EVENT_HOOKS = {
 
@@ -217,7 +245,7 @@ local function fixture_start(runtime)
 	local target_pos = IsValid(target) and target:GetPos() or vector_origin
 	local trace_a = util.TraceLine({ start = mover_pos, endpos = target_pos, filter = { mover } })
 	local trace_b = util.TraceLine({ start = target_pos, endpos = mover_pos, filter = { target } })
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, profile_bullets = {}, profile_bullets_active = 0, profile_bullets_peak = 0, profile_bullets_removed = 0, profile_bullet_cleanup_errors = 0, profile_bullets_zero_at_stop = 0, profile_backend_active_baseline = profile_backend_active_count(runtime), profile_backend_active_at_stop = -1, profile_backend_zero_at_stop = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, network_pending = {}, network_clients = {}, network_client_acks = 0, network_client_unmatched = 0, network_client_frame_samples = 0, network_client_frame_time_sum = 0, network_client_real_frame_time_sum = 0, network_client_rtt_samples = 0, network_client_rtt_sum = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, profile_bullets = {}, profile_bullets_active = 0, profile_bullets_peak = 0, profile_bullets_removed = 0, profile_bullet_cleanup_errors = 0, profile_bullets_zero_at_stop = 0, profile_backend_active_baseline = profile_backend_active_count(runtime), profile_backend_active_at_stop = -1, profile_backend_zero_at_stop = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
 	runtime.events.fixture_started = 1
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
@@ -254,11 +282,13 @@ local function fixture_start(runtime)
 		end
 		if runtime.scenario == "networking" then
 			while fixture.network_messages < fixture.network_target do
+				local sequence = fixture.network_messages
 				net.Start(NETWORK_MESSAGE)
-				net.WriteUInt(fixture.network_messages, 8)
+				net.WriteUInt(sequence, 16)
 				net.WriteString("ace-acf-network-fixture")
 				local _, bits = net.BytesWritten()
 				fixture.network_bits = fixture.network_bits + (bits or 0)
+				fixture.network_pending[sequence] = SysTime()
 				net.Broadcast()
 				fixture.network_messages = fixture.network_messages + 1
 				runtime.events.fixture_network_message = (runtime.events.fixture_network_message or 0) + 1
@@ -413,7 +443,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, profile_bullets_active = runtime.fixture.profile_bullets_active, profile_bullets_peak = runtime.fixture.profile_bullets_peak, profile_bullets_removed = runtime.fixture.profile_bullets_removed, profile_bullet_cleanup_errors = runtime.fixture.profile_bullet_cleanup_errors, profile_bullets_zero_at_stop = runtime.fixture.profile_bullets_zero_at_stop, profile_backend_active_baseline = runtime.fixture.profile_backend_active_baseline, profile_backend_active_at_stop = runtime.fixture.profile_backend_active_at_stop, profile_backend_zero_at_stop = runtime.fixture.profile_backend_zero_at_stop, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, network_clients = table.Count(runtime.fixture.network_clients), network_client_acks = runtime.fixture.network_client_acks, network_client_unmatched = runtime.fixture.network_client_unmatched, network_client_frame_samples = runtime.fixture.network_client_frame_samples, network_client_frame_time_mean = runtime.fixture.network_client_frame_samples > 0 and runtime.fixture.network_client_frame_time_sum / runtime.fixture.network_client_frame_samples or 0, network_client_real_frame_time_mean = runtime.fixture.network_client_frame_samples > 0 and runtime.fixture.network_client_real_frame_time_sum / runtime.fixture.network_client_frame_samples or 0, network_client_rtt_samples = runtime.fixture.network_client_rtt_samples, network_client_rtt_mean = runtime.fixture.network_client_rtt_samples > 0 and runtime.fixture.network_client_rtt_sum / runtime.fixture.network_client_rtt_samples or 0, profile_bullets_active = runtime.fixture.profile_bullets_active, profile_bullets_peak = runtime.fixture.profile_bullets_peak, profile_bullets_removed = runtime.fixture.profile_bullets_removed, profile_bullet_cleanup_errors = runtime.fixture.profile_bullet_cleanup_errors, profile_bullets_zero_at_stop = runtime.fixture.profile_bullets_zero_at_stop, profile_backend_active_baseline = runtime.fixture.profile_backend_active_baseline, profile_backend_active_at_stop = runtime.fixture.profile_backend_active_at_stop, profile_backend_zero_at_stop = runtime.fixture.profile_backend_zero_at_stop, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
 		network_profile = runtime.network_profile,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
