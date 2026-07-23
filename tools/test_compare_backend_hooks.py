@@ -27,6 +27,21 @@ class CompareBackendHooksTests(unittest.TestCase):
             self.assertNotEqual(proc.returncode, 0)
             self.assertFalse(out.exists())
 
+    def test_source_evidence_emits_review_targets(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            ace_root, acf_root = base / "ace", base / "acf"
+            ace_root.mkdir(); acf_root.mkdir()
+            (ace_root / "ballistics.lua").write_text(
+                "function ACF_ManageBullets()\n for k, v in pairs(ACF.Bullet) do end\n net.Start('ace')\n", encoding="utf-8")
+            (acf_root / "ballistics.lua").write_text(
+                "function ACF_OnTick()\n ActiveFrame = ActiveFrame + 1\n if bullet.KillTime then return end\n net.Start('acf')\n net.Receive('acf', function() end)\n", encoding="utf-8")
+            code = "from pathlib import Path; import sys; sys.path.insert(0, r'%s'); import compare_backend_hooks as c; print([x['id'] for x in c.compare(c.scan(Path(r'%s')), c.scan(Path(r'%s')))['optimization_opportunities']])" % (SCRIPT.parent, ace_root, acf_root)
+            out = subprocess.check_output([sys.executable, "-c", code], text=True)
+            self.assertIn("lifetime-termination-parity", out)
+            self.assertIn("active-set-iteration", out)
+            self.assertIn("network-surface", out)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -36,7 +36,10 @@ bridge deliberately never passes `Entity(0)` to GProfiler's player-networking ca
 
 `tools/compare_backend_hooks.py` compares an ACE tree with a current ACF-3 `dev` checkout. It
 reports hook/timer/network surfaces, ballistics symbols, source revisions, and `KillTime` evidence;
-source counts are evidence for review targets, not runtime cost measurements.
+source counts are evidence for review targets, not runtime cost measurements. The JSON/Markdown
+output also includes ranked hot source files and explicit `optimization_opportunities` (for example
+termination parity, active-set traversal, and network-surface review). Each opportunity includes
+the source evidence that triggered it and must be validated with a balanced runtime fixture.
 
 ```powershell
 python tools/compare_backend_hooks.py `

@@ -31,6 +31,14 @@ PATTERNS = {
 
 HOT_WORDS = re.compile(r"ballistic|bullet|flight|damage|penetrat|spall|armor|armour|think|trace|net|timer|hook", re.I)
 
+EVIDENCE_PATTERNS = {
+    "killtime_guard": re.compile(r"\bkilltime\b", re.I),
+    "legacy_bullet_iteration": re.compile(r"\bpairs\s*\(\s*ACF\.Bullet\b", re.I),
+    "dense_active_registry": re.compile(r"\b(?:ActiveFrame|RegisterBullet|UnregisterBullet|RemoveBullet)\b", re.I),
+    "ballistics_tick_hook": re.compile(r"\b(?:ACF_OnTick|ACF_ManageBullets|ACF_Iterate_Bullets)\b", re.I),
+    "network_entrypoint": re.compile(r"\b(?:net\.Start|net\.Receive|SetNW2?\w*)\b", re.I),
+}
+
 
 def iter_sources(root: Path):
     for path in root.rglob("*"):
@@ -55,10 +63,17 @@ def scan(root: Path) -> dict:
         raise ValueError(f"source root does not exist: {root}")
     hits: list[dict] = []
     killtime_lines: list[dict] = []
+    evidence: list[dict] = []
+    hot_file_hits: Counter[str] = Counter()
     for path, text in iter_sources(root):
         for line_no, line in enumerate(text.splitlines(), 1):
+            if HOT_WORDS.search(line):
+                hot_file_hits[str(path.relative_to(root)).replace("\\", "/")] += 1
             if "killtime" in line.lower():
                 killtime_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
+            for evidence_kind, pattern in EVIDENCE_PATTERNS.items():
+                if pattern.search(line):
+                    evidence.append({"kind": evidence_kind, "file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
             for kind, pattern in PATTERNS.items():
                 if kind == "function" and re.search(r"\blocal\s+function\b", line):
                     continue
@@ -78,6 +93,8 @@ def scan(root: Path) -> dict:
         "by_kind": by_kind,
         "killtime": killtime_lines,
         "hot_symbols": sorted(hot_symbols),
+        "hot_files": [{"file": file, "lines": count} for file, count in hot_file_hits.most_common(25)],
+        "evidence": evidence,
         "counts": dict(Counter(hit["kind"] for hit in hits)),
     }
 
@@ -110,6 +127,13 @@ def names(scan_result: dict, kind: str) -> set[str]:
     return {hit["name"] for hit in scan_result["hits"] if hit["kind"] == kind}
 
 
+def evidence_lines(scan_result: dict, kinds: set[str], limit: int = 8) -> list[dict]:
+    return [
+        {"kind": item["kind"], "file": item["file"], "line": item["line"], "text": item["text"]}
+        for item in scan_result["evidence"] if item["kind"] in kinds
+    ][:limit]
+
+
 def compare(ace: dict, acf: dict) -> dict:
     kinds = sorted(set(ace["counts"]) | set(acf["counts"]))
     surfaces = {}
@@ -122,12 +146,47 @@ def compare(ace: dict, acf: dict) -> dict:
             "ace_count": sum(1 for hit in ace["hits"] if hit["kind"] == kind),
             "acf_count": sum(1 for hit in acf["hits"] if hit["kind"] == kind),
         }
+    opportunities = []
+    if len(acf["killtime"]) > len(ace["killtime"]):
+        opportunities.append({
+            "id": "lifetime-termination-parity",
+            "priority": "high",
+            "claim": "Review ACE projectile expiry against ACF3's KillTime guard before comparing flight cost.",
+            "why": "The source inventories are asymmetric; this can change active-projectile residency and invalidate equal-work timing.",
+            "evidence": {"ace_killtime_lines": len(ace["killtime"]), "acf_killtime_lines": len(acf["killtime"])},
+        })
+    ace_evidence = {item["kind"] for item in ace["evidence"]}
+    acf_evidence = {item["kind"] for item in acf["evidence"]}
+    if "legacy_bullet_iteration" in ace_evidence and "dense_active_registry" in acf_evidence:
+        opportunities.append({
+            "id": "active-set-iteration",
+            "priority": "medium",
+            "claim": "Profile active-bullet traversal and deletion separately from flight math.",
+            "why": "The source shows different active-set mechanisms; source presence is a review lead, not a measured cost.",
+            "evidence": {
+                "ace_kinds": sorted(ace_evidence),
+                "acf3_kinds": sorted(acf_evidence),
+                "ace_lines": evidence_lines(ace, {"legacy_bullet_iteration", "dense_active_registry"}),
+                "acf3_lines": evidence_lines(acf, {"legacy_bullet_iteration", "dense_active_registry"}),
+            },
+        })
+    net_ace = ace["counts"].get("net_start", 0) + ace["counts"].get("net_receive", 0)
+    net_acf = acf["counts"].get("net_start", 0) + acf["counts"].get("net_receive", 0)
+    if net_ace != net_acf:
+        opportunities.append({
+            "id": "network-surface",
+            "priority": "medium",
+            "claim": "Run a connected-client replication test before making networking claims.",
+            "why": "The source network-entry surface differs; server-only construction timing cannot establish receive or socket cost.",
+            "evidence": {"ace_net_entries": net_ace, "acf3_net_entries": net_acf},
+        })
     return {
         "schema": 1,
         "warning": "Source presence/counts are not runtime cost measurements.",
         "ace": ace,
         "acf": acf,
         "surfaces": surfaces,
+        "optimization_opportunities": opportunities,
         "termination_audit": {
             "ace_killtime_hits": len(ace["killtime"]),
             "acf_killtime_hits": len(acf["killtime"]),
@@ -140,6 +199,13 @@ def markdown(report: dict) -> str:
     lines = ["# ACE vs ACF3 backend hook comparison", "", report["warning"], "", "| Surface | ACE | ACF3 | Shared names |", "|---|---:|---:|---:|"]
     for kind, data in report["surfaces"].items():
         lines.append(f"| `{kind}` | {data['ace_count']} | {data['acf_count']} | {len(data['shared'])} |")
+    lines += ["", "## Optimization review targets", "", "These are source-backed hypotheses; validate them with profiler-off, workload-balanced runtime tests.", ""]
+    for item in report["optimization_opportunities"]:
+        lines.append(f"- **{item['priority']}** `{item['id']}` — {item['claim']} ({item['why']})")
+    lines += ["", "## Hot source files (review order)", ""]
+    for label, tree in (("ACE", report["ace"]), ("ACF3", report["acf"])):
+        top = ", ".join(f"`{item['file']}` ({item['lines']})" for item in tree["hot_files"][:10]) or "(none)"
+        lines.append(f"- {label}: {top}")
     lines += ["", "## Termination audit", "", f"- ACE source lines containing `KillTime`: {report['termination_audit']['ace_killtime_hits']}", f"- ACF3 source lines containing `KillTime`: {report['termination_audit']['acf_killtime_hits']}", f"- Required gate: {report['termination_audit']['action_required']}", "", "## Backend-only surfaces", ""]
     for kind, data in report["surfaces"].items():
         if data["ace_only"] or data["acf_only"]:
