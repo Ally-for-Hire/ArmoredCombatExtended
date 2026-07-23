@@ -325,7 +325,9 @@ local function start(backend, scenario, duration, sample_every)
 			runtime.timers_active = true
 		end
 	end
-	fixture_start(runtime)
+	timer.Simple(runtime.warmup or 0, function()
+		if Profile.active and Profile.runtime == runtime then fixture_start(runtime) end
+	end)
 
 	hook.Add("Tick", SAMPLE_HOOK, function()
 		local runtime = Profile.runtime
