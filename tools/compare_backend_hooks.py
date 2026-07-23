@@ -68,12 +68,13 @@ def scan(root: Path) -> dict:
     evidence: list[dict] = []
     hot_file_hits: Counter[str] = Counter()
     for path, text in iter_sources(root):
+        relative_path = path.relative_to(root)
         for line_no, line in enumerate(text.splitlines(), 1):
             if HOT_WORDS.search(line):
                 hot_file_hits[str(path.relative_to(root)).replace("\\", "/")] += 1
             if "killtime" in line.lower():
                 killtime_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
-            is_ballistics_source = "ballistic" in str(path).lower() or "bullet" in str(path).lower()
+            is_ballistics_source = "ballistic" in str(relative_path).lower() or "bullet" in str(relative_path).lower()
             is_bullet_lifetime = re.search(r"\bBullet(?:Data)?\s*\.\s*(?:KillTime|LifeTime)\b", line, re.I)
             if EXPIRY_PATTERN.search(line) and (is_ballistics_source or is_bullet_lifetime):
                 expiry_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})

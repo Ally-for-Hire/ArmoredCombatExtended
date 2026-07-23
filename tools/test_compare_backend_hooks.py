@@ -115,6 +115,12 @@ class CompareBackendHooksTests(unittest.TestCase):
             self.assertEqual(len(result["expiry"]), 1)
             self.assertEqual(result["expiry"][0]["file"], "ballistics.lua")
 
+    def test_expiry_audit_uses_root_relative_paths(self):
+        with tempfile.TemporaryDirectory(prefix="bullet-ballistic-") as td:
+            root = Path(td)
+            (root / "effects.lua").write_text("local Lifetime = 0\nparticle:SetLifeTime(0)\n", encoding="utf-8")
+            self.assertEqual(compare_backend_hooks.scan(root)["expiry"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
