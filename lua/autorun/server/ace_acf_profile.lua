@@ -107,7 +107,7 @@ local function fixture_start(runtime)
 	local target = ents.Create("prop_physics")
 	local mover = ents.Create("prop_physics")
 	if IsValid(target) then
-		target:SetModel("models/hunter/plates/plate2x2.mdl")
+		target:SetModel("models/hunter/plates/plate8x8.mdl")
 		target:SetAngles(Angle(0, 90, 0))
 		target:SetPos(Vector(256, 0, 64))
 		target:Spawn()
@@ -117,7 +117,7 @@ local function fixture_start(runtime)
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = target
 	end
 	if IsValid(mover) then
-		mover:SetModel("models/hunter/plates/plate2x2.mdl")
+		mover:SetModel("models/hunter/plates/plate8x8.mdl")
 		mover:SetAngles(Angle(0, 90, 0))
 		mover:SetPos(Vector(0, 0, 64))
 		mover:Spawn()
@@ -134,7 +134,7 @@ local function fixture_start(runtime)
 	local target_pos = IsValid(target) and target:GetPos() or vector_origin
 	local trace_a = util.TraceLine({ start = mover_pos, endpos = target_pos, filter = { mover } })
 	local trace_b = util.TraceLine({ start = target_pos, endpos = mover_pos, filter = { target } })
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
 	runtime.events.fixture_started = 1
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
@@ -333,7 +333,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
 		network_profile = runtime.network_profile,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
