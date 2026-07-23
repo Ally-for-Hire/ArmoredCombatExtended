@@ -61,9 +61,10 @@ def validate_fixture(result: dict, scenario: str) -> None:
             shots = int(fixture.get(f"tank_shots_{side}") or 0)
             shot_target = int(fixture.get("tank_shot_target") or 0)
             penetrations = int(fixture.get(f"tank_penetrations_{side}") or 0)
+            callback_penetrations = int(fixture.get(f"tank_callback_penetrations_{side}") or 0)
             entity_damage = int(fixture.get(f"tank_entity_damage_{side}") or 0)
-            if shot_target <= 0 or shots != shot_target or max(penetrations, entity_damage) <= 0:
-                raise RuntimeError(f"tank duel side {side} incomplete: shots={shots}/{shot_target}, penetrations={penetrations}, entity_damage={entity_damage}")
+            if shot_target <= 0 or shots != shot_target or penetrations != shot_target or callback_penetrations != shot_target:
+                raise RuntimeError(f"tank duel side {side} incomplete: shots={shots}/{shot_target}, penetrations={penetrations}, callback_penetrations={callback_penetrations}, entity_damage={entity_damage}")
     if scenario in {"shooting", "spall", "rounds", "mixed_combat"}:
         target = int(fixture.get("shot_target") or 0)
         shots = int(fixture.get("shots") or 0)
