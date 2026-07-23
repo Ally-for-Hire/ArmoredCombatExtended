@@ -16,9 +16,10 @@ def fixture(**overrides):
         "network_client_unmatched": 0,
         "network_client_frame_samples": 100,
         "network_client_rtt_samples": 100,
+        "network_client_backend_states": ["acf"],
     }
     values.update(overrides)
-    return {"fixture": values}
+    return {"backend": "acf", "fixture": values}
 
 
 class ConnectedClientValidationTests(unittest.TestCase):
@@ -48,6 +49,11 @@ class ConnectedClientValidationTests(unittest.TestCase):
     def test_rejects_mixed_backend_marker(self):
         result = fixture(network_client_backend_states=["ace", "acf"], network_client_backend_mismatch=1)
         result["backend"] = "acf"
+        with self.assertRaisesRegex(RuntimeError, "namespace mismatch"):
+            validate_connected_client(result)
+
+    def test_rejects_missing_backend_marker(self):
+        result = fixture(network_client_backend_states=[])
         with self.assertRaisesRegex(RuntimeError, "namespace mismatch"):
             validate_connected_client(result)
 

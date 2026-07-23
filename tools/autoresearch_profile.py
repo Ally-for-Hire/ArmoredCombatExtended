@@ -100,9 +100,10 @@ def validate_connected_client(result: dict, minimum_clients: int = 1) -> None:
         )
     backend_mismatch = int(fixture.get("network_client_backend_mismatch") or 0)
     backend_states = set(fixture.get("network_client_backend_states") or [])
-    if backend_mismatch or (backend_states and backend_states != {result_backend(result)}):
+    expected_backend = result_backend(result)
+    if not backend_states or backend_states != {expected_backend} or backend_mismatch:
         raise RuntimeError(
-            f"client/backend namespace mismatch: server={result_backend(result)}, client_states={sorted(backend_states)}, mismatches={backend_mismatch}"
+            f"client/backend namespace mismatch: server={expected_backend}, client_states={sorted(backend_states)}, mismatches={backend_mismatch}"
         )
 
 

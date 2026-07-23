@@ -18,9 +18,11 @@ def report(backend, clients=1, messages=100, server=16.0, frame=0.012, real=0.01
         "network_client_frame_time_mean": frame,
         "network_client_real_frame_time_mean": real,
         "network_client_rtt_mean": rtt,
+        "network_client_backend_states": [backend],
+        "network_client_backend_mismatch": 0,
     }
     revision = revision or ("ace-head" if backend == "ace" else "acf-head")
-    return {"backend": backend, "scenario": "networking", "candidate_id": backend, "trials": [{"summary": {"tick_delta_p95_ms": server}, "fixture": fixture, "backend_source_revision": revision}]}
+    return {"backend": backend, "scenario": "networking", "candidate_id": backend, "trials": [{"backend": backend, "summary": {"tick_delta_p95_ms": server}, "fixture": fixture, "backend_source_revision": revision}]}
 
 
 class CompareProfileArtifactsTests(unittest.TestCase):
