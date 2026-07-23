@@ -6,6 +6,7 @@ local Profile = ACE_ACF_Profile
 local Store
 local HOOK_PREFIX = "ACE_ACF_Profile."
 local BRIDGE_REVISION = "termination-balanced-v1-20260723"
+local SESSION_ID = string.format("%d-%d", os.time(), math.floor(SysTime() * 1000000) % 1000000)
 local CONTROL_FILE = "ace_acf_profile_control.json"
 local ACK_FILE = "ace_acf_profile_ack.json"
 local OUTPUT_DIR = "ace_acf_profiles"
@@ -448,6 +449,7 @@ local function stop(reason)
 		backend_detected = mounted_backend(),
 		candidate_id = runtime.candidate_id,
 		backend_source_revision = runtime.backend_source_revision,
+		bridge_session_id = SESSION_ID,
 		control_nonce = runtime.control_nonce,
 		scenario = runtime.scenario,
 		started_at = started,
@@ -463,7 +465,10 @@ local function stop(reason)
 			runtime_version = GProfiler and GProfiler.Version or nil,
 			gprofiler_allow_superadmin = GProfiler and GProfiler.Config.AllowSuperAdmin or nil,
 			gprofiler_use_express = GProfiler and GProfiler.Config.UseExpressNetworking or nil,
-			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
+			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil,
+			profile_warmup = runtime.warmup,
+			profile_duration = runtime.test_duration,
+			profile_sample_every = runtime.sample_every
 		},
 		attribution = runtime.attribution,
 		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, network_clients = table.Count(runtime.fixture.network_clients), network_client_acks = runtime.fixture.network_client_acks, network_client_duplicates = runtime.fixture.network_client_duplicates, network_client_missing = runtime.fixture.network_client_missing, network_client_unmatched = runtime.fixture.network_client_unmatched, network_client_frame_samples = runtime.fixture.network_client_frame_samples, network_client_frame_time_mean = runtime.fixture.network_client_frame_samples > 0 and runtime.fixture.network_client_frame_time_sum / runtime.fixture.network_client_frame_samples or 0, network_client_real_frame_time_mean = runtime.fixture.network_client_frame_samples > 0 and runtime.fixture.network_client_real_frame_time_sum / runtime.fixture.network_client_frame_samples or 0, network_client_rtt_samples = runtime.fixture.network_client_rtt_samples, network_client_rtt_mean = runtime.fixture.network_client_rtt_samples > 0 and runtime.fixture.network_client_rtt_sum / runtime.fixture.network_client_rtt_samples or 0, profile_bullets_active = runtime.fixture.profile_bullets_active, profile_bullets_peak = runtime.fixture.profile_bullets_peak, profile_bullets_removed = runtime.fixture.profile_bullets_removed, profile_bullet_cleanup_errors = runtime.fixture.profile_bullet_cleanup_errors, profile_bullets_zero_at_stop = runtime.fixture.profile_bullets_zero_at_stop, profile_backend_active_baseline = runtime.fixture.profile_backend_active_baseline, profile_backend_active_at_stop = runtime.fixture.profile_backend_active_at_stop, profile_backend_zero_at_stop = runtime.fixture.profile_backend_zero_at_stop, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,

@@ -14,11 +14,11 @@ def trial(backend, scenario="shooting", revision="rev", p95=16.0, shots=100):
         "profile_bullet_cleanup_errors": 0,
         "profile_bullets_removed": shots,
     }
-    return {"backend": backend, "backend_source_revision": revision, "summary": {
+    return {"backend": backend, "backend_detected": backend, "bridge_revision": "termination-balanced-v1-20260723", "bridge_session_id": "session-1", "backend_source_revision": revision, "summary": {
         "tick_delta_p95_ms": p95, "tick_delta_p99_ms": p95 + 0.1,
         "tick_delta_p999_ms": p95 + 0.2, "tick_delta_max_ms": p95 + 0.3,
         "hitches_over_25ms": 0, "hitches_over_50ms": 0, "hitches_over_100ms": 0,
-    }, "fixture": fixture}
+    }, "server": {"gprofiler": True, "map": "gm_construct", "tick_interval": 0.015, "sv_hibernate_think": 1, "profile_warmup": 5.0, "profile_duration": 10.0, "profile_sample_every": 6}, "fixture": fixture}
 
 
 def report(backend, scenario="shooting", revision="rev", p95=16.0, shots=100):
@@ -56,6 +56,25 @@ class ServerArtifactTests(unittest.TestCase):
         del bad["trials"][0]["summary"]["hitches_over_25ms"]
         with self.assertRaisesRegex(ValueError, "hitch fields"):
             summarize(bad)
+
+    def test_rejects_missing_runtime_provenance(self):
+        bad = report("ace")
+        del bad["trials"][0]["bridge_session_id"]
+        with self.assertRaisesRegex(ValueError, "session identity"):
+            summarize(bad)
+
+    def test_rejects_backend_marker_mismatch(self):
+        bad = report("ace")
+        bad["trials"][0]["backend_detected"] = "acf"
+        with self.assertRaisesRegex(ValueError, "backend marker"):
+            summarize(bad)
+
+    def test_rejects_server_configuration_mismatch(self):
+        ace = report("ace")
+        acf = report("acf")
+        acf["trials"][1]["server"]["profile_duration"] = 9.0
+        with self.assertRaisesRegex(ValueError, "configuration signatures"):
+            summarize(acf)
 
 
 if __name__ == "__main__":

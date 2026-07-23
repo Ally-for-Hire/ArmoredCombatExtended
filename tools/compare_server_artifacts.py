@@ -10,6 +10,7 @@ from pathlib import Path
 
 
 BALLISTIC = {"tank_duel_30s", "shooting", "rounds", "mixed_combat"}
+REQUIRED_BRIDGE_REVISION = "termination-balanced-v1-20260723"
 
 
 def load(path: Path) -> dict:
@@ -74,10 +75,32 @@ def validate_trial(report: dict, trial: dict) -> dict:
         raise ValueError(f"unsupported server comparison scenario: {scenario}")
 
     summary = trial.get("summary") or {}
+    server = trial.get("server") or {}
+    if trial.get("bridge_revision") != REQUIRED_BRIDGE_REVISION:
+        raise ValueError("artifact was produced by an unsupported profiling bridge revision")
+    if not trial.get("bridge_session_id"):
+        raise ValueError("artifact lacks bridge process session identity")
+    if trial.get("backend_detected") != report.get("backend"):
+        raise ValueError("runtime backend marker disagrees with declared backend")
+    if server.get("gprofiler") is not True:
+        raise ValueError("artifact lacks active GProfiler runtime marker")
+    required_server = ("map", "tick_interval", "sv_hibernate_think", "profile_warmup", "profile_duration", "profile_sample_every")
+    if any(key not in server for key in required_server):
+        raise ValueError("artifact lacks complete server configuration signature")
+    if server["sv_hibernate_think"] != 1:
+        raise ValueError("server hibernation must be disabled for timing comparison")
+    if float(server["tick_interval"]) <= 0 or float(server["profile_duration"]) <= 0 or int(server["profile_sample_every"]) <= 0:
+        raise ValueError("artifact has invalid server timing configuration")
     metrics = {key: float(summary[key]) for key in ("tick_delta_p95_ms", "tick_delta_p99_ms", "tick_delta_p999_ms", "tick_delta_max_ms")}
     if not all(math.isfinite(value) for value in metrics.values()):
         raise ValueError("server timing summary contains a non-finite value")
-    return {"metrics": metrics, "workload": workload_signature(scenario, fixture), "revision": trial.get("backend_source_revision")}
+    return {
+        "metrics": metrics,
+        "workload": workload_signature(scenario, fixture),
+        "revision": trial.get("backend_source_revision"),
+        "config": tuple(server[key] for key in required_server),
+        "session": trial["bridge_session_id"],
+    }
 
 
 def summarize(report: dict) -> dict:
@@ -88,6 +111,9 @@ def summarize(report: dict) -> dict:
     revisions = {trial["revision"] for trial in trials}
     if revisions == {None} or "" in revisions or len(revisions) != 1:
         raise ValueError(f"artifact lacks one declared backend source revision: {backend}")
+    configs = {trial["config"] for trial in trials}
+    if len(configs) != 1:
+        raise ValueError(f"artifact has inconsistent server configuration signatures: {backend}")
     required_hitches = ("hitches_over_25ms", "hitches_over_50ms", "hitches_over_100ms")
     for trial in report["trials"]:
         summary = trial.get("summary") or {}
@@ -99,6 +125,7 @@ def summarize(report: dict) -> dict:
         "scenario": report.get("scenario"),
         "candidate_id": report.get("candidate_id"),
         "backend_source_revision": next(iter(revisions)),
+        "config": next(iter(configs)),
         "trials": len(trials),
         "workloads": [trial["workload"] for trial in trials],
         "median": {key: statistics.median(trial["metrics"][key] for trial in trials) for key in trials[0]["metrics"]},
@@ -114,6 +141,8 @@ def compare(left: dict, right: dict) -> dict:
         raise ValueError(f"backend identity mismatch: expected ACE then ACF3, got {ace['backend']} then {acf['backend']}")
     if ace["scenario"] != acf["scenario"] or ace["trials"] != acf["trials"] or ace["workloads"] != acf["workloads"]:
         raise ValueError("scenario, trial count, or workload signatures do not match")
+    if ace["config"] != acf["config"]:
+        raise ValueError("server configuration signatures do not match")
     return {
         "schema": 1,
         "warning": "Server-side workload timing only; this does not prove client smoothness or general player experience.",
