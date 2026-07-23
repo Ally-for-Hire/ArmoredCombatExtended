@@ -157,12 +157,16 @@ def compare(ace: dict, acf: dict) -> dict:
         })
     ace_evidence = {item["kind"] for item in ace["evidence"]}
     acf_evidence = {item["kind"] for item in acf["evidence"]}
-    if "legacy_bullet_iteration" in ace_evidence and "dense_active_registry" in acf_evidence:
+    ace_legacy = "legacy_bullet_iteration" in ace_evidence
+    acf_legacy = "legacy_bullet_iteration" in acf_evidence
+    ace_dense = "dense_active_registry" in ace_evidence
+    acf_dense = "dense_active_registry" in acf_evidence
+    if ace_legacy != acf_legacy or ace_dense != acf_dense:
         opportunities.append({
             "id": "active-set-iteration",
             "priority": "medium",
             "claim": "Profile active-bullet traversal and deletion separately from flight math.",
-            "why": "The source shows different active-set mechanisms; source presence is a review lead, not a measured cost.",
+            "why": "The source has asymmetric active-set markers; source presence is a review lead, not a measured cost.",
             "evidence": {
                 "ace_kinds": sorted(ace_evidence),
                 "acf3_kinds": sorted(acf_evidence),
@@ -170,15 +174,20 @@ def compare(ace: dict, acf: dict) -> dict:
                 "acf3_lines": evidence_lines(acf, {"legacy_bullet_iteration", "dense_active_registry"}),
             },
         })
-    net_ace = ace["counts"].get("net_start", 0) + ace["counts"].get("net_receive", 0)
-    net_acf = acf["counts"].get("net_start", 0) + acf["counts"].get("net_receive", 0)
-    if net_ace != net_acf:
+    ace_channels = names(ace, "net_start") | names(ace, "net_receive")
+    acf_channels = names(acf, "net_start") | names(acf, "net_receive")
+    if ace_channels != acf_channels:
         opportunities.append({
             "id": "network-surface",
             "priority": "medium",
             "claim": "Run a connected-client replication test before making networking claims.",
             "why": "The source network-entry surface differs; server-only construction timing cannot establish receive or socket cost.",
-            "evidence": {"ace_net_entries": net_ace, "acf3_net_entries": net_acf},
+            "evidence": {
+                "ace_channels": sorted(ace_channels),
+                "acf3_channels": sorted(acf_channels),
+                "ace_channel_count": len(ace_channels),
+                "acf3_channel_count": len(acf_channels),
+            },
         })
     return {
         "schema": 1,
@@ -202,7 +211,7 @@ def markdown(report: dict) -> str:
     lines += ["", "## Optimization review targets", "", "These are source-backed hypotheses; validate them with profiler-off, workload-balanced runtime tests.", ""]
     for item in report["optimization_opportunities"]:
         lines.append(f"- **{item['priority']}** `{item['id']}` — {item['claim']} ({item['why']})")
-    lines += ["", "## Hot source files (review order)", ""]
+    lines += ["", "## Keyword-ranked source files (review order)", ""]
     for label, tree in (("ACE", report["ace"]), ("ACF3", report["acf"])):
         top = ", ".join(f"`{item['file']}` ({item['lines']})" for item in tree["hot_files"][:10]) or "(none)"
         lines.append(f"- {label}: {top}")

@@ -42,6 +42,36 @@ class CompareBackendHooksTests(unittest.TestCase):
             self.assertIn("active-set-iteration", out)
             self.assertIn("network-surface", out)
 
+    def test_symmetric_mechanisms_do_not_create_false_targets(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            ace_root, acf_root = base / "ace", base / "acf"
+            ace_root.mkdir(); acf_root.mkdir()
+            source = "for k, v in pairs(ACF.Bullet) do end\nActiveFrame = ActiveFrame + 1\nnet.Start('same')\n"
+            (ace_root / "x.lua").write_text(source, encoding="utf-8")
+            (acf_root / "x.lua").write_text(source, encoding="utf-8")
+            import sys
+            sys.path.insert(0, str(SCRIPT.parent))
+            import compare_backend_hooks as comparator
+            report = comparator.compare(comparator.scan(ace_root), comparator.scan(acf_root))
+            ids = {item["id"] for item in report["optimization_opportunities"]}
+            self.assertNotIn("active-set-iteration", ids)
+            self.assertNotIn("network-surface", ids)
+
+    def test_network_target_uses_channel_names_not_call_counts(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            ace_root, acf_root = base / "ace", base / "acf"
+            ace_root.mkdir(); acf_root.mkdir()
+            (ace_root / "x.lua").write_text("net.Start('ace')\nnet.Start('ace')\n", encoding="utf-8")
+            (acf_root / "x.lua").write_text("net.Start('acf')\nnet.Receive('acf', function() end)\n", encoding="utf-8")
+            import sys
+            sys.path.insert(0, str(SCRIPT.parent))
+            import compare_backend_hooks as comparator
+            report = comparator.compare(comparator.scan(ace_root), comparator.scan(acf_root))
+            ids = {item["id"] for item in report["optimization_opportunities"]}
+            self.assertIn("network-surface", ids)
+
 
 if __name__ == "__main__":
     unittest.main()
