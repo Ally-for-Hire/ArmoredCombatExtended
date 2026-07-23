@@ -50,7 +50,7 @@ def main() -> int:
         started_after = time.time()
         start_nonce = send(args.data_dir, {"op": "start", "backend": args.backend, "scenario": args.scenario,
                              "candidate_id": args.candidate_id, "warmup": args.warmup,
-                             "duration": args.duration, "sample_every": 6, "nonce": str(time.time_ns()),
+                             "duration": 0, "sample_every": 6, "nonce": str(time.time_ns()),
                              "attribution": args.gprofiler})
         start_ack = wait_ack(args.data_dir, start_nonce)
         if not start_ack.get("ok"):

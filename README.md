@@ -19,10 +19,15 @@ python tools/profile_control.py stop --reason complete
 ```
 
 The start acknowledgement is written to `garrysmod/data/ace_acf_profile_ack.json` with the control
-nonce. The server rejects a requested backend unless its loaded markers agree (`ACE.PerformHitResolution`
-for ACE or `ACF.Ballistics` for ACF), so the backend label is not trusted metadata.
+nonce. The server rejects a requested backend unless its loaded markers agree
+(`ACE_PerformHitResolution` for ACE or `ACF.Ballistics` for ACF), so the backend label is not trusted
+metadata.
 
 `autoresearch_profile.py` applies fixed-duration repeated trials and keep/discard decisions using
 every-tick wall-clock delta p95 after a warm-up window. It requires a candidate ID and reports
 record-only for the first replicate; it follows autoresearch's experiment discipline, but does not
 import its single-GPU training code or mutate the GMod addon under test.
+
+The `--gprofiler` names are recorded as requested attribution only. Start/stop of GProfiler's Hooks,
+Functions, or Timers profilers must be done from the GProfiler UI by a real authorized player; the
+bridge deliberately never passes `Entity(0)` to GProfiler's player-networking callbacks.

@@ -71,17 +71,8 @@ local function stop(reason)
 	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
 
 	local runtime = Profile.runtime
-	local attribution_data = {}
 	for name, state in pairs(runtime.attribution or {}) do
-		local profiler = GProfiler.Profilers.Get(name)
-		attribution_data[name] = { state = state, data = profiler and profiler.Store:GetData("Server") or nil }
-		if state == "started" then
-			if profiler then
-				if profiler.OnStop then profiler.OnStop("Server", Entity(0)) end
-				profiler.Store:Stop("Server", Entity(0))
-				runtime.attribution[name] = "stopped"
-			end
-		end
+		if state == "requested" then runtime.attribution[name] = "manual_required" end
 	end
 	local started = runtime.started_at
 	local elapsed = SysTime() - started
@@ -107,7 +98,6 @@ local function stop(reason)
 			gprofiler_use_express = GProfiler and GProfiler.Config.UseExpressNetworking or nil
 		},
 		attribution = runtime.attribution,
-		attribution_data = attribution_data,
 		samples = runtime.samples,
 		tick_deltas = runtime.tick_deltas,
 		events = runtime.events,
@@ -167,14 +157,7 @@ local function start(backend, scenario, duration, sample_every)
 	Profile.pending_attribution = nil
 	Profile.pending_nonce = nil
 	for _, name in ipairs(pending_attribution) do
-		local profiler = GProfiler.Profilers.Get(name)
-		if profiler and profiler.Store and not profiler.Store:IsActive("Server") then
-			profiler.Store:Start("Server", Entity(0))
-			if profiler.OnStart then profiler.OnStart("Server", Entity(0)) end
-			runtime.attribution[name] = "started"
-		else
-			runtime.attribution[name] = "unavailable"
-		end
+		runtime.attribution[name] = GProfiler.Profilers.Get(name) and "requested" or "unavailable"
 	end
 
 	hook.Add("Tick", SAMPLE_HOOK, function()
