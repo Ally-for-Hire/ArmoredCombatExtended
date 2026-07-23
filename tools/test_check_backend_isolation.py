@@ -28,10 +28,11 @@ class BackendIsolationTests(unittest.TestCase):
     def test_rejects_both_backends_in_one_root(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            (root / "ACF-3").mkdir()
-            (root / "ArmoredCombatExtended").mkdir()
+            (root / "ACF-3" / "lua").mkdir(parents=True)
+            (root / "ArmoredCombatExtended" / "lua").mkdir(parents=True)
             report = check(root, None, None)
             self.assertFalse(report["ok"])
+            self.assertEqual(set(report["server"]["active"]), {"ace", "acf"})
             self.assertTrue(any("exactly one" in item for item in report["errors"]))
 
     def test_ignores_empty_placeholder_directory(self):

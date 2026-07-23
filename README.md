@@ -87,6 +87,6 @@ python tools/check_backend_isolation.py `
 ```
 
 It checks the known direct addon names (`ACF-3` and `ArmoredCombatExtended`) and requires a
-non-empty addon shape (`lua/` or `addon.json`). It fails if either side exposes both known
+recognized addon shape (`lua/` or `addon.json`). It fails if either side exposes both known
 backends or if the server and client backends differ. Renamed/Workshop-only mounts are outside this
 filesystem heuristic; the profiler's runtime marker gate remains authoritative for accepted trials.
