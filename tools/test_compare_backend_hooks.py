@@ -106,6 +106,15 @@ class CompareBackendHooksTests(unittest.TestCase):
             ids = {item["id"] for item in report["optimization_opportunities"]}
             self.assertIn("network-surface", ids)
 
+    def test_expiry_audit_ignores_unrelated_lifetime_symbols(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "effects.lua").write_text("local Lifetime = 0\nparticle:SetLifeTime(0)\n", encoding="utf-8")
+            (root / "ballistics.lua").write_text("if Bullet.KillTime and Clock >= Bullet.KillTime then return end\n", encoding="utf-8")
+            result = compare_backend_hooks.scan(root)
+            self.assertEqual(len(result["expiry"]), 1)
+            self.assertEqual(result["expiry"][0]["file"], "ballistics.lua")
+
 
 if __name__ == "__main__":
     unittest.main()

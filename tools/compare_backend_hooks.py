@@ -73,7 +73,9 @@ def scan(root: Path) -> dict:
                 hot_file_hits[str(path.relative_to(root)).replace("\\", "/")] += 1
             if "killtime" in line.lower():
                 killtime_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
-            if EXPIRY_PATTERN.search(line):
+            is_ballistics_source = "ballistic" in str(path).lower() or "bullet" in str(path).lower()
+            is_bullet_lifetime = re.search(r"\bBullet(?:Data)?\s*\.\s*(?:KillTime|LifeTime)\b", line, re.I)
+            if EXPIRY_PATTERN.search(line) and (is_ballistics_source or is_bullet_lifetime):
                 expiry_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
             for evidence_kind, pattern in EVIDENCE_PATTERNS.items():
                 if pattern.search(line):
