@@ -84,16 +84,19 @@ def validate_connected_client(result: dict, minimum_clients: int = 1) -> None:
     messages = int(fixture.get("network_messages") or 0)
     clients = int(fixture.get("network_clients") or 0)
     acks = int(fixture.get("network_client_acks") or 0)
+    duplicates = int(fixture.get("network_client_duplicates") or 0)
+    missing = int(fixture.get("network_client_missing") or 0)
     unmatched = int(fixture.get("network_client_unmatched") or 0)
     frame_samples = int(fixture.get("network_client_frame_samples") or 0)
     rtt_samples = int(fixture.get("network_client_rtt_samples") or 0)
     if clients < minimum_clients:
         raise RuntimeError(f"connected-client gate requires {minimum_clients} client(s), observed {clients}")
-    if messages <= 0 or acks != messages:
-        raise RuntimeError(f"client receipt gate incomplete: messages={messages}, acknowledgements={acks}")
-    if unmatched or frame_samples < acks or rtt_samples < acks:
+    expected_acks = messages * clients
+    if messages <= 0 or acks != expected_acks:
+        raise RuntimeError(f"client receipt gate incomplete: messages={messages}, clients={clients}, acknowledgements={acks}/{expected_acks}")
+    if unmatched or duplicates or missing or frame_samples < acks or rtt_samples < acks:
         raise RuntimeError(
-            f"client telemetry incomplete: unmatched={unmatched}, frame_samples={frame_samples}/{acks}, rtt_samples={rtt_samples}/{acks}"
+            f"client telemetry incomplete: unmatched={unmatched}, duplicates={duplicates}, missing={missing}, frame_samples={frame_samples}/{acks}, rtt_samples={rtt_samples}/{acks}"
         )
 
 
