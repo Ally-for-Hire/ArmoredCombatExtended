@@ -60,6 +60,12 @@ class CompareProfileArtifactsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "inconsistent backend source revisions"):
             compare(report("ace"), acf)
 
+    def test_rejects_mixed_missing_and_present_source_revisions_cleanly(self):
+        acf = report("acf")
+        acf["trials"].append({**acf["trials"][0], "backend_source_revision": None})
+        with self.assertRaisesRegex(ValueError, "inconsistent backend source revisions"):
+            compare(report("ace"), acf)
+
     def test_load_round_trip(self):
         with tempfile.TemporaryDirectory() as td:
             path = Path(td) / "artifact.json"

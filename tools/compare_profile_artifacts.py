@@ -39,7 +39,8 @@ def summarize(report: dict) -> dict:
     if revisions == {None} or "" in revisions:
         raise ValueError(f"artifact lacks declared backend source revision: {report.get('backend')}")
     if len(revisions) != 1:
-        raise ValueError(f"artifact has inconsistent backend source revisions: {sorted(revisions)}")
+        display_revisions = sorted((repr(value) for value in revisions))
+        raise ValueError(f"artifact has inconsistent backend source revisions: {display_revisions}")
     return {
         "backend": report.get("backend"),
         "scenario": report.get("scenario"),
