@@ -76,6 +76,18 @@ class ServerArtifactTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "configuration signatures"):
             summarize(acf)
 
+    def test_accepts_acf3_alias_for_runtime_acf_marker(self):
+        acf3 = report("acf")
+        acf3["backend"] = "acf3"
+        result = compare(report("ace"), acf3)
+        self.assertEqual(result["acf3"]["backend"], "acf3")
+
+    def test_rejects_mixed_bridge_sessions(self):
+        bad = report("ace")
+        bad["trials"][1]["bridge_session_id"] = "session-2"
+        with self.assertRaisesRegex(ValueError, "multiple bridge server sessions"):
+            summarize(bad)
+
 
 if __name__ == "__main__":
     unittest.main()

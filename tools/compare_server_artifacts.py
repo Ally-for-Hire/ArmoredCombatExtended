@@ -45,6 +45,7 @@ def workload_signature(scenario: str, fixture: dict) -> tuple:
 
 def validate_trial(report: dict, trial: dict) -> dict:
     scenario = str(report.get("scenario"))
+    expected_backend = "acf" if report.get("backend") == "acf3" else report.get("backend")
     fixture = trial.get("fixture") or {}
     errors = int(fixture.get("errors") or 0) + int(fixture.get("tank_errors") or 0)
     if errors:
@@ -80,7 +81,7 @@ def validate_trial(report: dict, trial: dict) -> dict:
         raise ValueError("artifact was produced by an unsupported profiling bridge revision")
     if not trial.get("bridge_session_id"):
         raise ValueError("artifact lacks bridge process session identity")
-    if trial.get("backend_detected") != report.get("backend"):
+    if trial.get("backend_detected") != expected_backend:
         raise ValueError("runtime backend marker disagrees with declared backend")
     if server.get("gprofiler") is not True:
         raise ValueError("artifact lacks active GProfiler runtime marker")
@@ -114,6 +115,9 @@ def summarize(report: dict) -> dict:
     configs = {trial["config"] for trial in trials}
     if len(configs) != 1:
         raise ValueError(f"artifact has inconsistent server configuration signatures: {backend}")
+    sessions = {trial["session"] for trial in trials}
+    if len(sessions) != 1:
+        raise ValueError(f"artifact combines multiple bridge server sessions: {backend}")
     required_hitches = ("hitches_over_25ms", "hitches_over_50ms", "hitches_over_100ms")
     for trial in report["trials"]:
         summary = trial.get("summary") or {}
@@ -126,6 +130,7 @@ def summarize(report: dict) -> dict:
         "candidate_id": report.get("candidate_id"),
         "backend_source_revision": next(iter(revisions)),
         "config": next(iter(configs)),
+        "bridge_session_id": next(iter(sessions)),
         "trials": len(trials),
         "workloads": [trial["workload"] for trial in trials],
         "median": {key: statistics.median(trial["metrics"][key] for trial in trials) for key in trials[0]["metrics"]},
