@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import time
 
@@ -17,7 +18,7 @@ from profile_control import DEFAULT_DATA, send, wait_ack
 
 def latest_result(output_dir: Path, backend: str, scenario: str, started_after: float,
                   candidate_id: str, control_nonce: int) -> dict:
-    safe_scenario = "".join(ch if ch.isalnum() or ch in "_.-" else "_" for ch in scenario)
+    safe_scenario = re.sub(r"[^A-Za-z0-9_.-]", "_", scenario)
     candidates = sorted(output_dir.glob(f"{backend}_{safe_scenario}_*.json"), key=lambda p: p.stat().st_mtime)
     for path in reversed(candidates):
         result = json.loads(path.read_text(encoding="utf-8"))
@@ -50,18 +51,21 @@ def main() -> int:
         started_after = time.time()
         start_nonce = send(args.data_dir, {"op": "start", "backend": args.backend, "scenario": args.scenario,
                              "candidate_id": args.candidate_id, "warmup": args.warmup,
-                             "duration": 0, "sample_every": 6, "nonce": str(time.time_ns()),
+                             "duration": args.duration + args.warmup + 30, "sample_every": 6, "nonce": str(time.time_ns()),
                              "attribution": args.gprofiler})
-        start_ack = wait_ack(args.data_dir, start_nonce)
-        if not start_ack.get("ok"):
-            raise RuntimeError(start_ack.get("error", "server rejected profile start"))
-        if args.stimulus:
-            subprocess.run(args.stimulus, check=True)
-        time.sleep(args.duration + args.warmup + 0.25)
-        stop_nonce = send(args.data_dir, {"op": "stop", "reason": f"trial_{trial}", "nonce": str(time.time_ns())})
-        stop_ack = wait_ack(args.data_dir, stop_nonce)
-        if not stop_ack.get("ok"):
-            raise RuntimeError("server rejected profile stop")
+        start_ack = {"ok": False}
+        try:
+            start_ack = wait_ack(args.data_dir, start_nonce)
+            if not start_ack.get("ok"):
+                raise RuntimeError(start_ack.get("error", "server rejected profile start"))
+            if args.stimulus:
+                subprocess.run(args.stimulus, check=True)
+            time.sleep(args.duration + args.warmup + 0.25)
+        finally:
+            stop_nonce = send(args.data_dir, {"op": "stop", "reason": f"trial_{trial}", "nonce": str(time.time_ns())})
+            stop_ack = wait_ack(args.data_dir, stop_nonce)
+            if not stop_ack.get("ok") and start_ack.get("ok"):
+                raise RuntimeError("server rejected profile stop")
         result = latest_result(args.output_dir, args.backend, args.scenario, started_after,
                                args.candidate_id, start_nonce)
         result["trial"] = trial
