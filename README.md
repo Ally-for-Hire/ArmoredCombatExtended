@@ -47,6 +47,10 @@ python tools/autoresearch_profile.py acf networking --trials 5 --duration 30 `
 This gate measures connected-client receipt and ACK/frame telemetry; it still does not by itself
 prove visual impact acknowledgement, socket loss/bandwidth, or multi-observer replication.
 
+Once both backends have accepted client artifacts, `tools/compare_profile_artifacts.py` refuses
+server-only or mismatched-client workloads and reports median server tick p95, client frame-sample
+means, and ACK RTT deltas.
+
 ## Source hook comparison
 
 `tools/compare_backend_hooks.py` compares an ACE tree with a current ACF-3 `dev` checkout. It
