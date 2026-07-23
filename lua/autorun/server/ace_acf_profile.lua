@@ -8,7 +8,7 @@ local HOOK_PREFIX = "ACE_ACF_Profile."
 local CONTROL_FILE = "ace_acf_profile_control.json"
 local ACK_FILE = "ace_acf_profile_ack.json"
 local OUTPUT_DIR = "ace_acf_profiles"
-local GPROFILER_INSTALL_VERSION = "v2.1.0"
+local GPROFILER_INSTALL_VERSION = "v2.1.0-dirty"
 local SAMPLE_HOOK = HOOK_PREFIX .. "Sample"
 
 local EVENT_HOOKS = {
@@ -44,7 +44,8 @@ end
 local function write_result(result)
 	file.CreateDir(OUTPUT_DIR)
 	local id = slug(result.id or ("profile_" .. os.time()))
-	file.Write(OUTPUT_DIR .. "/" .. id .. ".json", util.TableToJSON(result, true))
+	local ok, encoded = pcall(util.TableToJSON, result, true)
+	if ok and encoded then file.Write(OUTPUT_DIR .. "/" .. id .. ".json", encoded) end
 end
 
 local function write_ack(payload)
@@ -52,7 +53,7 @@ local function write_ack(payload)
 end
 
 local function mounted_backend()
-	if ACE and isfunction(ACE.PerformHitResolution) then return "ace" end
+	if isfunction(ACE_PerformHitResolution) then return "ace" end
 	if ACF and istable(ACF.Ballistics) then return "acf" end
 	return "unknown"
 end
@@ -70,9 +71,11 @@ local function stop(reason)
 	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
 
 	local runtime = Profile.runtime
+	local attribution_data = {}
 	for name, state in pairs(runtime.attribution or {}) do
+		local profiler = GProfiler.Profilers.Get(name)
+		attribution_data[name] = { state = state, data = profiler and profiler.Store:GetData("Server") or nil }
 		if state == "started" then
-			local profiler = GProfiler.Profilers.Get(name)
 			if profiler then
 				if profiler.OnStop then profiler.OnStop("Server", Entity(0)) end
 				profiler.Store:Stop("Server", Entity(0))
@@ -98,9 +101,13 @@ local function stop(reason)
 			tick_interval = engine.TickInterval(),
 			map = game.GetMap(),
 			gprofiler = GProfiler ~= nil,
-		gprofiler_version = GProfiler and GPROFILER_INSTALL_VERSION or nil
+			gprofiler_version = GProfiler and GPROFILER_INSTALL_VERSION or nil,
+			runtime_version = GProfiler and GProfiler.Version or nil,
+			gprofiler_allow_superadmin = GProfiler and GProfiler.Config.AllowSuperAdmin or nil,
+			gprofiler_use_express = GProfiler and GProfiler.Config.UseExpressNetworking or nil
 		},
 		attribution = runtime.attribution,
+		attribution_data = attribution_data,
 		samples = runtime.samples,
 		tick_deltas = runtime.tick_deltas,
 		events = runtime.events,
@@ -153,7 +160,13 @@ local function start(backend, scenario, duration, sample_every)
 		attribution = {}
 	}
 	Profile.active = true
-	for _, name in ipairs(Profile.pending_attribution or {}) do
+	local runtime = Profile.runtime
+	local pending_attribution = Profile.pending_attribution or {}
+	Profile.pending_candidate_id = nil
+	Profile.pending_warmup = nil
+	Profile.pending_attribution = nil
+	Profile.pending_nonce = nil
+	for _, name in ipairs(pending_attribution) do
 		local profiler = GProfiler.Profilers.Get(name)
 		if profiler and profiler.Store and not profiler.Store:IsActive("Server") then
 			profiler.Store:Start("Server", Entity(0))
@@ -168,7 +181,9 @@ local function start(backend, scenario, duration, sample_every)
 		local runtime = Profile.runtime
 		runtime.sequence = runtime.sequence + 1
 		local tick_now = SysTime()
-		runtime.tick_deltas[#runtime.tick_deltas + 1] = tick_now - runtime.last_tick
+		if tick_now - runtime.started_at >= runtime.warmup then
+			runtime.tick_deltas[#runtime.tick_deltas + 1] = tick_now - runtime.last_tick
+		end
 		runtime.last_tick = tick_now
 		if runtime.sequence % runtime.sample_every ~= 0 then return end
 		if SysTime() - runtime.started_at < runtime.warmup then return end
@@ -195,7 +210,7 @@ local function start(backend, scenario, duration, sample_every)
 	end
 
 	if duration and tonumber(duration) and tonumber(duration) > 0 then
-		timer.Create(HOOK_PREFIX .. "AutoStop", tonumber(duration), 1, function() stop("duration") end)
+		timer.Create(HOOK_PREFIX .. "AutoStop", tonumber(duration) + (Profile.runtime.warmup or 0), 1, function() stop("duration") end)
 	end
 	return true
 end
@@ -243,6 +258,10 @@ end)
 
 concommand.Add("ace_acf_profile_start", function(ply, _, args)
 	if not console_only(ply) then return end
+	Profile.pending_candidate_id = nil
+	Profile.pending_warmup = nil
+	Profile.pending_attribution = nil
+	Profile.pending_nonce = nil
 	local ok, err = start(args[1], args[2] or "manual", args[3], args[4])
 	print(string.format("[ACE/ACF profiler] start=%s%s", tostring(ok), err and (" error=" .. err) or ""))
 end)

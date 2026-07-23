@@ -50,15 +50,15 @@ def main() -> int:
         started_after = time.time()
         start_nonce = send(args.data_dir, {"op": "start", "backend": args.backend, "scenario": args.scenario,
                              "candidate_id": args.candidate_id, "warmup": args.warmup,
-                             "duration": args.duration, "sample_every": 6, "nonce": time.time_ns(),
+                             "duration": args.duration, "sample_every": 6, "nonce": str(time.time_ns()),
                              "attribution": args.gprofiler})
         start_ack = wait_ack(args.data_dir, start_nonce)
         if not start_ack.get("ok"):
             raise RuntimeError(start_ack.get("error", "server rejected profile start"))
         if args.stimulus:
             subprocess.run(args.stimulus, check=True)
-        time.sleep(max(0, args.duration - args.warmup) + 0.25)
-        stop_nonce = send(args.data_dir, {"op": "stop", "reason": f"trial_{trial}", "nonce": time.time_ns()})
+        time.sleep(args.duration + args.warmup + 0.25)
+        stop_nonce = send(args.data_dir, {"op": "stop", "reason": f"trial_{trial}", "nonce": str(time.time_ns())})
         stop_ack = wait_ack(args.data_dir, stop_nonce)
         if not stop_ack.get("ok"):
             raise RuntimeError("server rejected profile stop")

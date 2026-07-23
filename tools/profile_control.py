@@ -11,13 +11,13 @@ import time
 DEFAULT_DATA = Path(r"C:\Program Files (x86)\Steam\steamapps\common\GarrysMod\garrysmod\data")
 
 
-def send(data_dir: Path, payload: dict) -> int:
+def send(data_dir: Path, payload: dict) -> str:
     data_dir.mkdir(parents=True, exist_ok=True)
     target = data_dir / "ace_acf_profile_control.json"
     temp = data_dir / f".ace_acf_profile_control.{time.time_ns()}.tmp"
     temp.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     temp.replace(target)
-    return int(payload["nonce"])
+    return str(payload["nonce"])
 
 
 def main() -> int:
@@ -42,7 +42,7 @@ def main() -> int:
     mark.add_argument("--amount", type=int, default=1)
 
     args = parser.parse_args()
-    payload = {"op": args.op, "nonce": time.time_ns()}
+    payload = {"op": args.op, "nonce": str(time.time_ns())}
     if args.op == "start":
         payload.update(backend=args.backend, scenario=args.scenario, duration=args.duration,
                        sample_every=args.sample_every, warmup=args.warmup,
@@ -56,7 +56,7 @@ def main() -> int:
     return 0
 
 
-def wait_ack(data_dir: Path, nonce: int, timeout: float = 5.0) -> dict:
+def wait_ack(data_dir: Path, nonce: str, timeout: float = 5.0) -> dict:
     """Wait for the server's nonce-correlated acknowledgement."""
     deadline = time.time() + timeout
     ack_path = data_dir / "ace_acf_profile_ack.json"
@@ -66,7 +66,7 @@ def wait_ack(data_dir: Path, nonce: int, timeout: float = 5.0) -> dict:
                 ack = json.loads(ack_path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 ack = None
-            if ack and ack.get("nonce") == nonce:
+            if ack and str(ack.get("nonce")) == nonce:
                 return ack
         time.sleep(0.05)
     raise TimeoutError(f"Timed out waiting for profiler ack nonce {nonce}")
