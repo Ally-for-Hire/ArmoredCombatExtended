@@ -1,0 +1,157 @@
+"""Compare ACE and modern ACF3 source hook surfaces.
+
+This is intentionally source-backed: it reports where hooks/timers/net entry points and
+ballistics lifetime guards occur in each tree. It does not claim runtime cost from source counts.
+Use the JSON output as a manifest for a later GProfiler/fixture run.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+from collections import Counter
+from pathlib import Path
+
+
+LUA_SUFFIXES = {".lua", ".txt"}
+SKIP_PARTS = {".git", "materials", "models", "sound", "particles", "resource"}
+
+PATTERNS = {
+    "hook_add": re.compile(r'\bhook\.Add\s*\(\s*(["\'])([^"\']+)\1', re.I),
+    "hook_run": re.compile(r'\bhook\.Run\s*\(\s*(["\'])([^"\']+)\1', re.I),
+    "timer_create": re.compile(r'\btimer\.Create\s*\(\s*(["\'])([^"\']+)\1', re.I),
+    "timer_simple": re.compile(r"\btimer\.Simple\s*\("),
+    "net_start": re.compile(r'\bnet\.Start\s*\(\s*(["\'])([^"\']+)\1', re.I),
+    "net_receive": re.compile(r'\bnet\.Receive\s*\(\s*(["\'])([^"\']+)\1', re.I),
+    "function": re.compile(r"\bfunction\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*)\s*\(", re.I),
+    "local_function": re.compile(r"\blocal\s+function\s+([A-Za-z_][\w]*(?:\.[A-Za-z_][\w]*)*)\s*\(", re.I),
+}
+
+HOT_WORDS = re.compile(r"ballistic|bullet|flight|damage|penetrat|spall|armor|armour|think|trace|net|timer|hook", re.I)
+
+
+def iter_sources(root: Path):
+    for path in root.rglob("*"):
+        if not path.is_file() or path.suffix.lower() not in LUA_SUFFIXES:
+            continue
+        if any(part in SKIP_PARTS for part in path.parts):
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        yield path, text
+
+
+def add_hit(hits: list[dict], kind: str, name: str, path: Path, root: Path, line: int):
+    rel = str(path.relative_to(root)).replace("\\", "/")
+    hits.append({"kind": kind, "name": name, "file": rel, "line": line})
+
+
+def scan(root: Path) -> dict:
+    hits: list[dict] = []
+    killtime_lines: list[dict] = []
+    for path, text in iter_sources(root):
+        for line_no, line in enumerate(text.splitlines(), 1):
+            if "killtime" in line.lower():
+                killtime_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
+            for kind, pattern in PATTERNS.items():
+                for match in pattern.finditer(line):
+                    name = match.group(2) if kind in {"hook_add", "hook_run", "timer_create", "net_start", "net_receive"} else match.group(1) if match.lastindex else "(anonymous)"
+                    add_hit(hits, kind, name, path, root, line_no)
+    symbols = Counter(hit["name"] for hit in hits if hit["kind"] in {"function", "local_function"})
+    hot_symbols = [name for name in symbols if HOT_WORDS.search(name)]
+    by_kind: dict[str, list[dict]] = {}
+    for hit in hits:
+        by_kind.setdefault(hit["kind"], []).append(hit)
+    return {
+        "root": str(root),
+        "git_revision": git_revision(root),
+        "files": sum(1 for _ in iter_sources(root)),
+        "hits": hits,
+        "by_kind": by_kind,
+        "killtime": killtime_lines,
+        "hot_symbols": sorted(hot_symbols),
+        "counts": dict(Counter(hit["kind"] for hit in hits)),
+    }
+
+
+def git_revision(root: Path) -> str | None:
+    try:
+        return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def names(scan_result: dict, kind: str) -> set[str]:
+    return {hit["name"] for hit in scan_result["hits"] if hit["kind"] == kind}
+
+
+def compare(ace: dict, acf: dict) -> dict:
+    kinds = sorted(set(ace["counts"]) | set(acf["counts"]))
+    surfaces = {}
+    for kind in kinds:
+        left, right = names(ace, kind), names(acf, kind)
+        surfaces[kind] = {
+            "ace_only": sorted(left - right),
+            "acf_only": sorted(right - left),
+            "shared": sorted(left & right),
+            "ace_count": sum(1 for hit in ace["hits"] if hit["kind"] == kind),
+            "acf_count": sum(1 for hit in acf["hits"] if hit["kind"] == kind),
+        }
+    return {
+        "schema": 1,
+        "warning": "Source presence/counts are not runtime cost measurements.",
+        "ace": ace,
+        "acf": acf,
+        "surfaces": surfaces,
+        "termination_audit": {
+            "ace_killtime_hits": len(ace["killtime"]),
+            "acf_killtime_hits": len(acf["killtime"]),
+            "action_required": "Confirm backend-neutral expiry and zero active fixture bullets before timing.",
+        },
+    }
+
+
+def markdown(report: dict) -> str:
+    lines = ["# ACE vs ACF3 backend hook comparison", "", report["warning"], "", "| Surface | ACE | ACF3 | Shared names |", "|---|---:|---:|---:|"]
+    for kind, data in report["surfaces"].items():
+        lines.append(f"| `{kind}` | {data['ace_count']} | {data['acf_count']} | {len(data['shared'])} |")
+    lines += ["", "## Termination audit", "", f"- ACE source lines containing `KillTime`: {report['termination_audit']['ace_killtime_hits']}", f"- ACF3 source lines containing `KillTime`: {report['termination_audit']['acf_killtime_hits']}", f"- Required gate: {report['termination_audit']['action_required']}", "", "## Backend-only surfaces", ""]
+    for kind, data in report["surfaces"].items():
+        if data["ace_only"] or data["acf_only"]:
+            lines.append(f"### `{kind}`")
+            if data["ace_only"]:
+                values = data["ace_only"]
+                if kind in {"function", "local_function"}:
+                    values = [x for x in values if HOT_WORDS.search(x)]
+                lines.append("- ACE-only: " + ", ".join(f"`{x}`" for x in values[:40]) + (" …" if len(values) > 40 else ""))
+            if data["acf_only"]:
+                values = data["acf_only"]
+                if kind in {"function", "local_function"}:
+                    values = [x for x in values if HOT_WORDS.search(x)]
+                lines.append("- ACF3-only: " + ", ".join(f"`{x}`" for x in values[:40]) + (" …" if len(values) > 40 else ""))
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ace", type=Path, required=True)
+    parser.add_argument("--acf", type=Path, required=True)
+    parser.add_argument("--json", type=Path)
+    parser.add_argument("--markdown", type=Path)
+    args = parser.parse_args()
+    report = compare(scan(args.ace.resolve()), scan(args.acf.resolve()))
+    if args.json:
+        args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    if args.markdown:
+        args.markdown.write_text(markdown(report), encoding="utf-8")
+    if not args.json and not args.markdown:
+        print(markdown(report), end="")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

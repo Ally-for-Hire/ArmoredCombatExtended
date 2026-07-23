@@ -31,3 +31,21 @@ import its single-GPU training code or mutate the GMod addon under test.
 The `--gprofiler` names are recorded as requested attribution only. Start/stop of GProfiler's Hooks,
 Functions, or Timers profilers must be done from the GProfiler UI by a real authorized player; the
 bridge deliberately never passes `Entity(0)` to GProfiler's player-networking callbacks.
+
+## Source hook comparison
+
+`tools/compare_backend_hooks.py` compares an ACE tree with a current ACF-3 `dev` checkout. It
+reports hook/timer/network surfaces, ballistics symbols, source revisions, and `KillTime` evidence;
+source counts are evidence for review targets, not runtime cost measurements.
+
+```powershell
+python tools/compare_backend_hooks.py `
+  --ace C:\path\to\ArmoredCombatExtended `
+  --acf C:\path\to\ACF-3-dev `
+  --json reports\ace-acf-hooks.json `
+  --markdown reports\ace-acf-hooks.md
+```
+
+The comparison must use the intended upstream `dev` commit, not a legacy ACF snapshot. Runtime
+ballistics timing remains inadmissible until the fixture proves backend-neutral termination and zero
+active test bullets before measurement.
