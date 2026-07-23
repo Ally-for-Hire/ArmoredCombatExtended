@@ -96,6 +96,16 @@ def git_value(root: Path, *args: str) -> str:
         raise ValueError(f"not a usable Git checkout: {root} ({' '.join(args)})") from exc
 
 
+def live_ref(root: Path, ref: str) -> str:
+    try:
+        line = subprocess.check_output(["git", "-C", str(root), "ls-remote", "origin", ref], text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError(f"could not verify live upstream ref {ref}") from exc
+    if not line:
+        raise ValueError(f"upstream ref not found: {ref}")
+    return line.split()[0]
+
+
 def names(scan_result: dict, kind: str) -> set[str]:
     return {hit["name"] for hit in scan_result["hits"] if hit["kind"] == kind}
 
@@ -152,6 +162,7 @@ def main() -> int:
     parser.add_argument("--ace", type=Path, required=True)
     parser.add_argument("--acf", type=Path, required=True)
     parser.add_argument("--acf-ref", default="origin/dev", help="Git ref that must resolve to the scanned ACF tree")
+    parser.add_argument("--acf-live-ref", default="refs/heads/dev", help="Live upstream ref checked with git ls-remote")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--markdown", type=Path)
     args = parser.parse_args()
@@ -162,10 +173,15 @@ def main() -> int:
     if acf_rev != expected_acf:
         raise SystemExit(f"ACF checkout is {acf_rev}, not requested {args.acf_ref} ({expected_acf})")
     remote = git_value(acf_root, "remote", "get-url", "origin")
-    if "ACF-3" not in remote and "acf-3" not in remote.lower():
-        raise SystemExit(f"ACF origin is not ACF-Team/ACF-3: {remote}")
+    normalized_remote = remote.lower().replace("\\", "/").rstrip("/")
+    allowed_remotes = {"https://github.com/acf-team/acf-3.git", "http://github.com/acf-team/acf-3.git", "git@github.com:acf-team/acf-3.git", "ssh://git@github.com/acf-team/acf-3.git"}
+    if normalized_remote not in allowed_remotes:
+        raise SystemExit(f"ACF origin is not the upstream ACF-Team/ACF-3 repository: {remote}")
+    live_acf = live_ref(acf_root, args.acf_live_ref)
+    if acf_rev != live_acf:
+        raise SystemExit(f"ACF checkout {acf_rev} is stale; live {args.acf_live_ref} is {live_acf}")
     report = compare(scan(ace_root), scan(acf_root))
-    report["provenance"] = {"ace_head": ace_rev, "acf_head": acf_rev, "acf_ref": args.acf_ref, "acf_origin": remote}
+    report["provenance"] = {"ace_head": ace_rev, "acf_head": acf_rev, "acf_ref": args.acf_ref, "acf_live_ref": args.acf_live_ref, "acf_origin": remote}
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")
