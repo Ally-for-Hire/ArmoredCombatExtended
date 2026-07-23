@@ -326,7 +326,7 @@ local function start(backend, scenario, duration, sample_every)
 			runtime.timers_active = true
 		end
 	end
-	timer.Simple(runtime.warmup or 0, function()
+	timer.Simple((runtime.warmup or 0) + 0.1, function()
 		if Profile.active and Profile.runtime == runtime then fixture_start(runtime) end
 	end)
 
