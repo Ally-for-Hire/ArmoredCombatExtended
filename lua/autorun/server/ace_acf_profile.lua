@@ -75,7 +75,7 @@ local function tank_round(runtime, from, target, side)
 	local fixture = runtime.fixture
 	local origin = from:GetPos()
 	local destination = target:GetPos()
-	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
+	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from }, KillTime = CurTime() + 2, LifeTime = CurTime() + 2 }
 	local ok, err = pcall(function()
 		if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
 			ACF.Ballistics.CreateBullet(data)
