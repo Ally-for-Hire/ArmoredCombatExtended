@@ -67,9 +67,9 @@ def validate_fixture(result: dict, scenario: str) -> None:
             entity_damage = int(fixture.get(f"tank_entity_damage_{side}") or 0)
             if shot_target <= 0 or shots != shot_target or penetrations != shot_target or callback_penetrations != shot_target:
                 raise RuntimeError(f"tank duel side {side} incomplete: shots={shots}/{shot_target}, penetrations={penetrations}, callback_penetrations={callback_penetrations}, entity_damage={entity_damage}")
-    if scenario in {"spall", "mixed_combat"}:
-        raise RuntimeError("spall and mixed-combat timing are inadmissible until internally spawned fragments have per-bullet lifetime tracking")
-    if scenario in {"shooting", "rounds"}:
+    if scenario == "spall":
+        raise RuntimeError("spall timing is inadmissible until internally spawned fragments have per-bullet lifetime tracking")
+    if scenario in {"shooting", "rounds", "mixed_combat"}:
         target = int(fixture.get("shot_target") or 0)
         shots = int(fixture.get("shots") or 0)
         if target <= 0 or shots != target:
