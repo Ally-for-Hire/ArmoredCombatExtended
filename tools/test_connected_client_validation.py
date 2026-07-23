@@ -40,6 +40,17 @@ class ConnectedClientValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "acknowledgements=150/200"):
             validate_connected_client(fixture(network_clients=2, network_client_acks=150, network_client_frame_samples=150, network_client_rtt_samples=150))
 
+    def test_accepts_matching_backend_marker(self):
+        result = fixture(network_client_backend_states=["acf"])
+        result["backend"] = "acf"
+        validate_connected_client(result)
+
+    def test_rejects_mixed_backend_marker(self):
+        result = fixture(network_client_backend_states=["ace", "acf"], network_client_backend_mismatch=1)
+        result["backend"] = "acf"
+        with self.assertRaisesRegex(RuntimeError, "namespace mismatch"):
+            validate_connected_client(result)
+
 
 if __name__ == "__main__":
     unittest.main()

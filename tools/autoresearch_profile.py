@@ -98,6 +98,17 @@ def validate_connected_client(result: dict, minimum_clients: int = 1) -> None:
         raise RuntimeError(
             f"client telemetry incomplete: unmatched={unmatched}, duplicates={duplicates}, missing={missing}, frame_samples={frame_samples}/{acks}, rtt_samples={rtt_samples}/{acks}"
         )
+    backend_mismatch = int(fixture.get("network_client_backend_mismatch") or 0)
+    backend_states = set(fixture.get("network_client_backend_states") or [])
+    if backend_mismatch or (backend_states and backend_states != {result_backend(result)}):
+        raise RuntimeError(
+            f"client/backend namespace mismatch: server={result_backend(result)}, client_states={sorted(backend_states)}, mismatches={backend_mismatch}"
+        )
+
+
+def result_backend(result: dict) -> str:
+    """Return the backend identity carried by a trial artifact."""
+    return str(result.get("backend_detected") or result.get("backend") or "unknown")
 
 
 def main() -> int:

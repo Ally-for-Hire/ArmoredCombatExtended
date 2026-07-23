@@ -24,9 +24,16 @@ net.Receive(NETWORK_ACK_MESSAGE, function(_, player)
 	local sequence = net.ReadUInt(16)
 	local frame_time = net.ReadFloat()
 	local real_frame_time = net.ReadFloat()
+	local client_ace_marker = net.ReadBool()
+	local client_acf_marker = net.ReadBool()
 	local fixture = runtime.fixture
 	local player_id = IsValid(player) and (player:SteamID64() or player:EntIndex()) or "unknown"
 	fixture.network_clients[player_id] = true
+	local marker = client_ace_marker and client_acf_marker and "mixed" or client_ace_marker and "ace" or client_acf_marker and "acf" or "unknown"
+	fixture.network_client_backend_states[marker] = true
+	if marker ~= runtime.backend then
+		fixture.network_client_backend_mismatch = fixture.network_client_backend_mismatch + 1
+	end
 	fixture.network_ack_sequences[player_id] = fixture.network_ack_sequences[player_id] or {}
 	if fixture.network_ack_sequences[player_id][sequence] then
 		fixture.network_client_duplicates = fixture.network_client_duplicates + 1
@@ -252,6 +259,8 @@ local function fixture_start(runtime)
 	local trace_b = util.TraceLine({ start = target_pos, endpos = mover_pos, filter = { target } })
 	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, network_pending = {}, network_clients = {}, network_ack_sequences = {}, network_client_acks = 0, network_client_duplicates = 0, network_client_missing = 0, network_client_unmatched = 0, network_client_frame_samples = 0, network_client_frame_time_sum = 0, network_client_real_frame_time_sum = 0, network_client_rtt_samples = 0, network_client_rtt_sum = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, profile_bullets = {}, profile_bullets_active = 0, profile_bullets_peak = 0, profile_bullets_removed = 0, profile_bullet_cleanup_errors = 0, profile_bullets_zero_at_stop = 0, profile_backend_active_baseline = profile_backend_active_count(runtime), profile_backend_active_at_stop = -1, profile_backend_zero_at_stop = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
 	runtime.events.fixture_started = 1
+	runtime.fixture.network_client_backend_states = {}
+	runtime.fixture.network_client_backend_mismatch = 0
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
 		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
@@ -483,6 +492,10 @@ local function stop(reason)
 			sample_cost_p95_us = percentile(runtime.sample_costs, 0.95) * 1000000
 		}
 	}
+	if runtime.fixture then
+		result.fixture.network_client_backend_states = table.GetKeys(runtime.fixture.network_client_backend_states or {})
+		result.fixture.network_client_backend_mismatch = runtime.fixture.network_client_backend_mismatch or 0
+	end
 	for _, delta in ipairs(runtime.tick_deltas) do
 		local ms = delta * 1000
 		if ms > 25 then result.summary.hitches_over_25ms = result.summary.hitches_over_25ms + 1 end
