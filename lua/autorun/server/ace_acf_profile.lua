@@ -5,7 +5,7 @@ ACE_ACF_Profile = ACE_ACF_Profile or {}
 local Profile = ACE_ACF_Profile
 local Store
 local HOOK_PREFIX = "ACE_ACF_Profile."
-local BRIDGE_REVISION = "fixed100-spall-v2-net-20260723"
+local BRIDGE_REVISION = "termination-balanced-v1-20260723"
 local CONTROL_FILE = "ace_acf_profile_control.json"
 local ACK_FILE = "ace_acf_profile_ack.json"
 local OUTPUT_DIR = "ace_acf_profiles"
@@ -71,23 +71,89 @@ local function remove_hooks()
 	end
 end
 
+local PROFILE_BULLET_CLEANUP_DELAY = 0.1
+
+local function profile_remove_bullet(entry)
+	if entry.removed then return true end
+	local ok, err = pcall(function()
+		if entry.backend == "acf" then
+			if entry.bullet and ACF and ACF.Ballistics and isfunction(ACF.Ballistics.RemoveBullet) then
+				ACF.Ballistics.RemoveBullet(entry.bullet)
+			end
+		elseif entry.index and isfunction(ACF_RemoveBullet) then
+			ACF_RemoveBullet(entry.index)
+		else
+			error("no verified profile bullet removal API")
+		end
+	end)
+	if not ok then return false, err end
+	entry.removed = true
+	return true
+end
+
+local function profile_cleanup_bullets(runtime, force)
+	local fixture = runtime.fixture
+	local now = CurTime()
+	for index = #fixture.profile_bullets, 1, -1 do
+		local entry = fixture.profile_bullets[index]
+		if force or now >= entry.remove_at then
+			local ok, err = profile_remove_bullet(entry)
+			if not ok then
+				fixture.profile_bullet_cleanup_errors = fixture.profile_bullet_cleanup_errors + 1
+				fixture.last_error = tostring(err)
+			else
+				table.remove(fixture.profile_bullets, index)
+				fixture.profile_bullets_active = fixture.profile_bullets_active - 1
+				fixture.profile_bullets_removed = fixture.profile_bullets_removed + 1
+			end
+		end
+	end
+end
+
+local function profile_create_bullet(runtime, data)
+	local result
+	local ok, err = pcall(function()
+		if runtime.backend == "acf" then
+			if not (ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet)) then error("no verified ACF3 ballistics create API") end
+			result = ACF.Ballistics.CreateBullet(data)
+		elseif runtime.backend == "ace" then
+			if not isfunction(ACF_CreateBullet) then error("no verified ACE ballistics create API") end
+			result = ACF_CreateBullet(data)
+		else
+			error("unknown profile backend")
+		end
+	end)
+	if not ok then return false, err end
+
+	local bullet, index
+	if runtime.backend == "acf" then
+		bullet = result
+		index = bullet and bullet.Index
+	else
+		index = ACF.CurBulletIndex
+		bullet = ACF.Bullet and ACF.Bullet[index]
+	end
+	local fixture = runtime.fixture
+	fixture.profile_bullets[#fixture.profile_bullets + 1] = {
+		backend = runtime.backend,
+		bullet = bullet,
+		index = index,
+		remove_at = CurTime() + PROFILE_BULLET_CLEANUP_DELAY
+	}
+	fixture.profile_bullets_active = fixture.profile_bullets_active + 1
+	fixture.profile_bullets_peak = math.max(fixture.profile_bullets_peak, fixture.profile_bullets_active)
+	return true
+end
+
 local function tank_round(runtime, from, target, side)
 	local fixture = runtime.fixture
 	local origin = from:GetPos()
 	local destination = target:GetPos()
 	local muzzle_velocity = 1200 * 39.37
-	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * muzzle_velocity, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 10, PropMass = 1, ProjArea = 10, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 800, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from }, KillTime = CurTime() + 2, LifeTime = CurTime() + 2,
+	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * muzzle_velocity, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 10, PropMass = 1, ProjArea = 10, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 800, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from },
 		OnEndFlight = function(_, maybe_bullet, maybe_trace) local trace = maybe_trace or maybe_bullet; runtime.events.tank_endflight = (runtime.events.tank_endflight or 0) + 1; if trace and trace.Entity == target then runtime.events.tank_endflight_target = (runtime.events.tank_endflight_target or 0) + 1 end end,
 		OnPenetrated = function(_, maybe_bullet, maybe_trace) local trace = maybe_trace or maybe_bullet; runtime.events.tank_penetrated = (runtime.events.tank_penetrated or 0) + 1; if trace and trace.Entity == target then runtime.events.tank_penetrated_target = (runtime.events.tank_penetrated_target or 0) + 1; fixture["tank_penetrations_" .. side] = fixture["tank_penetrations_" .. side] + 1; fixture["tank_callback_penetrations_" .. side] = fixture["tank_callback_penetrations_" .. side] + 1 end end }
-	local ok, err = pcall(function()
-		if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
-			ACF.Ballistics.CreateBullet(data)
-		elseif isfunction(ACF_CreateBullet) then
-			ACF_CreateBullet(data)
-		else
-			error("no verified ballistics create API")
-		end
-	end)
+	local ok, err = profile_create_bullet(runtime, data)
 	fixture["tank_shots_" .. side] = fixture["tank_shots_" .. side] + (ok and 1 or 0)
 	fixture.tank_errors = fixture.tank_errors + (ok and 0 or 1)
 	if not ok then fixture.last_error = tostring(err) end
@@ -144,7 +210,7 @@ local function fixture_start(runtime)
 	local target_pos = IsValid(target) and target:GetPos() or vector_origin
 	local trace_a = util.TraceLine({ start = mover_pos, endpos = target_pos, filter = { mover } })
 	local trace_b = util.TraceLine({ start = target_pos, endpos = mover_pos, filter = { target } })
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, profile_bullets = {}, profile_bullets_active = 0, profile_bullets_peak = 0, profile_bullets_removed = 0, profile_bullet_cleanup_errors = 0, profile_bullets_zero_at_stop = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
 	runtime.events.fixture_started = 1
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
@@ -167,6 +233,7 @@ local function fixture_start(runtime)
 		if not Profile.active then return end
 		local fixture = Profile.runtime.fixture
 		if not fixture then return end
+		profile_cleanup_bullets(runtime, false)
 		if runtime.scenario == "tank_duel_30s" then
 			local now = SysTime()
 			while now >= fixture.tank_next_fire and now < fixture.tank_end do
@@ -209,16 +276,8 @@ local function fixture_start(runtime)
 			local origin = IsValid(fixture.mover) and fixture.mover:GetPos() or Vector(0, 0, 64)
 			local destination = IsValid(fixture.target) and fixture.target:GetPos() or Vector(256, 0, 64)
 			while fixture.shots + fixture.errors < fixture.shot_target do
-				local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "fixture_ap", Gun = fixture.mover, Entity = fixture.mover, Crate = fixture.mover:EntIndex(), Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { fixture.mover }, KillTime = CurTime() + 0.2, LifeTime = CurTime() + 0.2 }
-				local ok, err = pcall(function()
-					if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
-						ACF.Ballistics.CreateBullet(data)
-					elseif isfunction(ACF_CreateBullet) then
-						ACF_CreateBullet(data)
-					else
-						error("no verified ballistics create API")
-					end
-				end)
+				local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * 1200, Type = "AP", Id = "fixture_ap", Gun = fixture.mover, Entity = fixture.mover, Crate = fixture.mover:EntIndex(), Owner = nil, ProjMass = 1, PropMass = 1, ProjArea = 1, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 100, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { fixture.mover } }
+				local ok, err = profile_create_bullet(runtime, data)
 				if ok then fixture.shots = fixture.shots + 1 else fixture.errors = fixture.errors + 1; fixture.last_error = tostring(err) end
 				runtime.events.fixture_round_attempt = (runtime.events.fixture_round_attempt or 0) + 1
 			end
@@ -288,6 +347,10 @@ end
 local function stop(reason)
 	if not Profile.active then return false end
 	remove_hooks()
+	if Profile.runtime.fixture then
+		profile_cleanup_bullets(Profile.runtime, true)
+		Profile.runtime.fixture.profile_bullets_zero_at_stop = Profile.runtime.fixture.profile_bullets_active == 0 and 1 or 0
+	end
 	fixture_cleanup(Profile.runtime)
 	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
 
@@ -341,7 +404,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, profile_bullets_active = runtime.fixture.profile_bullets_active, profile_bullets_peak = runtime.fixture.profile_bullets_peak, profile_bullets_removed = runtime.fixture.profile_bullets_removed, profile_bullet_cleanup_errors = runtime.fixture.profile_bullet_cleanup_errors, profile_bullets_zero_at_stop = runtime.fixture.profile_bullets_zero_at_stop, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
 		network_profile = runtime.network_profile,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
