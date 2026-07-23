@@ -5,11 +5,11 @@ local NETWORK_ACK_MESSAGE = "ACE_ACF_Profile.NetBurstAck"
 
 local function backend_markers()
 	-- ACE deliberately keeps the shared ACF table for compatibility, so ACF.Classes
-	-- alone is not an ACE/ACF discriminator.  ACE.GetMaterialData and ArmorTypes are
-	-- shared ACE-side markers that are available in the client realm; the server-only
-	-- ACE_PerformHitResolution function cannot be used here.
+	-- alone is not an ACE/ACF discriminator. ACE.GetMaterialData and ArmorTypes are
+	-- client-side ACE markers. ACF3's client-loaded settings API is a separate marker;
+	-- do not gate it off when ACE is present, because both markers must expose a mixed mount.
 	local ace_marker = ACE and isfunction(ACE.GetMaterialData) and istable(ACE.ArmorTypes)
-	local acf_marker = not ace_marker and ACF and istable(ACF.Classes)
+	local acf_marker = ACF and istable(ACF.Classes) and isfunction(ACF.DefineSetting)
 
 	return ace_marker, acf_marker
 end

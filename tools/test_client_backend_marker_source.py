@@ -10,8 +10,9 @@ class ClientBackendMarkerSourceTests(unittest.TestCase):
         source = CLIENT_MARKER.read_text(encoding="utf-8")
         self.assertIn("ACE.GetMaterialData", source)
         self.assertIn("ACE.ArmorTypes", source)
-        self.assertIn("not ace_marker and ACF", source)
-        self.assertNotIn("isfunction(ACE_PerformHitResolution)", source)
+        self.assertIn("ACF.DefineSetting", source)
+        self.assertNotIn("not ace_marker and ACF", source)
+        self.assertNotIn("ACE_PerformHitResolution", source)
 
 
 if __name__ == "__main__":
