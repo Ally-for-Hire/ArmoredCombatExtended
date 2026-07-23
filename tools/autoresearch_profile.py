@@ -49,6 +49,11 @@ def validate_fixture(result: dict, scenario: str) -> None:
         scans = int(fixture.get("tracking_scans") or 0)
         if target <= 0 or scans != target:
             raise RuntimeError(f"tracking fixture incomplete: {scans}/{target} scans")
+    if scenario == "networking":
+        target = int(fixture.get("network_target") or 0)
+        messages = int(fixture.get("network_messages") or 0)
+        if target <= 0 or messages != target:
+            raise RuntimeError(f"network fixture incomplete: {messages}/{target} messages")
     if scenario in {"shooting", "spall", "rounds", "mixed_combat"}:
         target = int(fixture.get("shot_target") or 0)
         shots = int(fixture.get("shots") or 0)

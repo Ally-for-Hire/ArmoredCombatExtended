@@ -5,12 +5,15 @@ ACE_ACF_Profile = ACE_ACF_Profile or {}
 local Profile = ACE_ACF_Profile
 local Store
 local HOOK_PREFIX = "ACE_ACF_Profile."
-local BRIDGE_REVISION = "fixed100-spall-v2-20260723"
+local BRIDGE_REVISION = "fixed100-spall-v2-net-20260723"
 local CONTROL_FILE = "ace_acf_profile_control.json"
 local ACK_FILE = "ace_acf_profile_ack.json"
 local OUTPUT_DIR = "ace_acf_profiles"
 local GPROFILER_INSTALL_VERSION = "v2.1.0-dirty"
 local SAMPLE_HOOK = HOOK_PREFIX .. "Sample"
+local NETWORK_MESSAGE = "ACE_ACF_Profile.NetBurst"
+
+util.AddNetworkString(NETWORK_MESSAGE)
 
 local EVENT_HOOKS = {
 
@@ -92,13 +95,25 @@ local function fixture_start(runtime)
 		mover:Activate()
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
 	end
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100 }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0 }
 	runtime.events.fixture_started = 1
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
 		if not Profile.active then return end
 		local fixture = Profile.runtime.fixture
 		if not fixture then return end
+		if runtime.scenario == "networking" then
+			while fixture.network_messages < fixture.network_target do
+				net.Start(NETWORK_MESSAGE)
+				net.WriteUInt(fixture.network_messages, 8)
+				net.WriteString("ace-acf-network-fixture")
+				local _, bits = net.BytesWritten()
+				fixture.network_bits = fixture.network_bits + (bits or 0)
+				net.Broadcast()
+				fixture.network_messages = fixture.network_messages + 1
+				runtime.events.fixture_network_message = (runtime.events.fixture_network_message or 0) + 1
+			end
+		end
 		if (runtime.scenario == "vehicle_driving" or runtime.scenario == "driving") and IsValid(fixture.mover) then
 			local phys = fixture.mover:GetPhysicsObject()
 			while fixture.drive_steps < fixture.drive_target do
@@ -215,6 +230,12 @@ local function stop(reason)
 		GProfiler.Timers.IsDetoured = false
 		runtime.hot_timers = summarize_timers()
 	end
+	local network_profiler = GProfiler and GProfiler.Profilers and GProfiler.Profilers.Get("Networking")
+	if runtime.networking_active and network_profiler and network_profiler.OnStop then
+		network_profiler.OnStop("Server", nil)
+		local net_data = GProfiler.Net and GProfiler.Net.ProfileData or {}
+		runtime.network_profile = { Inc = net_data.Inc or {}, Out = net_data.Out or {} }
+	end
 	for name, state in pairs(runtime.attribution or {}) do
 		if state == "requested" then runtime.attribution[name] = "manual_required" end
 	end
@@ -244,7 +265,8 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, last_error = runtime.fixture.last_error } or nil,
+		network_profile = runtime.network_profile,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
 		hot_timers = runtime.hot_timers,
@@ -324,6 +346,13 @@ local function start(backend, scenario, duration, sample_every)
 			GProfiler.Timers.Create = {}
 			GProfiler.Timers.IsDetoured = true
 			runtime.timers_active = true
+		end
+		if name == "Networking" and runtime.attribution[name] == "requested" then
+			local network_profiler = GProfiler.Profilers.Get("Networking")
+			if network_profiler and network_profiler.OnStart then
+				network_profiler.OnStart("Server", nil)
+				runtime.networking_active = true
+			end
 		end
 	end
 	timer.Simple((runtime.warmup or 0) + 0.1, function()
