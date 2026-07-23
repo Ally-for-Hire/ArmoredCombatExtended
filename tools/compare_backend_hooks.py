@@ -41,7 +41,7 @@ def iter_sources(root: Path):
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
-            continue
+            raise RuntimeError(f"cannot read source file: {path}")
         yield path, text
 
 
@@ -51,6 +51,8 @@ def add_hit(hits: list[dict], kind: str, name: str, path: Path, root: Path, line
 
 
 def scan(root: Path) -> dict:
+    if not root.is_dir():
+        raise ValueError(f"source root does not exist: {root}")
     hits: list[dict] = []
     killtime_lines: list[dict] = []
     for path, text in iter_sources(root):
@@ -58,6 +60,8 @@ def scan(root: Path) -> dict:
             if "killtime" in line.lower():
                 killtime_lines.append({"file": str(path.relative_to(root)).replace("\\", "/"), "line": line_no, "text": line.strip()[:240]})
             for kind, pattern in PATTERNS.items():
+                if kind == "function" and re.search(r"\blocal\s+function\b", line):
+                    continue
                 for match in pattern.finditer(line):
                     name = match.group(2) if kind in {"hook_add", "hook_run", "timer_create", "net_start", "net_receive"} else match.group(1) if match.lastindex else "(anonymous)"
                     add_hit(hits, kind, name, path, root, line_no)
@@ -83,6 +87,13 @@ def git_revision(root: Path) -> str | None:
         return subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True, stderr=subprocess.DEVNULL).strip()
     except (OSError, subprocess.CalledProcessError):
         return None
+
+
+def git_value(root: Path, *args: str) -> str:
+    try:
+        return subprocess.check_output(["git", "-C", str(root), *args], text=True, stderr=subprocess.DEVNULL).strip()
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise ValueError(f"not a usable Git checkout: {root} ({' '.join(args)})") from exc
 
 
 def names(scan_result: dict, kind: str) -> set[str]:
@@ -140,13 +151,26 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ace", type=Path, required=True)
     parser.add_argument("--acf", type=Path, required=True)
+    parser.add_argument("--acf-ref", default="origin/dev", help="Git ref that must resolve to the scanned ACF tree")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--markdown", type=Path)
     args = parser.parse_args()
-    report = compare(scan(args.ace.resolve()), scan(args.acf.resolve()))
+    ace_root, acf_root = args.ace.resolve(), args.acf.resolve()
+    ace_rev = git_value(ace_root, "rev-parse", "HEAD")
+    acf_rev = git_value(acf_root, "rev-parse", "HEAD")
+    expected_acf = git_value(acf_root, "rev-parse", args.acf_ref)
+    if acf_rev != expected_acf:
+        raise SystemExit(f"ACF checkout is {acf_rev}, not requested {args.acf_ref} ({expected_acf})")
+    remote = git_value(acf_root, "remote", "get-url", "origin")
+    if "ACF-3" not in remote and "acf-3" not in remote.lower():
+        raise SystemExit(f"ACF origin is not ACF-Team/ACF-3: {remote}")
+    report = compare(scan(ace_root), scan(acf_root))
+    report["provenance"] = {"ace_head": ace_rev, "acf_head": acf_rev, "acf_ref": args.acf_ref, "acf_origin": remote}
     if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")
     if args.markdown:
+        args.markdown.parent.mkdir(parents=True, exist_ok=True)
         args.markdown.write_text(markdown(report), encoding="utf-8")
     if not args.json and not args.markdown:
         print(markdown(report), end="")

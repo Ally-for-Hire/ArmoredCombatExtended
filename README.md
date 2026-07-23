@@ -42,6 +42,7 @@ source counts are evidence for review targets, not runtime cost measurements.
 python tools/compare_backend_hooks.py `
   --ace C:\path\to\ArmoredCombatExtended `
   --acf C:\path\to\ACF-3-dev `
+  --acf-ref origin/dev `
   --json reports\ace-acf-hooks.json `
   --markdown reports\ace-acf-hooks.md
 ```
