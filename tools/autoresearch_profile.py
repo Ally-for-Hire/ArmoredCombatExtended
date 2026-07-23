@@ -57,8 +57,8 @@ def validate_fixture(result: dict, scenario: str) -> None:
     if scenario == "tank_duel_30s":
         if int(fixture.get("tank_errors") or 0):
             raise RuntimeError(f"tank duel rejected {fixture.get('tank_errors')} shots: {fixture.get('last_error', '')}")
-        if int(fixture.get("profile_bullets_zero_at_stop") or 0) != 1 or int(fixture.get("profile_bullet_cleanup_errors") or 0):
-            raise RuntimeError(f"tank duel did not prove zero active fixture bullets: active={fixture.get('profile_bullets_active')}, cleanup_errors={fixture.get('profile_bullet_cleanup_errors')}")
+        if int(fixture.get("profile_bullets_zero_at_stop") or 0) != 1 or int(fixture.get("profile_backend_zero_at_stop") or 0) != 1 or int(fixture.get("profile_backend_active_baseline") or 0) != 0 or int(fixture.get("profile_bullet_cleanup_errors") or 0):
+            raise RuntimeError(f"tank duel did not prove zero active bullets: tracked={fixture.get('profile_bullets_active')}, backend={fixture.get('profile_backend_active_at_stop')}, baseline={fixture.get('profile_backend_active_baseline')}, cleanup_errors={fixture.get('profile_bullet_cleanup_errors')}")
         for side in ("a", "b"):
             shots = int(fixture.get(f"tank_shots_{side}") or 0)
             shot_target = int(fixture.get("tank_shot_target") or 0)
@@ -72,8 +72,8 @@ def validate_fixture(result: dict, scenario: str) -> None:
         shots = int(fixture.get("shots") or 0)
         if target <= 0 or shots != target:
             raise RuntimeError(f"fixture stimulus incomplete: {shots}/{target} shots")
-        if int(fixture.get("profile_bullets_zero_at_stop") or 0) != 1 or int(fixture.get("profile_bullet_cleanup_errors") or 0):
-            raise RuntimeError(f"fixture did not prove zero active fixture bullets: active={fixture.get('profile_bullets_active')}, cleanup_errors={fixture.get('profile_bullet_cleanup_errors')}")
+        if int(fixture.get("profile_bullets_zero_at_stop") or 0) != 1 or int(fixture.get("profile_backend_zero_at_stop") or 0) != 1 or int(fixture.get("profile_backend_active_baseline") or 0) != 0 or int(fixture.get("profile_bullet_cleanup_errors") or 0):
+            raise RuntimeError(f"fixture did not prove zero active bullets: tracked={fixture.get('profile_bullets_active')}, backend={fixture.get('profile_backend_active_at_stop')}, baseline={fixture.get('profile_backend_active_baseline')}, cleanup_errors={fixture.get('profile_bullet_cleanup_errors')}")
 
 
 def main() -> int:

@@ -73,13 +73,20 @@ end
 
 local PROFILE_BULLET_CLEANUP_DELAY = 0.1
 
+local function profile_backend_active_count(runtime)
+	if runtime.backend == "acf" then
+		return ACF and ACF.Ballistics and istable(ACF.Ballistics.Bullets) and table.Count(ACF.Ballistics.Bullets) or -1
+	end
+	return ACF and istable(ACF.Bullet) and table.Count(ACF.Bullet) or -1
+end
+
 local function profile_remove_bullet(entry)
 	if entry.removed then return true end
 	local ok, err = pcall(function()
 		if entry.backend == "acf" then
-			if entry.bullet and ACF and ACF.Ballistics and isfunction(ACF.Ballistics.RemoveBullet) then
-				ACF.Ballistics.RemoveBullet(entry.bullet)
-			end
+			if not entry.bullet then error("ACF3 profile bullet handle missing") end
+			if not (ACF and ACF.Ballistics and isfunction(ACF.Ballistics.RemoveBullet)) then error("no verified ACF3 profile bullet removal API") end
+			ACF.Ballistics.RemoveBullet(entry.bullet)
 		elseif entry.index and isfunction(ACF_RemoveBullet) then
 			ACF_RemoveBullet(entry.index)
 		else
@@ -93,7 +100,7 @@ end
 
 local function profile_cleanup_bullets(runtime, force)
 	local fixture = runtime.fixture
-	local now = CurTime()
+	local now = SysTime()
 	for index = #fixture.profile_bullets, 1, -1 do
 		local entry = fixture.profile_bullets[index]
 		if force or now >= entry.remove_at then
@@ -138,7 +145,7 @@ local function profile_create_bullet(runtime, data)
 		backend = runtime.backend,
 		bullet = bullet,
 		index = index,
-		remove_at = CurTime() + PROFILE_BULLET_CLEANUP_DELAY
+		remove_at = SysTime() + PROFILE_BULLET_CLEANUP_DELAY
 	}
 	fixture.profile_bullets_active = fixture.profile_bullets_active + 1
 	fixture.profile_bullets_peak = math.max(fixture.profile_bullets_peak, fixture.profile_bullets_active)
@@ -210,7 +217,7 @@ local function fixture_start(runtime)
 	local target_pos = IsValid(target) and target:GetPos() or vector_origin
 	local trace_a = util.TraceLine({ start = mover_pos, endpos = target_pos, filter = { mover } })
 	local trace_b = util.TraceLine({ start = target_pos, endpos = mover_pos, filter = { target } })
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, profile_bullets = {}, profile_bullets_active = 0, profile_bullets_peak = 0, profile_bullets_removed = 0, profile_bullet_cleanup_errors = 0, profile_bullets_zero_at_stop = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100, network_messages = 0, network_target = 100, network_bits = 0, tank_shots_a = 0, tank_shots_b = 0, tank_shot_target = 60, tank_errors = 0, tank_damage_a = 0, tank_damage_b = 0, tank_penetrations_a = 0, tank_penetrations_b = 0, tank_callback_penetrations_a = 0, tank_callback_penetrations_b = 0, tank_entity_damage_a = 0, tank_entity_damage_b = 0, tank_trace_a = trace_a.Entity == target and 1 or 0, tank_trace_b = trace_b.Entity == mover and 1 or 0, profile_bullets = {}, profile_bullets_active = 0, profile_bullets_peak = 0, profile_bullets_removed = 0, profile_bullet_cleanup_errors = 0, profile_bullets_zero_at_stop = 0, profile_backend_active_baseline = profile_backend_active_count(runtime), profile_backend_active_at_stop = -1, profile_backend_zero_at_stop = 0, tank_next_fire = runtime.started_at + runtime.warmup + 0.1, tank_end = runtime.started_at + runtime.warmup + (runtime.test_duration or 30) }
 	runtime.events.fixture_started = 1
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
@@ -350,6 +357,8 @@ local function stop(reason)
 	if Profile.runtime.fixture then
 		profile_cleanup_bullets(Profile.runtime, true)
 		Profile.runtime.fixture.profile_bullets_zero_at_stop = Profile.runtime.fixture.profile_bullets_active == 0 and 1 or 0
+		Profile.runtime.fixture.profile_backend_active_at_stop = profile_backend_active_count(Profile.runtime)
+		Profile.runtime.fixture.profile_backend_zero_at_stop = Profile.runtime.fixture.profile_backend_active_at_stop == 0 and 1 or 0
 	end
 	fixture_cleanup(Profile.runtime)
 	if timer.Exists(HOOK_PREFIX .. "AutoStop") then timer.Remove(HOOK_PREFIX .. "AutoStop") end
@@ -404,7 +413,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, profile_bullets_active = runtime.fixture.profile_bullets_active, profile_bullets_peak = runtime.fixture.profile_bullets_peak, profile_bullets_removed = runtime.fixture.profile_bullets_removed, profile_bullet_cleanup_errors = runtime.fixture.profile_bullet_cleanup_errors, profile_bullets_zero_at_stop = runtime.fixture.profile_bullets_zero_at_stop, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, network_messages = runtime.fixture.network_messages, network_target = runtime.fixture.network_target, network_bits = runtime.fixture.network_bits, profile_bullets_active = runtime.fixture.profile_bullets_active, profile_bullets_peak = runtime.fixture.profile_bullets_peak, profile_bullets_removed = runtime.fixture.profile_bullets_removed, profile_bullet_cleanup_errors = runtime.fixture.profile_bullet_cleanup_errors, profile_bullets_zero_at_stop = runtime.fixture.profile_bullets_zero_at_stop, profile_backend_active_baseline = runtime.fixture.profile_backend_active_baseline, profile_backend_active_at_stop = runtime.fixture.profile_backend_active_at_stop, profile_backend_zero_at_stop = runtime.fixture.profile_backend_zero_at_stop, tank_shots_a = runtime.fixture.tank_shots_a, tank_shots_b = runtime.fixture.tank_shots_b, tank_shot_target = runtime.fixture.tank_shot_target, tank_errors = runtime.fixture.tank_errors, tank_damage_a = runtime.fixture.tank_damage_a, tank_damage_b = runtime.fixture.tank_damage_b, tank_penetrations_a = runtime.fixture.tank_penetrations_a, tank_penetrations_b = runtime.fixture.tank_penetrations_b, tank_callback_penetrations_a = runtime.fixture.tank_callback_penetrations_a, tank_callback_penetrations_b = runtime.fixture.tank_callback_penetrations_b, tank_entity_damage_a = runtime.fixture.tank_entity_damage_a, tank_entity_damage_b = runtime.fixture.tank_entity_damage_b, tank_trace_a = runtime.fixture.tank_trace_a, tank_trace_b = runtime.fixture.tank_trace_b, last_error = runtime.fixture.last_error } or nil,
 		network_profile = runtime.network_profile,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
