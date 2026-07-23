@@ -107,7 +107,7 @@ local function fixture_start(runtime)
 	local target = ents.Create("prop_physics")
 	local mover = ents.Create("prop_physics")
 	if IsValid(target) then
-		target:SetModel("models/hunter/plates/plate8x8.mdl")
+		target:SetModel("models/hunter/plates/plate2x2.mdl")
 		target:SetAngles(Angle(0, 90, 0))
 		target:SetPos(Vector(256, 0, 64))
 		target:Spawn()
@@ -117,7 +117,7 @@ local function fixture_start(runtime)
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = target
 	end
 	if IsValid(mover) then
-		mover:SetModel("models/hunter/plates/plate8x8.mdl")
+		mover:SetModel("models/hunter/plates/plate2x2.mdl")
 		mover:SetAngles(Angle(0, 90, 0))
 		mover:SetPos(Vector(0, 0, 64))
 		mover:Spawn()
@@ -130,6 +130,16 @@ local function fixture_start(runtime)
 		if IsValid(target) then target:SetPos(Vector(300, 0, 64)) end
 		if IsValid(mover) then mover:SetPos(Vector(-300, 0, 64)) end
 	end
+	local function reinforce(ent)
+		if not IsValid(ent) then return end
+		pcall(function() if isfunction(ACF_Activate) then ACF_Activate(ent, true) end end)
+		if ent.ACF and ent.ACF.MaxHealth then
+			ent.ACF.MaxHealth = ent.ACF.MaxHealth * 10
+			ent.ACF.Health = ent.ACF.MaxHealth
+		end
+	end
+	reinforce(target)
+	reinforce(mover)
 	local mover_pos = IsValid(mover) and mover:GetPos() or vector_origin
 	local target_pos = IsValid(target) and target:GetPos() or vector_origin
 	local trace_a = util.TraceLine({ start = mover_pos, endpos = target_pos, filter = { mover } })
