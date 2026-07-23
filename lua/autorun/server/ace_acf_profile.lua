@@ -94,6 +94,7 @@ local function fixture_start(runtime)
 	end
 	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100 }
 	runtime.events.fixture_started = 1
+	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
 		if not Profile.active then return end
 		local fixture = Profile.runtime.fixture
