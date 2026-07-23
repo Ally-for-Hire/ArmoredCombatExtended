@@ -39,6 +39,16 @@ def validate_fixture(result: dict, scenario: str) -> None:
         raise RuntimeError(f"fixture rejected {errors} calls: {fixture.get('last_error', '')}")
     if scenario == "spall" and (int(fixture.get("spall_errors") or 0) or int(fixture.get("spall_calls") or 0) != 1):
         raise RuntimeError(f"spall fixture rejected: calls={fixture.get('spall_calls', 0)} errors={fixture.get('spall_errors', 0)}")
+    if scenario in {"vehicle_driving", "driving"}:
+        target = int(fixture.get("drive_target") or 0)
+        steps = int(fixture.get("drive_steps") or 0)
+        if target <= 0 or steps != target:
+            raise RuntimeError(f"driving fixture incomplete: {steps}/{target} force steps")
+    if scenario == "entity_tracking":
+        target = int(fixture.get("tracking_target") or 0)
+        scans = int(fixture.get("tracking_scans") or 0)
+        if target <= 0 or scans != target:
+            raise RuntimeError(f"tracking fixture incomplete: {scans}/{target} scans")
     if scenario in {"shooting", "spall", "rounds", "mixed_combat"}:
         target = int(fixture.get("shot_target") or 0)
         shots = int(fixture.get("shots") or 0)

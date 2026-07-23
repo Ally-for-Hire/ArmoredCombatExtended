@@ -5,6 +5,7 @@ ACE_ACF_Profile = ACE_ACF_Profile or {}
 local Profile = ACE_ACF_Profile
 local Store
 local HOOK_PREFIX = "ACE_ACF_Profile."
+local BRIDGE_REVISION = "fixed100-spall-v2-20260723"
 local CONTROL_FILE = "ace_acf_profile_control.json"
 local ACK_FILE = "ace_acf_profile_ack.json"
 local OUTPUT_DIR = "ace_acf_profiles"
@@ -91,7 +92,7 @@ local function fixture_start(runtime)
 		mover:Activate()
 		runtime.fixture_entities[#runtime.fixture_entities + 1] = mover
 	end
-	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0 }
+	runtime.fixture = { target = target, mover = mover, shots = 0, errors = 0, shot_target = 100, spall_calls = 0, spall_errors = 0, drive_steps = 0, drive_target = 100, tracking_scans = 0, tracking_target = 100 }
 	runtime.events.fixture_started = 1
 	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
 		if not Profile.active then return end
@@ -99,12 +100,18 @@ local function fixture_start(runtime)
 		if not fixture then return end
 		if (runtime.scenario == "vehicle_driving" or runtime.scenario == "driving") and IsValid(fixture.mover) then
 			local phys = fixture.mover:GetPhysicsObject()
-			if IsValid(phys) then phys:ApplyForceCenter(Vector(1200, 0, 0)) end
-			runtime.events.fixture_drive_step = (runtime.events.fixture_drive_step or 0) + 1
+			while fixture.drive_steps < fixture.drive_target do
+				if IsValid(phys) then phys:ApplyForceCenter(Vector(1200, 0, 0)) end
+				fixture.drive_steps = fixture.drive_steps + 1
+				runtime.events.fixture_drive_step = (runtime.events.fixture_drive_step or 0) + 1
+			end
 		end
 		if runtime.scenario == "entity_tracking" then
 			local origin = IsValid(fixture.target) and fixture.target:GetPos() or vector_origin
-			runtime.events.fixture_tracking_scan = (runtime.events.fixture_tracking_scan or 0) + #ents.FindInSphere(origin, 512)
+			while fixture.tracking_scans < fixture.tracking_target do
+				runtime.events.fixture_tracking_scan = (runtime.events.fixture_tracking_scan or 0) + #ents.FindInSphere(origin, 512)
+				fixture.tracking_scans = fixture.tracking_scans + 1
+			end
 		end
 		if runtime.scenario == "shooting" or runtime.scenario == "rounds" or runtime.scenario == "spall" or runtime.scenario == "mixed_combat" then
 			local origin = IsValid(fixture.mover) and fixture.mover:GetPos() or Vector(0, 0, 64)
@@ -224,6 +231,7 @@ local function stop(reason)
 		started_at_unix = runtime.started_unix,
 		elapsed_seconds = elapsed,
 		reason = reason or "manual",
+		bridge_revision = BRIDGE_REVISION,
 		server = {
 			tick_interval = engine.TickInterval(),
 			map = game.GetMap(),
@@ -235,7 +243,7 @@ local function stop(reason)
 			sv_hibernate_think = GetConVar("sv_hibernate_think") and GetConVar("sv_hibernate_think"):GetInt() or nil
 		},
 		attribution = runtime.attribution,
-		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, last_error = runtime.fixture.last_error } or nil,
+		fixture = runtime.fixture and { shots = runtime.fixture.shots, errors = runtime.fixture.errors, shot_target = runtime.fixture.shot_target, spall_calls = runtime.fixture.spall_calls, spall_errors = runtime.fixture.spall_errors, drive_steps = runtime.fixture.drive_steps, drive_target = runtime.fixture.drive_target, tracking_scans = runtime.fixture.tracking_scans, tracking_target = runtime.fixture.tracking_target, last_error = runtime.fixture.last_error } or nil,
 		hot_functions = runtime.hot_functions,
 		hot_hooks = runtime.hot_hooks,
 		hot_timers = runtime.hot_timers,
