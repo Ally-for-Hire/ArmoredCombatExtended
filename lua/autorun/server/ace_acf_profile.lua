@@ -76,7 +76,9 @@ local function tank_round(runtime, from, target, side)
 	local origin = from:GetPos()
 	local destination = target:GetPos()
 	local muzzle_velocity = 1200 * 39.37
-	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * muzzle_velocity, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 10, PropMass = 1, ProjArea = 10, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 800, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from }, KillTime = CurTime() + 2, LifeTime = CurTime() + 2 }
+	local data = { Pos = origin, Flight = (destination - origin):GetNormalized() * muzzle_velocity, Type = "AP", Id = "tank_duel_ap", Gun = from, Entity = from, Crate = from:EntIndex(), Owner = nil, ProjMass = 10, PropMass = 1, ProjArea = 10, PenArea = 10, Caliber = 10, Diameter = 10, DragCoef = 0, LimitVel = 800, Ricochet = 60, ShovePower = 0.2, KETransfert = 0.3, MuzzleVel = 1200, BoomPower = 0, Tracer = 0, Energy = { Kinetic = 50000 }, Filter = { from }, KillTime = CurTime() + 2, LifeTime = CurTime() + 2,
+		OnEndFlight = function(_, trace) runtime.events.tank_endflight = (runtime.events.tank_endflight or 0) + 1; if trace and trace.Entity == target then runtime.events.tank_endflight_target = (runtime.events.tank_endflight_target or 0) + 1 end end,
+		OnPenetrated = function(_, trace) runtime.events.tank_penetrated = (runtime.events.tank_penetrated or 0) + 1; if trace and trace.Entity == target then runtime.events.tank_penetrated_target = (runtime.events.tank_penetrated_target or 0) + 1 end end }
 	local ok, err = pcall(function()
 		if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet) then
 			ACF.Ballistics.CreateBullet(data)
