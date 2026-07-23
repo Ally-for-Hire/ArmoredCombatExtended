@@ -387,11 +387,13 @@ local function handle_control()
 		Profile.pending_warmup = command.warmup
 		Profile.pending_attribution = command.attribution or {}
 		Profile.pending_nonce = command.nonce
-		local ok, err = start(command.backend, command.scenario or "manual", command.duration, command.sample_every)
+		local ok, err = pcall(start, command.backend, command.scenario or "manual", command.duration, command.sample_every)
+		if not ok then err = tostring(err); ok = false end
 		write_ack({ op = "start", ok = ok, error = err, nonce = command.nonce, id = Profile.runtime and Profile.runtime.id })
 	elseif command.op == "stop" then
-		local ok = stop(command.reason or "control")
-		write_ack({ op = "stop", ok = ok, nonce = command.nonce, id = Profile.last_result and Profile.last_result.id })
+		local ok, err = pcall(stop, command.reason or "control")
+		if not ok then err = tostring(err); ok = false end
+		write_ack({ op = "stop", ok = ok, error = err, nonce = command.nonce, id = Profile.last_result and Profile.last_result.id })
 	elseif command.op == "mark" then
 		local ok = mark(command.name or "unnamed", command.amount)
 		write_ack({ op = "mark", ok = ok, nonce = command.nonce })
@@ -402,7 +404,15 @@ local function console_only(ply)
 	return not IsValid(ply)
 end
 
-timer.Create(HOOK_PREFIX .. "Control", 0.25, 0, handle_control)
+local function install_control_timer()
+	timer.Remove(HOOK_PREFIX .. "Control")
+	timer.Create(HOOK_PREFIX .. "Control", 0.25, 0, handle_control)
+	-- Process a control file immediately after map initialization as well as on the interval.
+	handle_control()
+end
+
+hook.Add("InitPostEntity", HOOK_PREFIX .. "InstallControl", install_control_timer)
+install_control_timer()
 
 hook.Add("ShutDown", HOOK_PREFIX .. "Shutdown", function()
 	timer.Remove(HOOK_PREFIX .. "Control")
@@ -451,3 +461,9 @@ hook.Add("GProfiler.Loaded", HOOK_PREFIX .. "Register", register_profiler)
 if GProfiler and GProfiler.Ready then
 	register_profiler()
 end
+
+file.Write("ace_acf_profile_loaded.json", util.TableToJSON({
+	bridge_revision = BRIDGE_REVISION,
+	loaded_at = SysTime(),
+	backend_detected = mounted_backend()
+}, true))
