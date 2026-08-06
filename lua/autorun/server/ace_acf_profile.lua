@@ -269,7 +269,7 @@ local function fixture_start(runtime)
 	runtime.fixture.network_client_backend_mismatch = 0
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACE_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
-		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if runtime.scenario ~= "tank_duel_30s" and runtime.scenario ~= "spall" or not runtime.fixture then return end
 		runtime.events.tank_damage_hook_calls = (runtime.events.tank_damage_hook_calls or 0) + 1
 		if entity == runtime.fixture.target then
 			runtime.fixture.tank_damage_a = runtime.fixture.tank_damage_a + 1
@@ -278,7 +278,7 @@ local function fixture_start(runtime)
 		end
 	end)
 	hook.Add("ACE_OnDamage", HOOK_PREFIX .. "TankDamageShield", function(entity, energy, area, angle, inflictor, bone, gun, type, hit_res)
-		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if runtime.scenario ~= "tank_duel_30s" and runtime.scenario ~= "spall" or not runtime.fixture then return end
 		if entity ~= runtime.fixture.target and entity ~= runtime.fixture.mover then return end
 		if entity == runtime.fixture.target then
 			runtime.events.tank_ace_on_damage_a = (runtime.events.tank_ace_on_damage_a or 0) + 1
@@ -292,7 +292,7 @@ local function fixture_start(runtime)
 		end
 	end)
 	hook.Add("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage", function(entity)
-		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if runtime.scenario ~= "tank_duel_30s" and runtime.scenario ~= "spall" or not runtime.fixture then return end
 		if entity == runtime.fixture.target then
 			runtime.fixture.tank_entity_damage_a = runtime.fixture.tank_entity_damage_a + 1
 		elseif entity == runtime.fixture.mover then
@@ -300,7 +300,7 @@ local function fixture_start(runtime)
 		end
 	end)
 	hook.Add("EntityTakeDamage", HOOK_PREFIX .. "TankDamageShield", function(entity, damage)
-		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if runtime.scenario ~= "tank_duel_30s" and runtime.scenario ~= "spall" or not runtime.fixture then return end
 		if entity ~= runtime.fixture.target and entity ~= runtime.fixture.mover then return end
 		damage:SetDamage(0)
 		damage:SetDamageForce(vector_origin)
@@ -359,12 +359,11 @@ local function fixture_start(runtime)
 				if ok then fixture.shots = fixture.shots + 1 else fixture.errors = fixture.errors + 1; fixture.last_error = tostring(err) end
 				runtime.events.fixture_round_attempt = (runtime.events.fixture_round_attempt or 0) + 1
 			end
-			if runtime.scenario == "spall" and fixture.spall_calls == 0 then
+			if runtime.scenario == "spall" and not fixture.spall_attempted then
+				fixture.spall_attempted = true
 				local spall_ok, spall_err = pcall(function()
-					if ACF and ACF.Ballistics and isfunction(ACF.Ballistics.DoSpall) then
-						ACF.Ballistics.DoSpall({ Energy = { Kinetic = 500 }, ProjArea = 1, Flight = (destination - origin):GetNormalized() * 1200, Filter = { fixture.mover }, Entity = fixture.mover, Owner = nil, Gun = fixture.mover }, { HitPos = destination, Entity = fixture.target, HitNormal = Vector(-1, 0, 0) }, { Damage = 1, Kill = true, Overkill = 1, Loss = 0.2 }, 1200)
-					elseif isfunction(ACF_Spall) then
-						ACF_Spall(destination, (destination - origin):GetNormalized() * 1200, { fixture.mover, fixture.target }, 500, 3.1, 20, nil, "RHA")
+					if isfunction(ACE_Spall) then
+						ACE_Spall(destination, (destination - origin):GetNormalized() * 1200, { fixture.mover, fixture.target }, 500, 3.1, 20, nil, "RHA")
 					else
 						error("no verified spall API")
 					end
