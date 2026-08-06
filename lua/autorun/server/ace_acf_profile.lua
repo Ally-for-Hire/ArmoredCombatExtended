@@ -280,6 +280,11 @@ local function fixture_start(runtime)
 	hook.Add("ACE_OnDamage", HOOK_PREFIX .. "TankDamageShield", function(entity, energy, area, angle, inflictor, bone, gun, type, hit_res)
 		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
 		if entity ~= runtime.fixture.target and entity ~= runtime.fixture.mover then return end
+		if entity == runtime.fixture.target then
+			runtime.events.tank_ace_on_damage_a = (runtime.events.tank_ace_on_damage_a or 0) + 1
+		else
+			runtime.events.tank_ace_on_damage_b = (runtime.events.tank_ace_on_damage_b or 0) + 1
+		end
 		if hit_res then hit_res.Kill = false end
 		if entity.ACF then
 			entity.ACF.Health = entity.ACF.MaxHealth
