@@ -215,6 +215,10 @@ local function fixture_cleanup(runtime)
 	end
 	runtime.fixture_entities = {}
 	if timer.Exists(HOOK_PREFIX .. "Fixture") then timer.Remove(HOOK_PREFIX .. "Fixture") end
+	hook.Remove("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage")
+	hook.Remove("ACE_OnDamage", HOOK_PREFIX .. "TankDamageShield")
+	hook.Remove("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage")
+	hook.Remove("EntityTakeDamage", HOOK_PREFIX .. "TankDamageShield")
 end
 
 local function fixture_start(runtime)
@@ -272,6 +276,15 @@ local function fixture_start(runtime)
 			runtime.fixture.tank_damage_b = runtime.fixture.tank_damage_b + 1
 		end
 	end)
+	hook.Add("ACE_OnDamage", HOOK_PREFIX .. "TankDamageShield", function(entity, energy, area, angle, inflictor, bone, gun, type, hit_res)
+		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if entity ~= runtime.fixture.target and entity ~= runtime.fixture.mover then return end
+		if hit_res then hit_res.Kill = false end
+		if entity.ACF then
+			entity.ACF.Health = entity.ACF.MaxHealth
+			entity.ACF.Armour = entity.ACF.MaxArmour
+		end
+	end)
 	hook.Add("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage", function(entity)
 		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
 		if entity == runtime.fixture.target then
@@ -279,6 +292,12 @@ local function fixture_start(runtime)
 		elseif entity == runtime.fixture.mover then
 			runtime.fixture.tank_entity_damage_b = runtime.fixture.tank_entity_damage_b + 1
 		end
+	end)
+	hook.Add("EntityTakeDamage", HOOK_PREFIX .. "TankDamageShield", function(entity, damage)
+		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		if entity ~= runtime.fixture.target and entity ~= runtime.fixture.mover then return end
+		damage:SetDamage(0)
+		damage:SetDamageForce(vector_origin)
 	end)
 	timer.Create(HOOK_PREFIX .. "Fixture", 0.05, 0, function()
 		if not Profile.active then return end
