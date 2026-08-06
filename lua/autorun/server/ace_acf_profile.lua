@@ -5,6 +5,7 @@ ACE_ACF_Profile = ACE_ACF_Profile or {}
 local Profile = ACE_ACF_Profile
 local Store
 local HOOK_PREFIX = "ACE_ACF_Profile."
+local TANK_HEALTH_MULTIPLIER = 100
 local BRIDGE_REVISION = "termination-balanced-v1-20260723"
 local SESSION_ID = string.format("%d-%d", os.time(), math.floor(SysTime() * 1000000) % 1000000)
 local CONTROL_FILE = "ace_acf_profile_control.json"
@@ -248,7 +249,7 @@ local function fixture_start(runtime)
 		if not IsValid(ent) then return end
 		pcall(function() if isfunction(ACF_Activate) then ACF_Activate(ent, true) end end)
 		if ent.ACF and ent.ACF.MaxHealth then
-			ent.ACF.MaxHealth = ent.ACF.MaxHealth * 10
+			ent.ACF.MaxHealth = ent.ACF.MaxHealth * TANK_HEALTH_MULTIPLIER
 			ent.ACF.Health = ent.ACF.MaxHealth
 		end
 	end
