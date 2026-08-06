@@ -106,7 +106,7 @@ end
 
 local function remove_hooks()
 	hook.Remove("Tick", SAMPLE_HOOK)
-	hook.Remove("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage")
+	hook.Remove("ACE_BulletDamage", HOOK_PREFIX .. "TankDamage")
 	hook.Remove("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage")
 	for _, event_name in ipairs(EVENT_HOOKS) do
 		hook.Remove(event_name, HOOK_PREFIX .. event_name)
@@ -268,7 +268,7 @@ local function fixture_start(runtime)
 	runtime.fixture.network_client_backend_states = {}
 	runtime.fixture.network_client_backend_mismatch = 0
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
-	hook.Add("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
+	hook.Add("ACE_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
 		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
 		if entity == runtime.fixture.target then
 			runtime.fixture.tank_damage_a = runtime.fixture.tank_damage_a + 1
