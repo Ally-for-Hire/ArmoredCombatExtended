@@ -215,7 +215,7 @@ local function fixture_cleanup(runtime)
 	end
 	runtime.fixture_entities = {}
 	if timer.Exists(HOOK_PREFIX .. "Fixture") then timer.Remove(HOOK_PREFIX .. "Fixture") end
-	hook.Remove("ACF_BulletDamage", HOOK_PREFIX .. "TankDamage")
+	hook.Remove("ACE_BulletDamage", HOOK_PREFIX .. "TankDamage")
 	hook.Remove("ACE_OnDamage", HOOK_PREFIX .. "TankDamageShield")
 	hook.Remove("EntityTakeDamage", HOOK_PREFIX .. "TankEntityDamage")
 	hook.Remove("EntityTakeDamage", HOOK_PREFIX .. "TankDamageShield")
@@ -270,6 +270,7 @@ local function fixture_start(runtime)
 	runtime.events.fixture_started_after_warmup = SysTime() - runtime.started_at
 	hook.Add("ACE_BulletDamage", HOOK_PREFIX .. "TankDamage", function(activated, entity)
 		if runtime.scenario ~= "tank_duel_30s" or not runtime.fixture then return end
+		runtime.events.tank_damage_hook_calls = (runtime.events.tank_damage_hook_calls or 0) + 1
 		if entity == runtime.fixture.target then
 			runtime.fixture.tank_damage_a = runtime.fixture.tank_damage_a + 1
 		elseif entity == runtime.fixture.mover then
