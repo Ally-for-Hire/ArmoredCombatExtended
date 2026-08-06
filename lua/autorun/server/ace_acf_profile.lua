@@ -118,7 +118,7 @@ local function profile_backend_active_count(runtime)
 	if runtime.backend == "acf" then
 		return ACF and ACF.Ballistics and istable(ACF.Ballistics.Bullets) and table.Count(ACF.Ballistics.Bullets) or -1
 	end
-	return ACF and istable(ACF.Bullet) and table.Count(ACF.Bullet) or -1
+    return ACE and istable(ACE.Bullet) and table.Count(ACE.Bullet) or -1
 end
 
 local function profile_remove_bullet(entry)
@@ -128,8 +128,8 @@ local function profile_remove_bullet(entry)
 			if not entry.bullet then error("ACF3 profile bullet handle missing") end
 			if not (ACF and ACF.Ballistics and isfunction(ACF.Ballistics.RemoveBullet)) then error("no verified ACF3 profile bullet removal API") end
 			ACF.Ballistics.RemoveBullet(entry.bullet)
-		elseif entry.index and isfunction(ACF_RemoveBullet) then
-			ACF_RemoveBullet(entry.index)
+        elseif entry.index and isfunction(ACE_RemoveBullet) then
+            ACE_RemoveBullet(entry.index)
 		else
 			error("no verified profile bullet removal API")
 		end
@@ -164,9 +164,9 @@ local function profile_create_bullet(runtime, data)
 		if runtime.backend == "acf" then
 			if not (ACF and ACF.Ballistics and isfunction(ACF.Ballistics.CreateBullet)) then error("no verified ACF3 ballistics create API") end
 			result = ACF.Ballistics.CreateBullet(data)
-		elseif runtime.backend == "ace" then
-			if not isfunction(ACF_CreateBullet) then error("no verified ACE ballistics create API") end
-			result = ACF_CreateBullet(data)
+        elseif runtime.backend == "ace" then
+            if not isfunction(ACE_CreateBullet) then error("no verified ACE ballistics create API") end
+            result = ACE_CreateBullet(data)
 		else
 			error("unknown profile backend")
 		end
@@ -177,9 +177,9 @@ local function profile_create_bullet(runtime, data)
 	if runtime.backend == "acf" then
 		bullet = result
 		index = bullet and bullet.Index
-	else
-		index = ACF.CurBulletIndex
-		bullet = ACF.Bullet and ACF.Bullet[index]
+    else
+        index = ACE.CurBulletIndex
+        bullet = ACE.Bullet and ACE.Bullet[index]
 	end
 	local fixture = runtime.fixture
 	fixture.profile_bullets[#fixture.profile_bullets + 1] = {
@@ -646,13 +646,13 @@ local function handle_control()
 		Profile.pending_duration = command.stimulus_duration
 		Profile.pending_attribution = command.attribution or {}
 		Profile.pending_nonce = command.nonce
-		local ok, err = pcall(start, command.backend, command.scenario or "manual", command.duration, command.sample_every)
-		if not ok then err = tostring(err); ok = false end
-		write_ack({ op = "start", ok = ok, error = err, nonce = command.nonce, id = Profile.runtime and Profile.runtime.id })
+		local call_ok, result_or_error = pcall(start, command.backend, command.scenario or "manual", command.duration, command.sample_every)
+		local err = call_ok and nil or tostring(result_or_error)
+		write_ack({ op = "start", ok = call_ok and result_or_error ~= false, error = err, nonce = command.nonce, id = Profile.runtime and Profile.runtime.id })
 	elseif command.op == "stop" then
-		local ok, err = pcall(stop, command.reason or "control")
-		if not ok then err = tostring(err); ok = false end
-		write_ack({ op = "stop", ok = ok, error = err, nonce = command.nonce, id = Profile.last_result and Profile.last_result.id })
+		local call_ok, result_or_error = pcall(stop, command.reason or "control")
+		local err = call_ok and nil or tostring(result_or_error)
+		write_ack({ op = "stop", ok = call_ok and result_or_error ~= false, error = err, nonce = command.nonce, id = Profile.last_result and Profile.last_result.id })
 	elseif command.op == "mark" then
 		local ok = mark(command.name or "unnamed", command.amount)
 		write_ack({ op = "mark", ok = ok, nonce = command.nonce })
