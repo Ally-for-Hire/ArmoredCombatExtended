@@ -879,8 +879,16 @@ do
 			ACE_EnsureCFWMassState(ent, currentMass)
 		end
 
-		if IsEnt(ent) and ent.ACE_LegalArgs and not ACE.IsMutationScoped(ent) and math.abs(mass - currentMass) >= 0.01 then
-			return false
+		if IsEnt(ent) and ent.ACE_LegalArgs and not ACE.IsMutationScoped(ent)
+			and math.abs(mass - currentMass) >= 0.01 then
+			-- Allow only the entity's declared runtime mass. This preserves the barrier
+			-- against arbitrary external mass edits while permitting normal ammo/fuel
+			-- changes and scalable-entity rebuilds to reach the physics object.
+			local declaredMass = ent.Mass or ent.Weight or ent.EmptyMass
+			local declaredWrite = ent:GetClass() ~= "acf_rack"
+				and isnumber(declaredMass) and math.abs(mass - declaredMass) < 0.01
+			local scalableWrite = ent.IsScalable and math.abs(mass - 1000) < 0.01
+			if not declaredWrite and not scalableWrite then return false end
 		end
 
 		local result = OldSetMass(self, mass)

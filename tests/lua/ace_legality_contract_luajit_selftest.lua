@@ -83,6 +83,22 @@ assert(legality:find("tostring(sourceId)", 1, true),
 	"AdvDupe2 parent restoration must handle serialized string entity IDs")
 assert(legality:find("self:GetSolid() == value", 1, true),
 	"idempotent solidity calls must not invalidate legal entities")
+assert(legality:find('if name == "SetParent" then', 1, true)
+	and legality:find("let the engine apply", 1, true),
+	"normal parent changes must reach the engine instead of being rejected by legality")
+local massHook = read("/lua/acf/server/sv_contraptionlegality.lua")
+assert(massHook:find("local declaredMass = ent.Mass or ent.Weight or ent.EmptyMass", 1, true)
+		and massHook:find('ent:GetClass() ~= "acf_rack"', 1, true)
+		and massHook:find("if not declaredWrite and not scalableWrite then return false end", 1, true),
+	"out-of-scope mass edits must remain rejected while declared runtime writes are allowed")
+assert(massHook:find("local result = OldSetMass(self, mass)", 1, true),
+	"accepted mass writes must reach the native physics method")
+assert(read("/lua/entities/acf_rack/init.lua"):find("rack-missile-mass-update", 1, true),
+	"rack runtime missile mass updates must use the legality mutation scope")
+assert(read("/lua/entities/acf_rack/init.lua"):find("rack-construction-mass", 1, true),
+	"rack construction mass must use the legality mutation scope")
+assert(legality:find('not managedParent or parent.Legal ~= true', 1, true),
+	"required parent contracts must fail closed for unmanaged or unvalidated parents")
 assert(legality:find('name == "SetNotSolid" and value == true', 1, true),
 	"SetNotSolid(false) must be allowed to restore solidity")
 assert(not gun:find("self.legal", 1, true), "gun legality scheduling must use the live Legal field")

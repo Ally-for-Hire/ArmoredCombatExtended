@@ -213,7 +213,9 @@ function ACE_MakeRack(Owner, Pos, Angle, Id)
 
 	Rack.PhysObj = Rack:GetPhysicsObject()
 	if (Rack.PhysObj:IsValid()) then
-		Rack.PhysObj:SetMass(Rack.Mass or 1)
+		ACE.WithMutationScope(Rack, "rack-construction-mass", function()
+			Rack.PhysObj:SetMass(Rack.Mass or 1)
+		end)
 	end
 
 	hook.Call("ACE_RackCreate", nil, Rack)
@@ -318,7 +320,9 @@ function ENT:UpdateValidMissiles()
 		end
 	end
 
-	self:GetPhysicsObject():SetMass( Tmass )
+	ACE.WithMutationScope(self, "rack-missile-mass-update", function()
+		self:GetPhysicsObject():SetMass( Tmass )
+	end)
 
 	--Find the next available missile in the stack.
 	--Used to pass guidance info to and from the missile to the launcher and back.

@@ -225,8 +225,12 @@ function ACE_CheckLegal(Ent, Model, MinMass, MinInertia, _, CanVisclip )
 		local parent = ACE_GetPhysicalParent and ACE_GetPhysicalParent(Ent, true)
 		if Ent.ACEPhysicalParentIssue then
 			table.insert(problems, Ent.ACEPhysicalParentIssue)
-		elseif IsValid(parent) and parent ~= Ent and parent.Legal == false then
-			table.insert(problems, "Illegal physical parent")
+		elseif IsValid(parent) and parent ~= Ent then
+			local parentClass = parent:GetClass() or ""
+			local managedParent = parentClass:sub(1, 4) == "acf_" or parentClass:sub(1, 4) == "ace_"
+			if not managedParent or parent.Legal ~= true then
+				table.insert(problems, "Illegal physical parent")
+			end
 		end
 	end
 
@@ -306,8 +310,16 @@ do
 				return true
 			end
 			if IsManagedLegalEntity(self) and not ACE.IsMutationScoped(self) then
-				ACE.InvalidateLegal(self, reason .. " rejected")
-				return false
+				if name == "SetParent" then
+					-- Parent changes are normal gameplay state (tool parenting, dupe restore,
+					-- and component relinking). Record the transition and let the engine apply
+					-- it; RequireEntityLegal will synchronously reject an illegal parent at the
+					-- next operational boundary.
+					ACE.InvalidateLegal(self, reason)
+				else
+					ACE.InvalidateLegal(self, reason .. " rejected")
+					return false
+				end
 			end
 			local result = old(self, ...)
 			return result
