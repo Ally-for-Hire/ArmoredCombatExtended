@@ -1,2 +1,5 @@
 .vscode/
+__pycache__/
+*.py[cod]
 static_safety_report.json
+data/ace_test_artifacts/
