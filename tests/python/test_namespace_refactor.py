@@ -1,4 +1,7 @@
-"""Regression checks for the non-entity ACE namespace migration."""
+"""Regression checks for the non-entity ACE namespace migration.
+
+Scenario: ace.offline.namespace.no_accidental_collisions
+"""
 
 from pathlib import Path
 import re
@@ -28,7 +31,7 @@ ACE_CONVARS = (
     "debris_lifetime",
     "debris_children",
     "spalling",
-    "spalling_multipler",
+    "spalling_multiplier",
     "explosions_scaled_he_max",
     "explosions_scaled_ents_max",
     "wind",
