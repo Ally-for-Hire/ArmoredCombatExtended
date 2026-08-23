@@ -246,7 +246,7 @@ MIGRATED_EVIDENCE = {
     "ACE.ContraptionLegalCheck": ("partial", "LuaJIT per-entity cooldown parity, validity guard, reload, and fallback teardown; native warning-scan parity open"),
     "ACE.Wind": ("partial", "native activation/disable/teardown; full reset broadcast/cadence parity open"),
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
-    "ACE.WindSensorThink": ("partial", "LuaJIT cadence, fallback, removal, reload, and key-ownership coverage; native Wire output parity and multi-sensor scaling open"),
+    "ACE.WindSensorThink": ("partial", "LuaJIT cadence, fallback, removal, reload, and key-ownership coverage; native cadence, fallback, and deferred teardown pass; Wire output sequence parity and multi-sensor scaling open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
