@@ -5,6 +5,10 @@ local this = ACE.Permissions
 local SafezoneState = ACE.SafezoneTransitionState or { Plyzones = {} }
 ACE.SafezoneTransitionState = SafezoneState
 local plyzones = SafezoneState.Plyzones
+
+hook.Add("PlayerDisconnected", "ACE_SafezoneDisconnect", function(ply)
+	plyzones[ply:SteamID()] = nil
+end)
 local SafezoneSchedulerKey = "ACE.SafezoneTransition"
 local SafezoneThinkGeneration = 0
 local SafezoneThinkDelay = engine.TickInterval()

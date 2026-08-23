@@ -604,7 +604,6 @@ local function onDisconnect( ply )
 		this.Player[plyid] = nil
 	end
 
-	plyzones[plyid] = nil
 end
 hook.Add( "PlayerDisconnected", "ACE_PermissionDisconnect", onDisconnect )
 

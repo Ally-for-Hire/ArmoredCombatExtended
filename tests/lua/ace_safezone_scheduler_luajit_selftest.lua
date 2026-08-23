@@ -99,4 +99,12 @@ assert(not hookHandlers.Think.ACE_DetectSZTransition, "reloaded safe-zone hook r
 assert(scheduler.GetNode("ACE.SafezoneTransition"), "reloaded safe-zone node was not attached")
 assert(scheduler.Disable(), "scheduler did not disable after adapter reload")
 
+local disconnectState = ACE.SafezoneTransitionState.Plyzones
+disconnectState["STEAM_0:1:DISCONNECT"] = "stale_zone"
+assert(hookHandlers.PlayerDisconnected and hookHandlers.PlayerDisconnected.ACE_SafezoneDisconnect, "safe-zone disconnect hook missing")
+hookHandlers.PlayerDisconnected.ACE_SafezoneDisconnect({
+	SteamID = function() return "STEAM_0:1:DISCONNECT" end,
+})
+assert(disconnectState["STEAM_0:1:DISCONNECT"] == nil, "safe-zone disconnect state was not cleared")
+
 print("ACE safe-zone scheduler LuaJIT self-test: PASS")
