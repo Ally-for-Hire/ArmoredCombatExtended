@@ -25,6 +25,7 @@ local function reset()
 	scheduler.Running = false
 	scheduler.Enabled = false
 	scheduler.LastStats = {}
+	scheduler.Adapters = {}
 end
 
 local function expectError(callback)
@@ -124,5 +125,11 @@ scheduler = ACE.Scheduler
 assert(scheduler.Enable(), "reloaded scheduler did not enable")
 assert(scheduler.Disable(), "scheduler adapter did not disable")
 assert(not hookHandlers.Think.ACE_SchedulerDispatch, "scheduler hook was not removed")
+
+reset()
+local adapterEnabled, adapterDisabled = 0, 0
+scheduler.RegisterAdapter("self-test", function() adapterEnabled = adapterEnabled + 1 end, function() adapterDisabled = adapterDisabled + 1 end)
+assert(scheduler.Enable() and adapterEnabled == 1, "registered adapter did not enable")
+assert(scheduler.Disable() and adapterDisabled == 1, "registered adapter did not disable")
 
 print("ACE scheduler LuaJIT self-test: PASS")

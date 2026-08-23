@@ -1,3 +1,3 @@
 if not SERVER then return end
 
-include("acf/server/sv_ace_scheduler.lua")
+if not ACE or not ACE.Scheduler then include("acf/server/sv_ace_scheduler.lua") end

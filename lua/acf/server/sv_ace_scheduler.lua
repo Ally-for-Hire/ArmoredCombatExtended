@@ -3,9 +3,10 @@ if CLIENT then return end
 ACE = ACE or {}
 
 local PreviousScheduler = ACE.Scheduler
-if PreviousScheduler and PreviousScheduler.Enabled and hook and hook.Remove then
+if PreviousScheduler and PreviousScheduler.Enabled and PreviousScheduler.Disable then
+	PreviousScheduler.Disable()
+elseif PreviousScheduler and PreviousScheduler.Enabled and hook and hook.Remove then
 	hook.Remove("Think", "ACE_SchedulerDispatch")
-	PreviousScheduler.Enabled = false
 end
 
 -- Prototype only: callers own cadence and must explicitly call Reschedule.
@@ -20,6 +21,7 @@ local Scheduler = {
 	Enabled = false,
 	Measure = false,
 	LastStats = {},
+	Adapters = {},
 }
 
 ACE.Scheduler = Scheduler
@@ -169,6 +171,17 @@ function Scheduler.GetNode(key)
 	return Scheduler.Nodes[key]
 end
 
+function Scheduler.RegisterAdapter(key, enable, disable)
+	if key == nil then error("ACE.Scheduler adapter key must not be nil", 2) end
+	if type(enable) ~= "function" or type(disable) ~= "function" then
+		error("ACE.Scheduler adapter callbacks must be functions", 2)
+	end
+
+	Scheduler.Adapters[key] = { Enable = enable, Disable = disable }
+	if Scheduler.Enabled then enable() end
+	return true
+end
+
 function Scheduler.GetSize()
 	return #Scheduler.Heap
 end
@@ -261,6 +274,7 @@ function Scheduler.Enable()
 	hook.Add("Think", "ACE_SchedulerDispatch", function()
 		Scheduler.Run(CurTime())
 	end)
+	for _, adapter in pairs(Scheduler.Adapters) do adapter.Enable() end
 
 	return true
 end
@@ -269,6 +283,7 @@ function Scheduler.Disable()
 	if not Scheduler.Enabled then return false end
 
 	Scheduler.Enabled = false
+	for _, adapter in pairs(Scheduler.Adapters) do adapter.Disable() end
 	hook.Remove("Think", "ACE_SchedulerDispatch")
 	return true
 end
