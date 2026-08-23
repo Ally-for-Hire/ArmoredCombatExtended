@@ -19,6 +19,7 @@ end
 
 local function earlier(left, right)
 	if left.Due ~= right.Due then return left.Due < right.Due end
+	if left.Priority ~= right.Priority then return left.Priority < right.Priority end
 	return left.Sequence < right.Sequence
 end
 
@@ -48,14 +49,18 @@ for round = 1, 40 do
 	seed, value = random(seed)
 	local key = "node-" .. ((seed + step * 17) % 64)
 	local due
+	local operation
+	seed, operation = random(seed)
+	due = math.floor(operation * 200)
+	local priority
 	seed, value = random(seed)
-	due = math.floor(value * 200)
+	priority = math.floor(value * 7) - 3
 
-	if value < 0.34 then
-		scheduler.Attach(key, function() end, due)
-	elseif value < 0.59 then
+	if operation < 0.34 then
+		scheduler.Attach(key, function() end, due, { priority = priority })
+	elseif operation < 0.59 then
 		scheduler.Reschedule(key, due)
-	elseif value < 0.77 then
+	elseif operation < 0.77 then
 		scheduler.Detach(key)
 	else
 		local now = due
