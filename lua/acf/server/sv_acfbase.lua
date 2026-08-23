@@ -1,46 +1,5 @@
---visual concept: Here's where should be every acf function
-
-do
-	local SendDelay = 1 -- in miliseconds
-	local RenderProps = {
-		Entities = {},
-		Clock = 0
-	}
-	function ACE_UpdateVisualHealth( Entity )
-		if not Entity.ACF.OnRenderQueue then
-			table.insert(RenderProps.Entities, Entity )
-			Entity.ACF.OnRenderQueue = true
-		end
-	end
-	function ACE_SendVisualDamage()
-
-		local Time = CurTime()
-
-		if next(RenderProps.Entities) and Time >= RenderProps.Clock then
-
-			for k, Ent in ipairs(RenderProps.Entities) do
-				if not Ent:IsValid() then
-					table.remove( RenderProps.Entities, k )
-				end
-			end
-
-			local Entity = RenderProps.Entities[1]
-			if IsValid(Entity) then
-				net.Start("ACE_RenderDamage", true) -- i dont care if the message is not received under extreme cases since its simply a visual effect only.
-					net.WriteUInt(Entity:EntIndex(), 13)
-					net.WriteFloat(Entity.ACF.MaxHealth)
-					net.WriteFloat(Entity.ACF.Health)
-				net.Broadcast()
-
-				Entity.ACF.OnRenderQueue = nil
-			end
-			table.remove( RenderProps.Entities, 1 )
-
-			RenderProps.Clock = Time + (SendDelay / 1000)
-		end
-	end
-	hook.Add("Think","ACE_RenderPropDamage", ACE_SendVisualDamage )
-end
+-- Visual damage is a coalesced presentation queue; its scheduler adapter is opt-in.
+include("acf/server/sv_ace_renderqueue.lua")
 
 --Creates or updates the ACF entity data in a passive way. Meaning this entity wont be updated unless it really requires it (like a shot, damage, looking it using armor tool, etc)
 function ACE_Activate( Entity , Recalc )

@@ -14,8 +14,8 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
-The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 167
-scheduling rows: 10 `migrated`, 94 `engine-bound`, 63 `blocked`, and zero `pending`. It records
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 168
+scheduling rows: 11 `migrated`, 94 `engine-bound`, 63 `blocked`, and zero `pending`. It records
 the source file, line, scheduling primitive, nearest enclosing symbol, disposition, and reason.
 Run `python tools/ace_scheduler_manifest.py --strict` from the repository root; a nonzero result
 means a new scheduling row has not yet received an explicit disposition.
@@ -35,12 +35,13 @@ means a new scheduling row has not yet received an explicit disposition.
 | Surface | Source | Initial status | Reason / next evidence |
 | --- | --- | --- | --- |
 | Point invalidation flush | `lua/acf/server/sv_pointshandling.lua:438` | `migrated (opt-in)` | Existing coalescing queue now has a heap adapter; native load/enable/disable/teardown plus single-prop, two-prop, cross-contraption, and real linked `acf_gun`/`acf_ammo` ledger/dispatch parity fixtures passed. A 32-prop removal fixture also preserved point parity; its direct-vs-scheduled flush timings are preliminary dispatch samples, not server-lag measurements. Dynamic mutation sensitivity remains open because the native fixture stayed on the 13-point floor. |
+| Visual damage coalescing | `lua/acf/server/sv_ace_renderqueue.lua:60` | `migrated (opt-in)` | Presentation-only queue now has a one-shot heap adapter with 1 ms spacing, duplicate suppression, fallback-hook restoration, and deterministic coalescing/cadence/invalid-entity tests. Native packet parity remains a targeted gate. |
 | Contraption periodic cleanup | `lua/acf/server/sv_contraption.lua:324` | `migrated (opt-in)` | Recurring heap node with explicit +3 s reschedule; native load/enable/disable/teardown round-trip passed. Active-contraption scaling remains a performance gate. |
 | Permission-mode cadence | `lua/acf/server/sv_acfpermission.lua:520` | `migrated (opt-in)` | ACE-owned self-scheduling mode-think loop now has a heap adapter with explicit next-delay rescheduling and timer restoration on disable. Native registration/activation/teardown passed; measured reschedule interval was `0.009999999999999787` s (approximately 10 ms). |
 | Safe-zone transition detector | `lua/acf/server/sv_acfpermission.lua:159` | `candidate` | Due-time polling, but permission semantics require unchanged transition timing. |
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
 | Wind reset timer | `lua/autorun/acf_globals.lua:672` | `migrated (opt-in)` | Recurring heap node with explicit +60 s reschedule; native load/enable/disable/teardown round-trip passed. Wind broadcast/state parity and long-run cadence remain performance/behavior gates. |
-| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:256` | `migrated` | Prototype adapter only; no gameplay callback is attached yet. |
+| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:256` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
 | Bullet flight Tick | `lua/acf/server/sv_acfballistics.lua:335` | `blocked` | Physics, collision, damage, and authoritative event ordering. |
 | Point/damage hook dispatch | `lua/acf/server/sv_acfbase.lua:144-170` | `blocked` | Hook return values are synchronous control flow. |
 | Radar/IRST/sonar Think | `lua/entities/ace_searchradar/init.lua:267`, `ace_trackingradar/init.lua:475`, `ace_irst/init.lua:417`, `ace_sonar/init.lua:994` | `pending` | Plausible cadence candidates, but sensor targeting parity and scan cost must be measured first. |
