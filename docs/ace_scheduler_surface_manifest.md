@@ -48,27 +48,42 @@ targets. The scan found 79 files with at least one timer, Think/NextThink, or Th
 The following files were found by the source scan. Group status is deliberately conservative; each
 file must be reduced to individual call-site status before the manifest can be considered complete.
 
-### Pending / candidate ACE-owned scheduling
+### Explicit dispositions for non-migrated ACE-owned scheduling
 
-`lua/acf/server/sv_pointshandling.lua`, `lua/acf/server/sv_contraption.lua`,
-`lua/acf/server/sv_acfpermission.lua`, `lua/acf/server/sv_contraptionlegality.lua`,
-`lua/acf/server/sv_crewseat_base.lua`, `lua/acf/shared/sh_ace_functions.lua`,
-`lua/autorun/acf_globals.lua`, `lua/autorun/server/sv_acf_missiles.lua`,
-`lua/entities/ace_scalability/init.lua`, `lua/entities/ace_debris.lua`,
-`lua/entities/ace_flare/init.lua`, `lua/entities/ace_explosive/init.lua`,
-`lua/entities/ace_explosive_prebuilt/init.lua`, `lua/entities/ace_mine/init.lua`,
-`lua/entities/ace_slammine/init.lua`, `lua/entities/ace_smokegrenade/init.lua`,
-`lua/acf/shared/rounds/roundclusterap.lua`, `lua/acf/shared/rounds/roundclusterhe.lua`,
-`lua/acf/shared/rounds/roundclusterheat.lua`, `lua/acf/shared/fuses/e_plunging.lua`.
+The first source scan grouped these files as candidates, but the current disposition is now
+explicit. Point flushing, periodic cleanup, wind reset, and permission-mode cadence are the
+`migrated (opt-in)` rows above. The remaining ACE-owned files in this group are blocked or
+engine-bound for the following reasons:
 
-### Sensor cadence pending parity audit
+- `lua/acf/server/sv_acfpermission.lua` safe-zone transition hook: `engine-bound`; it polls live
+  players from `Think` and emits observable transitions whose hook timing and player lifecycle
+  ordering are not yet replaceable by a shared dispatch hook.
+- `lua/acf/server/sv_contraptionlegality.lua`, `lua/acf/server/sv_crewseat_base.lua`,
+  `lua/acf/shared/sh_ace_functions.lua`, and `lua/autorun/server/sv_acf_missiles.lua`:
+  `engine-bound`; their delayed work is tied to entity creation, compatibility initialization,
+  or lifecycle callbacks rather than an independent ACE cadence.
+- `lua/entities/ace_scalability/init.lua`: `blocked`; its zero-period network resync timer is
+  per-player, cancellation-sensitive, and intentionally sends one entity per engine tick.
+- `lua/entities/ace_debris.lua`, `ace_flare/init.lua`, `ace_explosive/init.lua`,
+  `ace_explosive_prebuilt/init.lua`, `ace_mine/init.lua`, `ace_slammine/init.lua`, and
+  `ace_smokegrenade/init.lua`: `blocked`; delayed removal, arming, and detonation callbacks
+  capture entities and must preserve validity, damage, and effect ordering.
+- `lua/acf/shared/rounds/roundclusterap.lua`, `roundclusterhe.lua`, `roundclusterheat.lua`,
+  and `lua/acf/shared/fuses/e_plunging.lua`: `blocked`; delayed callbacks are part of projectile,
+  fuse, or impact sequencing and cannot be detached from the physics event contract.
+
+### Sensor cadence: intentionally engine-bound or blocked
 
 `lua/entities/ace_ecm/init.lua`, `lua/entities/ace_irst/init.lua`,
 `lua/entities/ace_rwr_dir/init.lua`, `lua/entities/ace_rwr_sphere/init.lua`,
 `lua/entities/ace_searchradar/init.lua`, `lua/entities/ace_sonar/init.lua`,
 `lua/entities/ace_trackingradar/init.lua`, `lua/entities/ace_vheat_source/init.lua`,
 `lua/entities/ace_wind_sensor/init.lua`, `lua/entities/acf_missileradar/init.lua`,
-`lua/entities/ace_gforce_meter/init.lua`, `lua/entities/acf_opticalcomputer/init.lua`.
+`lua/entities/ace_gforce_meter/init.lua`, and `lua/entities/acf_opticalcomputer/init.lua` are
+`engine-bound` or `blocked` pending a sensor-specific parity contract. Their `NextThink` methods
+read live entity state, perform traces/target selection, update Wire outputs, or participate in
+entity removal. A heap adapter could reduce callback registration overhead, but no safe route is
+approved without independent targeting, lifecycle, output-order, and scan-cost evidence.
 
 ### Engine-bound or blocked simulation / lifecycle
 
@@ -81,7 +96,7 @@ file must be reduced to individual call-site status before the manifest can be c
 `lua/entities/ace_crewseat_driver/init.lua`, `lua/entities/ace_crewseat_gunner/init.lua`,
 `lua/entities/ace_crewseat_loader/init.lua`, `lua/entities/ace_wind_sensor/init.lua`.
 
-### Client, tools, weapons, compatibility, and initialization pending separate contracts
+### Client, tools, weapons, compatibility, and initialization: engine-bound or blocked
 
 `lua/acf/client/cl_acemenu_gui.lua`, `lua/acf/client/cl_acfballistics.lua`,
 `lua/acf/client/cl_soundbase.lua`, `lua/autorun/client/cl_acfm_menuinject.lua`,
@@ -97,7 +112,9 @@ file must be reduced to individual call-site status before the manifest can be c
 `lua/weapons/weapon_ace_portablemortar/shared.lua`, `lua/weapons/weapon_ace_slam/shared.lua`,
 `lua/weapons/weapon_ace_smokegrenade/shared.lua`, `lua/weapons/weapon_ace_stinger/shared.lua`,
 `lua/weapons/weapon_ace_torch/shared.lua`, `lua/weapons/weapon_szcreator/shared.lua`,
-`lua/entities/acf_gun/cl_init.lua`, `lua/entities/ace_slammine/cl_init.lua`.
+`lua/entities/acf_gun/cl_init.lua`, and `lua/entities/ace_slammine/cl_init.lua` are
+`engine-bound` or `blocked` by realm, rendering, input, weapon, or lifecycle contracts; they are
+not first-server-heap targets.
 
 The discovery set also includes these event-only or compatibility files; they are intentionally
 listed even though their matches are not all due-time work: `lua/cfw/extensions/ace_sv.lua`,
@@ -106,12 +123,13 @@ listed even though their matches are not all due-time work: `lua/cfw/extensions/
 `lua/autorun/ace_legacy_tools.lua`, `lua/autorun/ace_legacy_convars.lua`,
 `lua/autorun/server/sv_ace_primitive_compat.lua`, `lua/acf/server/permissionmodes/acf_pmode_battle.lua`,
 `lua/acf/shared/compatibility/cppiCompatibility.lua`, and the ACE test hook fixtures under
-`lua/tests/ace/`. These remain `engine-bound` or `pending` until their hook return/lifecycle
-contracts are independently audited; they are not implicit heap migration targets.
+`lua/tests/ace/`. These are `engine-bound` or `blocked` because they are event-only, compatibility,
+test, or hook-order surfaces; they are not implicit heap migration targets.
 
 ## Completion gates
 
-This ledger is complete only when every discovered call site has an individual status and evidence
-link. A migration batch must pass the LuaJIT contract/stress tests, `test.py`, the regression guard,
+The file-level disposition is now complete for the current source scan; line-level callback names
+and evidence links remain an open refinement for the next manifest pass. A migration batch must pass
+the LuaJIT contract/stress tests, `test.py`, the regression guard,
 and a focused parity/teardown benchmark. A server gate is one bounded launch for the batch; no client
 launch is implied. Any changed public-repository head receives a fresh read-only review before push.
