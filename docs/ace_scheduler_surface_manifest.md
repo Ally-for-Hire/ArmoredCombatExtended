@@ -1,6 +1,6 @@
 # ACE Scheduler Surface Manifest
 
-Status: working inventory from upstream `master` at `9e799062`.
+Status: generated line-level inventory from upstream `master` at `9e799062`.
 
 This manifest is intentionally source-derived. It records where ACE schedules work, then separates
 work that can eventually be represented by an ACE-owned due-time heap from callbacks whose timing or
@@ -13,6 +13,12 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 `NextThink`/`SetNextThink` references, and 66 `:Think` references across Lua. These counts include
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
+
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 167
+scheduling rows: 10 `migrated`, 94 `engine-bound`, 63 `blocked`, and zero `pending`. It records
+the source file, line, scheduling primitive, nearest enclosing symbol, disposition, and reason.
+Run `python tools/ace_scheduler_manifest.py --strict` from the repository root; a nonzero result
+means a new scheduling row has not yet received an explicit disposition.
 
 ## Classification rules
 
@@ -128,8 +134,7 @@ test, or hook-order surfaces; they are not implicit heap migration targets.
 
 ## Completion gates
 
-The file-level disposition is now complete for the current source scan; line-level callback names
-and evidence links remain an open refinement for the next manifest pass. A migration batch must pass
-the LuaJIT contract/stress tests, `test.py`, the regression guard,
+The generated line-level disposition is complete for the current source scan; a migration batch must
+pass the LuaJIT contract/stress tests, `test.py`, the regression guard,
 and a focused parity/teardown benchmark. A server gate is one bounded launch for the batch; no client
 launch is implied. Any changed public-repository head receives a fresh read-only review before push.
