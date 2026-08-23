@@ -14,8 +14,8 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
-The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 180
-scheduling rows: 23 `migrated`, 94 `engine-bound`, 63 `blocked`, and zero `pending`. It records
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 184
+scheduling rows: 28 `migrated`, 93 `engine-bound`, 63 `blocked`, and zero `pending`. It records
 the source file, line, occurrence, scheduling primitive, preceding-declaration hint, disposition,
 reason, and—when routed—its current evidence state. The hint is a navigation aid, not an ownership
 proof.
@@ -44,6 +44,7 @@ check alongside the Python and LuaJIT offline suites.
 | Permission-mode cadence | `lua/acf/server/sv_acfpermission.lua:509` | `migrated (opt-in; evidence passing)` | ACE-owned self-scheduling mode-think loop now has a heap adapter with explicit next-delay rescheduling and timer restoration on disable. Native registration/activation/teardown passed; measured reschedule interval was `0.009999999999999787` s (approximately 10 ms). |
 | Safe-zone transition detector | `lua/acf/server/sv_ace_safezone.lua:120-136` | `migrated (opt-in; evidence partial)` | Tick-preserving heap node with exact Think-hook fallback on disable; persistent zone state survives enabled reload, and disconnect cleanup is module-owned. LuaJIT coverage and native activation, approximately 15.15 ms cadence, exactly two entry/exit callbacks, and teardown pass; relative hook-order parity remains open. |
 | Safe-zone visualization delay | `lua/acf/server/sv_acfpermission.lua:111`, `lua/acf/server/sv_ace_safezone.lua:49-78` | `migrated (opt-in; evidence partial)` | One-shot five-second visualization delay routes through the heap when enabled and retains a generation-invalidated timer fallback otherwise. LuaJIT coverage passes fallback invalidation, reload replacement, one-shot retirement, and disable restoration; native v19 dispatch measured `0.04999999999999982` s for a requested 0.05 s and delivered once, while visualization packet ordering remains open. |
+| Contraption legality cooldown | `lua/acf/server/sv_contraptionlegality.lua:77`, `lua/acf/server/sv_ace_legalcheck.lua:54-85` | `migrated (opt-in; evidence partial)` | Per-entity three-second warning cooldown uses a stable keyed one-shot node when enabled and preserves the original timer fallback otherwise. LuaJIT coverage passes validity guarding, reload replacement, one-shot completion, and disable restoration; native v20 measured `0.04999999999999982` s for a requested 0.05 s and reset entity state once, while full warning-scan parity remains open. |
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
 | Wind reset timer | `lua/autorun/acf_globals.lua:681-702` | `migrated (opt-in; evidence partial)` | Recurring heap node with explicit +60 s reschedule; native load/enable/disable/teardown round-trip passed. Wind broadcast/state parity and long-run cadence remain performance/behavior gates. |
 | ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:275` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
@@ -74,10 +75,10 @@ engine-bound for the following reasons:
   LuaJIT fallback/load-order/cadence/transition/reload/teardown coverage passes; native transition
   delivery/cadence/teardown pass, while visualization packet ordering and relative Think hook order
   remain open.
-- `lua/acf/server/sv_contraptionlegality.lua`, `lua/acf/server/sv_crewseat_base.lua`,
-  `lua/acf/shared/sh_ace_functions.lua`, and `lua/autorun/server/sv_acf_missiles.lua`:
-  `engine-bound`; their delayed work is tied to entity creation, compatibility initialization,
-  or lifecycle callbacks rather than an independent ACE cadence.
+- `lua/acf/server/sv_crewseat_base.lua`, `lua/acf/shared/sh_ace_functions.lua`, and
+  `lua/autorun/server/sv_acf_missiles.lua`: `engine-bound`; their delayed work is tied to entity
+  creation, compatibility initialization, or lifecycle callbacks rather than an independent ACE
+  cadence.
 - `lua/entities/ace_scalability/init.lua`: `blocked`; its zero-period network resync timer is
   per-player, cancellation-sensitive, and intentionally sends one entity per engine tick.
 - `lua/entities/ace_debris.lua`, `ace_flare/init.lua`, `ace_explosive/init.lua`,
