@@ -511,6 +511,23 @@ function this.CanDamage(_, Entity, _, _, _, Inflictor, _, _)
 end
 hook.Add("ACE_BulletDamage", "ACE_DamagePermissionCore", this.CanDamage)
 
+local PermissionThinkSchedulerKey = "ACE.PermissionModeThink"
+local PermissionThinkGeneration = 0
+
+local function SchedulePermissionThink(delay)
+	local generation = PermissionThinkGeneration
+	local scheduler = ACE.Scheduler
+	if scheduler and scheduler.Enabled then
+		scheduler.Attach(PermissionThinkSchedulerKey, function()
+			if generation == PermissionThinkGeneration then this.thinkWrapper() end
+		end, CurTime() + delay)
+	else
+		timer.Simple(delay, function()
+			if generation == PermissionThinkGeneration then this.thinkWrapper() end
+		end)
+	end
+end
+
 function this.thinkWrapper()
 
 	local curmode	= table.KeyFromValue(this.Modes, this.DamagePermission)
@@ -521,8 +538,32 @@ function this.thinkWrapper()
 		nextthink = think()
 	end
 
-	timer.Simple(nextthink or 0.01, this.thinkWrapper)
+	SchedulePermissionThink(nextthink or 0.01)
 end
+
+local function EnablePermissionThinkScheduler()
+	PermissionThinkGeneration = PermissionThinkGeneration + 1
+	if ACE.Scheduler and ACE.Scheduler.Enabled then SchedulePermissionThink(0) end
+end
+
+local function DisablePermissionThinkScheduler()
+	PermissionThinkGeneration = PermissionThinkGeneration + 1
+	if ACE.Scheduler then ACE.Scheduler.Detach(PermissionThinkSchedulerKey) end
+	SchedulePermissionThink(0.01)
+end
+
+local PermissionThinkAdapter = {
+	Enable = EnablePermissionThinkScheduler,
+	Disable = DisablePermissionThinkScheduler,
+}
+
+if ACE.Scheduler then
+	ACE.Scheduler.RegisterAdapter(PermissionThinkSchedulerKey, EnablePermissionThinkScheduler, DisablePermissionThinkScheduler)
+else
+	ACE.SchedulerAdapterDefinitions = ACE.SchedulerAdapterDefinitions or {}
+	ACE.SchedulerAdapterDefinitions[PermissionThinkSchedulerKey] = PermissionThinkAdapter
+end
+
 timer.Simple(0.01, this.thinkWrapper)
 
 function this.GetDamagePermissions(ownerid)
