@@ -14,8 +14,8 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
-The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 184
-scheduling rows: 28 `migrated`, 93 `engine-bound`, 63 `blocked`, and zero `pending`. It records
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 188
+scheduling rows: 34 `migrated`, 91 `engine-bound`, 63 `blocked`, and zero `pending`. It records
 the source file, line, occurrence, scheduling primitive, preceding-declaration hint, disposition,
 reason, and—when routed—its current evidence state. The hint is a navigation aid, not an ownership
 proof.
@@ -51,6 +51,7 @@ explicit integer priority without changing the timing contract of current caller
 | Contraption legality cooldown | `lua/acf/server/sv_contraptionlegality.lua:77`, `lua/acf/server/sv_ace_legalcheck.lua:54-85` | `migrated (opt-in; evidence partial)` | Per-entity three-second warning cooldown uses a stable keyed one-shot node when enabled and preserves the original timer fallback otherwise. LuaJIT coverage passes validity guarding, reload replacement, one-shot completion, and disable restoration; native v20 measured `0.04999999999999982` s for a requested 0.05 s and reset entity state once, while full warning-scan parity remains open. |
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
 | Wind reset timer | `lua/autorun/acf_globals.lua:681-702` | `migrated (opt-in; evidence partial)` | Recurring heap node with explicit +60 s reschedule; native load/enable/disable/teardown round-trip passed. Wind broadcast/state parity and long-run cadence remain performance/behavior gates. |
+| Wind sensor cadence | `lua/entities/ace_wind_sensor/init.lua:107-120`, `lua/acf/server/sv_ace_wind_sensor_scheduler.lua:45-112` | `migrated (opt-in; evidence partial)` | Per-instance 100 ms Wire/output cadence uses unique scheduler keys, immutable callback tokens, explicit removal detachment, preserved next-due phase, and engine Think fallback when disabled. LuaJIT adapter coverage passes cadence, fallback phase, removal, reload, and key-reuse checks; native Wire output parity and multi-sensor scaling remain open. |
 | ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:285` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
 | Bullet flight Tick | `lua/acf/server/sv_acfballistics.lua:335` | `blocked` | Physics, collision, damage, and authoritative event ordering. |
 | Point/damage hook dispatch | `lua/acf/server/sv_acfbase.lua:100-132` | `blocked` | Hook return values are synchronous control flow. |
@@ -101,7 +102,7 @@ engine-bound for the following reasons:
 `lua/entities/ace_rwr_dir/init.lua`, `lua/entities/ace_rwr_sphere/init.lua`,
 `lua/entities/ace_searchradar/init.lua`, `lua/entities/ace_sonar/init.lua`,
 `lua/entities/ace_trackingradar/init.lua`, `lua/entities/ace_vheat_source/init.lua`,
-`lua/entities/ace_wind_sensor/init.lua`, `lua/entities/acf_missileradar/init.lua`,
+`lua/entities/acf_missileradar/init.lua`,
 `lua/entities/ace_gforce_meter/init.lua`, and `lua/entities/acf_opticalcomputer/init.lua` are
 `engine-bound` or `blocked` pending a sensor-specific parity contract. Their `NextThink` methods
 read live entity state, perform traces/target selection, update Wire outputs, or participate in
@@ -117,7 +118,7 @@ approved without independent targeting, lifecycle, output-order, and scan-cost e
 `lua/entities/acf_rack/init.lua`, `lua/entities/acf_fueltank/init.lua`,
 `lua/entities/acf_explosive/init.lua`, `lua/entities/acf_missile_to_rack/init.lua`,
 `lua/entities/ace_crewseat_driver/init.lua`, `lua/entities/ace_crewseat_gunner/init.lua`,
-`lua/entities/ace_crewseat_loader/init.lua`, `lua/entities/ace_wind_sensor/init.lua`.
+`lua/entities/ace_crewseat_loader/init.lua`.
 
 ### Client, tools, weapons, compatibility, and initialization: engine-bound or blocked
 
