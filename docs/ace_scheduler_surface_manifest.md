@@ -75,10 +75,12 @@ engine-bound for the following reasons:
   LuaJIT fallback/load-order/cadence/transition/reload/teardown coverage passes; native transition
   delivery/cadence/teardown pass, while visualization packet ordering and relative Think hook order
   remain open.
-- `lua/acf/server/sv_crewseat_base.lua`, `lua/acf/shared/sh_ace_functions.lua`, and
-  `lua/autorun/server/sv_acf_missiles.lua`: `engine-bound`; their delayed work is tied to entity
-  creation, compatibility initialization, or lifecycle callbacks rather than an independent ACE
-  cadence.
+- `lua/acf/server/sv_contraption.lua:107-163` and `lua/acf/server/sv_crewseat_base.lua:103-115`,
+  together with `lua/acf/shared/sh_ace_functions.lua` and `lua/autorun/server/sv_acf_missiles.lua`,
+  remain `engine-bound`; their delayed work is tied to entity creation, duplicator/model-data
+  application, compatibility initialization, or lifecycle callbacks rather than an independent ACE
+  cadence. Replacing the zero-delay engine callbacks with the heap would change the post-create
+  ordering contract, so no migration is approved without a dedicated ordering fixture.
 - `lua/entities/ace_scalability/init.lua`: `blocked`; its zero-period network resync timer is
   per-player, cancellation-sensitive, and intentionally sends one entity per engine tick.
 - `lua/entities/ace_debris.lua`, `ace_flare/init.lua`, `ace_explosive/init.lua`,
