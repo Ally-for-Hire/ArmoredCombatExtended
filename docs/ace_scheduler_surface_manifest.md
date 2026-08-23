@@ -28,7 +28,7 @@ targets. The scan found 79 files with at least one timer, Think/NextThink, or Th
 
 | Surface | Source | Initial status | Reason / next evidence |
 | --- | --- | --- | --- |
-| Point invalidation flush | `lua/acf/server/sv_pointshandling.lua:438` | `migrated (opt-in)` | Existing coalescing queue now has a heap adapter; native load/enable/disable/teardown and one real spawned-prop CFW parity fixture passed. Multi-entity and cross-contraption parity remain follow-up gates. |
+| Point invalidation flush | `lua/acf/server/sv_pointshandling.lua:438` | `migrated (opt-in)` | Existing coalescing queue now has a heap adapter; native load/enable/disable/teardown plus single-prop, two-prop, and cross-contraption CFW parity fixtures passed. Linked-ammo parity remains a follow-up gate. |
 | Contraption periodic cleanup | `lua/acf/server/sv_contraption.lua:324` | `migrated (opt-in)` | Recurring heap node with explicit +3 s reschedule; native load/enable/disable/teardown round-trip passed. Active-contraption scaling remains a performance gate. |
 | Safe-zone transition detector | `lua/acf/server/sv_acfpermission.lua:159` | `candidate` | Due-time polling, but permission semantics require unchanged transition timing. |
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
