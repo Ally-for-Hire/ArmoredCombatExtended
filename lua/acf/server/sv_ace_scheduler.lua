@@ -21,10 +21,11 @@ local Scheduler = {
 	Enabled = false,
 	Measure = false,
 	LastStats = {},
-	Adapters = {},
+	Adapters = ACE.SchedulerAdapterDefinitions or {},
 }
 
 ACE.Scheduler = Scheduler
+ACE.SchedulerAdapterDefinitions = Scheduler.Adapters
 
 local function IsEarlier(left, right)
 	if left.Due ~= right.Due then return left.Due < right.Due end
