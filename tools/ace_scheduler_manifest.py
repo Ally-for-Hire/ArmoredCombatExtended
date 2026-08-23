@@ -30,7 +30,7 @@ MIGRATED_RANGES = {
     "lua/acf/server/sv_contraption.lua": [(324, 360, "ACE.PeriodicCleanup")],
     "lua/acf/server/sv_acfpermission.lua": [(514, 570, "ACE.PermissionModeThink")],
     "lua/autorun/acf_globals.lua": [(672, 710, "ACE.Wind")],
-    "lua/acf/server/sv_ace_renderqueue.lua": [(92, 92, "ACE.RenderPropDamage")],
+    "lua/acf/server/sv_ace_renderqueue.lua": [(94, 94, "ACE.RenderPropDamage")],
 }
 
 BLOCKED_PARTS = (

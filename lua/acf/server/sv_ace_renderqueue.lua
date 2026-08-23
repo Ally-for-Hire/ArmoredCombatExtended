@@ -2,13 +2,15 @@ if CLIENT then return end
 
 ACE = ACE or {}
 
+local RenderSchedulerKey = "ACE.RenderPropDamage"
+if ACE.Scheduler then ACE.Scheduler.Detach(RenderSchedulerKey) end
+
 local SendDelay = 0.001
-local RenderProps = {
+local RenderProps = ACE.RenderPropDamageState or {
 	Entities = {},
 	Clock = 0
 }
-
-local RenderSchedulerKey = "ACE.RenderPropDamage"
+ACE.RenderPropDamageState = RenderProps
 
 local function ScheduleRenderDispatch(delay)
 	local scheduler = ACE.Scheduler
