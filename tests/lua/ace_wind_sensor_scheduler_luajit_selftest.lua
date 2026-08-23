@@ -3,6 +3,7 @@ root = root:gsub("\\\\", "/"):gsub("/$", "")
 
 local entitySource = assert(io.open(root .. "/lua/entities/ace_wind_sensor/init.lua", "r")):read("*a")
 assert(entitySource:find("function ENT:OnRemove%(%).-%s+BaseClass%.OnRemove%(self%)"), "wind sensor removal does not preserve Wire base cleanup")
+assert(entitySource:find("CallOnRemove%(%\"ACE_WindSensorScheduler\""), "wind sensor removal hook is not explicitly registered")
 
 CLIENT = false
 local now = 0

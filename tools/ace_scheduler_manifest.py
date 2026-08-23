@@ -122,7 +122,7 @@ REVIEWED_ROWS = {
     "lua/entities/ace_trackingradar/init.lua": [(reviewed(149, 159, 475, 477), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_vheat_source/init.lua": [(reviewed(132, 134), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/acf/server/sv_ace_wind_sensor_scheduler.lua": [(reviewed(45, 70, 112), "migrated", "ACE.WindSensorThink")],
-    "lua/entities/ace_wind_sensor/init.lua": [(reviewed(107, 110, 120), "migrated", "ACE.WindSensorThink")],
+    "lua/entities/ace_wind_sensor/init.lua": [(reviewed(110, 113, 123), "migrated", "ACE.WindSensorThink")],
     "lua/entities/acf_ammo/init.lua": [(reviewed(786, 837, 870, 876, 882, 933, 962, 990), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/acf_engine/init.lua": [(reviewed(503, 561, 1132), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/acf_explosive/init.lua": [(reviewed(171, 173, 200), "blocked", "physics/fuse/entity-state contract")],
@@ -192,7 +192,7 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_explosive_prebuilt/init.lua': 'f3b41a5d9e53e5167a8141e54cf25463c01966413cf84f30fa8341feb74a3994',
     'lua/entities/ace_flare/init.lua': '88d382152ddc2403f8671098f1736d4321dfdebbac2233fd54da03aae8f8d71e',
     'lua/entities/ace_gforce_meter/init.lua': '8b9dda12f49306a209ca4f140d5f90f3a6a6e945efb8d84fc7b8800c7408d76f',
-    'lua/entities/ace_wind_sensor/init.lua': 'd3918d09ec7389f06c53dafaf6e3e6a5d80a6ffc5f5b88b5282134767c0aa46f',
+    'lua/entities/ace_wind_sensor/init.lua': 'cd0b6a141365f0ce6f789f3178147507ddeeee3a1f745b00827ee54ecf115d5c',
     'lua/entities/ace_grenade/init.lua': '416eb0dcd5b384e7e1127f66eae9b5d1a7d6031d2aaa1c0bd0892f0a571c980b',
     'lua/entities/ace_irst/init.lua': '59f203bb2d3ff1ecdfbc6986856dc6f971fbb3b9d211b8a491395af41baff4a3',
     'lua/entities/ace_mine/init.lua': '683358dde69dd6c96d32eaf8b0f3513108765d72dd5f6107ea83f47d5a3b22c6',
@@ -281,9 +281,9 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_wind_sensor_scheduler.lua", 45, 1): "NextThink(",
     ("lua/acf/server/sv_ace_wind_sensor_scheduler.lua", 70, 1): "NextThink(",
     ("lua/acf/server/sv_ace_wind_sensor_scheduler.lua", 112, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/entities/ace_wind_sensor/init.lua", 107, 1): "function ENT:Think(",
-    ("lua/entities/ace_wind_sensor/init.lua", 110, 1): "NextThink(",
-    ("lua/entities/ace_wind_sensor/init.lua", 120, 1): "NextThink(",
+    ("lua/entities/ace_wind_sensor/init.lua", 110, 1): "function ENT:Think(",
+    ("lua/entities/ace_wind_sensor/init.lua", 113, 1): "NextThink(",
+    ("lua/entities/ace_wind_sensor/init.lua", 123, 1): "NextThink(",
 }
 
 
