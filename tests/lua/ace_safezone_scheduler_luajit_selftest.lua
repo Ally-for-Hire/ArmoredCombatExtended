@@ -4,6 +4,12 @@ root = root:gsub("\\\\", "/"):gsub("/$", "")
 CLIENT = false
 local now = 0
 local hookHandlers = {}
+local timerCallbacks = {}
+timer = {
+	Simple = function(delay, callback)
+		timerCallbacks[#timerCallbacks + 1] = { delay = delay, callback = callback }
+	end,
+}
 hook = {
 	Add = function(name, identifier, callback)
 		hookHandlers[name] = hookHandlers[name] or {}
@@ -31,6 +37,8 @@ player = { GetAll = function() return { fakePlayer } end }
 
 ACE = { Permissions = {} }
 ACE.Permissions.IsInSafezone = function(pos) return pos.zone end
+local visualizationCount = 0
+ACE.Permissions.visualizeSafeZones = function() visualizationCount = visualizationCount + 1 end
 _G.transitionCount = 0
 
 dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
@@ -42,7 +50,11 @@ ACE.Scheduler = nil
 ACE.SchedulerAdapterDefinitions = {}
 dofile(root .. "/lua/acf/server/sv_ace_safezone.lua")
 assert(ACE.SchedulerAdapterDefinitions["ACE.SafezoneTransition"], "safe-zone adapter was not queued")
+assert(ACE.SchedulerAdapterDefinitions["ACE.SafezoneVisualization"], "safe-zone visualization adapter was not queued")
 assert(hookHandlers.Think and hookHandlers.Think.ACE_DetectSZTransition, "fallback Think hook missing")
+
+ACE.ScheduleSafezoneVisualization(5)
+assert(#timerCallbacks == 1 and timerCallbacks[1].delay == 5, "disabled visualization did not retain timer fallback")
 
 dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
 local scheduler = ACE.Scheduler
@@ -51,6 +63,12 @@ assert(hookHandlers.Think.ACE_DetectSZTransition, "fallback hook was not retaine
 
 assert(scheduler.Enable(), "scheduler did not enable")
 assert(not hookHandlers.Think.ACE_DetectSZTransition, "safe-zone Think hook remained enabled")
+local visualizationNode = scheduler.GetNode("ACE.SafezoneVisualization")
+assert(visualizationNode, "safe-zone visualization heap node was not attached")
+now = visualizationNode.Due
+scheduler.Run(now)
+assert(visualizationCount == 1, "scheduled safe-zone visualization did not run")
+assert(scheduler.GetNode("ACE.SafezoneVisualization") == nil, "one-shot visualization node was not retired")
 local node = scheduler.GetNode("ACE.SafezoneTransition")
 assert(node, "safe-zone heap node was not attached")
 local firstDue = node.Due
@@ -88,9 +106,24 @@ now = node.Due
 scheduler.Run(now)
 assert(_G.transitionCount == 3, "enabled reload emitted a duplicate safe-zone entry")
 
+ACE.ScheduleSafezoneVisualization(4)
+local pendingVisualization = scheduler.GetNode("ACE.SafezoneVisualization")
+assert(pendingVisualization, "enabled visualization was not attached")
+dofile(root .. "/lua/acf/server/sv_ace_safezone.lua")
+pendingVisualization = scheduler.GetNode("ACE.SafezoneVisualization")
+assert(pendingVisualization, "visualization node was not replaced on reload")
+now = pendingVisualization.Due
+scheduler.Run(now)
+assert(visualizationCount == 2, "visualization reload emitted a duplicate or lost callback")
+
 assert(scheduler.Disable(), "scheduler did not disable")
 assert(scheduler.GetNode("ACE.SafezoneTransition") == nil, "safe-zone node remained after disable")
 assert(hookHandlers.Think.ACE_DetectSZTransition, "safe-zone fallback hook was not restored")
+
+ACE.ScheduleSafezoneVisualization(2)
+assert(#timerCallbacks == 2 and timerCallbacks[2].delay == 2, "disabled visualization did not restore timer fallback")
+timerCallbacks[2].callback()
+assert(visualizationCount == 3, "restored visualization timer did not run")
 
 -- Re-inclusion while disabled must replace the fallback callback without duplicating behavior.
 dofile(root .. "/lua/acf/server/sv_ace_safezone.lua")

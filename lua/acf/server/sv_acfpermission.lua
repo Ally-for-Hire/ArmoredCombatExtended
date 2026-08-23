@@ -108,7 +108,7 @@ local function getMapSZs()
 
 	this.Safezones = safezones
 
-	timer.Simple( 5, function() this.visualizeSafeZones() end )
+	ACE.ScheduleSafezoneVisualization(5)
 
 	return true
 end

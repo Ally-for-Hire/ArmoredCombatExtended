@@ -20,6 +20,7 @@ FUNCTION_RE = re.compile(
 )
 SURFACE_RE = re.compile(
     r"timer\.(?:Create|Simple|Adjust|Remove)|"
+    r"ACE\.ScheduleSafezoneVisualization\s*\(|"
     r"(?:ACE\.)?Scheduler\.RegisterAdapter\s*\(|"
     r"\b(?:NextThink|SetNextThink)\s*\(|"
     r"hook\.Add\s*\(\s*[\"'](?:Think|Tick)[\"']|"
@@ -41,13 +42,14 @@ REVIEWED_ROWS = {
         (reviewed(94), "migrated", "ACE.RenderPropDamage"),
     ],
     "lua/acf/server/sv_ace_safezone.lua": [
-        (reviewed(45, 54, 61), "migrated", "ACE.SafezoneTransition"),
+        (reviewed(49, 56, 67, 78), "migrated", "ACE.SafezoneVisualization"),
+        (reviewed(120, 129, 136), "migrated", "ACE.SafezoneTransition"),
     ],
     "lua/acf/server/sv_ace_scheduler.lua": [(reviewed(175, 275), "engine-bound", "load-order/compatibility or server callback contract")],
     "lua/acf/server/sv_acfballistics.lua": [(reviewed(335), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/server/sv_acfdamage.lua": [(reviewed(319, 1681), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/server/sv_acfpermission.lua": [
-        (reviewed(111), "engine-bound", "load-order/compatibility or server callback contract"),
+        (reviewed(111), "migrated", "ACE.SafezoneVisualization"),
         (reviewed(509, 545, 551), "migrated", "ACE.PermissionModeThink"),
     ],
     "lua/acf/server/sv_contraption.lua": [
@@ -151,11 +153,11 @@ REVIEWED_FILE_HASHES = {
     'lua/acf/client/cl_acfballistics.lua': '8c606008e7bbfde6a470a43e455e624f15289c20b4cdf6b1b96bea8aba4efa88',
     'lua/acf/client/cl_soundbase.lua': 'e77e615403cb608916e43f34af8abcaf700871d69e6f2325e5f4cecce8c55ea3',
     'lua/acf/server/sv_ace_renderqueue.lua': '24dda5e333d7e8f1349611304dc9e85e40650c1cf9e1551766eeb1598270757e',
-    'lua/acf/server/sv_ace_safezone.lua': 'e00627fa67391c1459d161f66f1f63a69a2716c1277e369b31b45872728fa4fc',
+    'lua/acf/server/sv_ace_safezone.lua': '8c64609374b32a40da3496db25cc4fadc554e2731700c67152809b6a7003da62',
     'lua/acf/server/sv_ace_scheduler.lua': 'cc9f207adbd515a229b346af0cb2391725e173d60cdd47964d82bd600cce8eb1',
     'lua/acf/server/sv_acfballistics.lua': 'c416c4e00d297423a9c12358e395b37bc40f9aacfd2fd518750e6e7fb2bd3a99',
     'lua/acf/server/sv_acfdamage.lua': '90d965ac399b1a0c060e8589cd4c01f2405f7804d274b354aac2e41ea1bd67ce',
-    'lua/acf/server/sv_acfpermission.lua': '7a823fd61d89d47d371c917a49ff8d9ed8274d0f804cbb4f54694397683dbb6a',
+    'lua/acf/server/sv_acfpermission.lua': '31bc3973e4d41f5f71b3ba831a2de00c102c3d5a0fb9a1f9261d3a19c4b9e655',
     'lua/acf/server/sv_contraption.lua': '962d7f283b25b2548b3d6aecfdf2f317801c602da4b72b024266f8af0611ad23',
     'lua/acf/server/sv_contraptionlegality.lua': '3be32102c36a13bf36f648eaa37665af8228461bd72becaeeb1cd0132ff82650',
     'lua/acf/server/sv_crewseat_base.lua': '84a3f83ab9356b1178790178de8374d1ebe536b3736187e8a1da72cd1fb04e84',
@@ -233,15 +235,21 @@ MIGRATED_EVIDENCE = {
     "ACE.PeriodicCleanup": ("partial", "native activation/disable/teardown; active-contraption scaling open"),
     "ACE.PermissionModeThink": ("passing", "native activation/teardown and approximately 10 ms cadence"),
     "ACE.SafezoneTransition": ("partial", "native activation, approximately 15.15 ms cadence, entry/exit delivery, and teardown passed; relative hook-order parity remains open"),
+    "ACE.SafezoneVisualization": ("partial", "LuaJIT delayed-callback parity, fallback invalidation, reload, and teardown; native visualization packet ordering open"),
     "ACE.Wind": ("partial", "native activation/disable/teardown; full reset broadcast/cadence parity open"),
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_renderqueue.lua", 94, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/acf/server/sv_ace_safezone.lua", 45, 1): "hook.Add(\"Think\"",
-    ("lua/acf/server/sv_ace_safezone.lua", 54, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/acf/server/sv_ace_safezone.lua", 61, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_ace_safezone.lua", 49, 1): "timer.Simple",
+    ("lua/acf/server/sv_ace_safezone.lua", 56, 1): "ACE.ScheduleSafezoneVisualization(",
+    ("lua/acf/server/sv_ace_safezone.lua", 67, 1): "timer.Simple",
+    ("lua/acf/server/sv_ace_safezone.lua", 78, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_ace_safezone.lua", 120, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_ace_safezone.lua", 129, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_ace_safezone.lua", 136, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_acfpermission.lua", 111, 1): "ACE.ScheduleSafezoneVisualization(",
     ("lua/acf/server/sv_acfpermission.lua", 509, 1): "timer.Simple",
     ("lua/acf/server/sv_acfpermission.lua", 545, 1): "ACE.Scheduler.RegisterAdapter(",
     ("lua/acf/server/sv_acfpermission.lua", 551, 1): "timer.Simple",
