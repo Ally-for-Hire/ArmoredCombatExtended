@@ -8,12 +8,18 @@ on:
       - 'lua/**'
       - '!lua/entities/gmod_wire_expression2/**'
       - '.glualint.json'
+      - 'tools/ace_scheduler_manifest.py'
+      - 'docs/ace_scheduler_surface_manifest.md'
+      - 'tests/python/test_scheduler_manifest.py'
       - '.github/workflows/glualint.yml'
   pull_request:
     paths:
       - 'lua/**'
       - '!lua/entities/gmod_wire_expression2/**'
       - '.glualint.json'
+      - 'tools/ace_scheduler_manifest.py'
+      - 'docs/ace_scheduler_surface_manifest.md'
+      - 'tests/python/test_scheduler_manifest.py'
       - '.github/workflows/glualint.yml'
 
 permissions:
@@ -35,6 +41,9 @@ jobs:
 
       - name: Run Python tests
         run: python -m unittest discover -s tests/python -p 'test_*.py' -v
+
+      - name: Verify ACE scheduler surface manifest
+        run: python tools/ace_scheduler_manifest.py --strict
 
       - name: Emit static safety warnings
         run: python tests/run_static_safety.py --report static_safety_report.json
