@@ -1,0 +1,87 @@
+local root = assert(arg[1], "usage: ace_safezone_scheduler_luajit_selftest.lua <ACE repo>")
+root = root:gsub("\\\\", "/"):gsub("/$", "")
+
+CLIENT = false
+local now = 0
+local hookHandlers = {}
+hook = {
+	Add = function(name, identifier, callback)
+		hookHandlers[name] = hookHandlers[name] or {}
+		hookHandlers[name][identifier] = callback
+	end,
+	Remove = function(name, identifier)
+		if hookHandlers[name] then hookHandlers[name][identifier] = nil end
+	end,
+	Call = function(name, ...)
+		if name == "ACE_PlayerChangedZone" then
+			_G.transitionCount = _G.transitionCount + 1
+		end
+	end,
+}
+engine = { TickInterval = function() return 0.015 end }
+function CurTime() return now end
+GAMEMODE = {}
+
+local fakePlayer = {
+	zone = false,
+	SteamID = function(self) return "STEAM_0:1:SAFEZONE" end,
+	GetPos = function(self) return { zone = self.zone } end,
+}
+player = { GetAll = function() return { fakePlayer } end }
+
+ACE = { Permissions = {} }
+ACE.Permissions.IsInSafezone = function(pos) return pos.zone end
+_G.transitionCount = 0
+
+dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
+local firstScheduler = ACE.Scheduler
+firstScheduler.Disable()
+
+-- The adapter must survive loading before the scheduler module and be picked up later.
+ACE.Scheduler = nil
+ACE.SchedulerAdapterDefinitions = {}
+dofile(root .. "/lua/acf/server/sv_ace_safezone.lua")
+assert(ACE.SchedulerAdapterDefinitions["ACE.SafezoneTransition"], "safe-zone adapter was not queued")
+assert(hookHandlers.Think and hookHandlers.Think.ACE_DetectSZTransition, "fallback Think hook missing")
+
+dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
+local scheduler = ACE.Scheduler
+assert(scheduler.Adapters["ACE.SafezoneTransition"], "pending safe-zone adapter was not registered")
+assert(hookHandlers.Think.ACE_DetectSZTransition, "fallback hook was not retained after scheduler load")
+
+assert(scheduler.Enable(), "scheduler did not enable")
+assert(not hookHandlers.Think.ACE_DetectSZTransition, "safe-zone Think hook remained enabled")
+local node = scheduler.GetNode("ACE.SafezoneTransition")
+assert(node, "safe-zone heap node was not attached")
+local firstDue = node.Due
+
+now = firstDue
+fakePlayer.zone = false
+scheduler.Run(now)
+assert(_G.transitionCount == 0, "outside-to-outside poll emitted a transition")
+node = scheduler.GetNode("ACE.SafezoneTransition")
+assert(node and math.abs((node.Due - firstDue) - 0.015) < 1e-9, "safe-zone cadence was not tick-preserving")
+
+fakePlayer.zone = "probe_zone"
+now = node.Due
+scheduler.Run(now)
+assert(_G.transitionCount == 1, "scheduled safe-zone entry was not delivered")
+
+node = scheduler.GetNode("ACE.SafezoneTransition")
+fakePlayer.zone = false
+now = node.Due
+scheduler.Run(now)
+assert(_G.transitionCount == 2, "scheduled safe-zone exit was not delivered")
+
+assert(scheduler.Disable(), "scheduler did not disable")
+assert(scheduler.GetNode("ACE.SafezoneTransition") == nil, "safe-zone node remained after disable")
+assert(hookHandlers.Think.ACE_DetectSZTransition, "safe-zone fallback hook was not restored")
+
+-- Re-inclusion while disabled must replace the fallback callback without duplicating behavior.
+dofile(root .. "/lua/acf/server/sv_ace_safezone.lua")
+assert(scheduler.Enable(), "scheduler did not re-enable after adapter reload")
+assert(not hookHandlers.Think.ACE_DetectSZTransition, "reloaded safe-zone hook remained enabled")
+assert(scheduler.GetNode("ACE.SafezoneTransition"), "reloaded safe-zone node was not attached")
+assert(scheduler.Disable(), "scheduler did not disable after adapter reload")
+
+print("ACE safe-zone scheduler LuaJIT self-test: PASS")
