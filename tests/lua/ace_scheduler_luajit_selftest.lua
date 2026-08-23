@@ -43,6 +43,14 @@ assert(table.concat(order) == "abc", "equal due times must preserve FIFO order")
 assert(stats.Due == 3 and stats.Ran == 3 and scheduler.GetSize() == 0 and next(scheduler.Nodes) == nil, "basic dispatch stats mismatch")
 
 reset()
+local priorityOrder = {}
+scheduler.Attach("normal", function() priorityOrder[#priorityOrder + 1] = "normal" end, 10)
+scheduler.Attach("late", function() priorityOrder[#priorityOrder + 1] = "late" end, 10, { priority = 10 })
+scheduler.Attach("early", function() priorityOrder[#priorityOrder + 1] = "early" end, 10, { priority = -10 })
+scheduler.Attach("same-priority", function() priorityOrder[#priorityOrder + 1] = "same" end, 10, { priority = -10 })
+assert(scheduler.Run(10).Ran == 4 and table.concat(priorityOrder) == "earlysamenormallate", "priority ordering did not preserve priority then FIFO")
+
+reset()
 local rescheduled = 0
 scheduler.Attach("move", function()
 	rescheduled = rescheduled + 1
@@ -110,6 +118,7 @@ assert(scheduler.Run(1).Ran == 1 and replacementRan == 1, "replacement did not s
 
 reset()
 expectError(function() scheduler.Attach("bad", function() end, math.huge) end)
+expectError(function() scheduler.Attach("bad-priority", function() end, 0, { priority = 1.5 }) end)
 expectError(function() scheduler.Run(0, 0) end)
 expectError(function() scheduler.Run(0, 1.5) end)
 expectError(function() scheduler.Run(0, math.huge) end)

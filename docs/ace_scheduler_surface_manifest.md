@@ -24,6 +24,10 @@ means a new scheduling row has not yet received an explicit line-level dispositi
 also carry an evidence state (`passing` or `partial`) and a concise gate note. CI runs this strict
 check alongside the Python and LuaJIT offline suites.
 
+The heap ordering key is `(due time, priority, insertion sequence)`. Priority defaults to zero, so
+existing adapters retain their FIFO order for equal due times; future phase adapters can use an
+explicit integer priority without changing the timing contract of current callers.
+
 ## Classification rules
 
 | Status | Meaning |
@@ -47,7 +51,7 @@ check alongside the Python and LuaJIT offline suites.
 | Contraption legality cooldown | `lua/acf/server/sv_contraptionlegality.lua:77`, `lua/acf/server/sv_ace_legalcheck.lua:54-85` | `migrated (opt-in; evidence partial)` | Per-entity three-second warning cooldown uses a stable keyed one-shot node when enabled and preserves the original timer fallback otherwise. LuaJIT coverage passes validity guarding, reload replacement, one-shot completion, and disable restoration; native v20 measured `0.04999999999999982` s for a requested 0.05 s and reset entity state once, while full warning-scan parity remains open. |
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
 | Wind reset timer | `lua/autorun/acf_globals.lua:681-702` | `migrated (opt-in; evidence partial)` | Recurring heap node with explicit +60 s reschedule; native load/enable/disable/teardown round-trip passed. Wind broadcast/state parity and long-run cadence remain performance/behavior gates. |
-| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:275` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
+| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:285` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
 | Bullet flight Tick | `lua/acf/server/sv_acfballistics.lua:335` | `blocked` | Physics, collision, damage, and authoritative event ordering. |
 | Point/damage hook dispatch | `lua/acf/server/sv_acfbase.lua:100-132` | `blocked` | Hook return values are synchronous control flow. |
 | Radar/IRST/sonar Think | `lua/entities/ace_searchradar/init.lua:267`, `ace_trackingradar/init.lua:475`, `ace_irst/init.lua:417`, `ace_sonar/init.lua:994` | `engine-bound / blocked` | Explicitly dispositioned by the generated line inventory: entity Think/NextThink ordering is engine-bound or blocked by target selection, traces, Wire outputs, and lifecycle contracts; no heap migration is approved yet. |

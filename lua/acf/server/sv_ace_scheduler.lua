@@ -29,6 +29,7 @@ ACE.SchedulerAdapterDefinitions = Scheduler.Adapters
 
 local function IsEarlier(left, right)
 	if left.Due ~= right.Due then return left.Due < right.Due end
+	if left.Priority ~= right.Priority then return left.Priority < right.Priority end
 	return left.Sequence < right.Sequence
 end
 
@@ -121,16 +122,25 @@ local function ValidateDue(due)
 	if not IsFiniteNumber(due) then error("ACE.Scheduler due time must be finite", 3) end
 end
 
+local function ValidatePriority(priority)
+	if not IsFiniteNumber(priority) or priority % 1 ~= 0 then
+		error("ACE.Scheduler priority must be a finite integer", 3)
+	end
+end
+
 function Scheduler.Attach(key, callback, due, options)
 	if key == nil then error("ACE.Scheduler key must not be nil", 2) end
 	if type(callback) ~= "function" then error("ACE.Scheduler callback must be a function", 2) end
 	ValidateDue(due)
+	local priority = options and options.priority or 0
+	ValidatePriority(priority)
 
 	if Scheduler.Nodes[key] then Scheduler.Detach(key) end
 
 	local node = {
 		Key = key,
 		Callback = callback,
+		Priority = priority,
 		RetryOnError = options and options.retryOnError == true or false,
 		Generation = 1,
 		Index = 0,
