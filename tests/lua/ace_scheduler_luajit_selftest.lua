@@ -39,7 +39,7 @@ scheduler.Attach("b", function() order[#order + 1] = "b" end, 10)
 scheduler.Attach("c", function() order[#order + 1] = "c" end, 10)
 local stats = scheduler.Run(10)
 assert(table.concat(order) == "abc", "equal due times must preserve FIFO order")
-assert(stats.Due == 3 and stats.Ran == 3 and scheduler.GetSize() == 0, "basic dispatch stats mismatch")
+assert(stats.Due == 3 and stats.Ran == 3 and scheduler.GetSize() == 0 and next(scheduler.Nodes) == nil, "basic dispatch stats mismatch")
 
 reset()
 local rescheduled = 0

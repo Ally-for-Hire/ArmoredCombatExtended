@@ -238,6 +238,11 @@ function Scheduler.Run(now, maxCallbacks)
 						Scheduler.Detach(node.Key)
 					end
 				end
+			elseif Scheduler.Nodes[node.Key] == node and node.Index == 0 then
+				-- Successful callbacks are one-shot unless they explicitly reschedule.
+				-- Retire the node so Nodes cannot retain completed work indefinitely.
+				Scheduler.Nodes[node.Key] = nil
+				node.Generation = node.Generation + 1
 			end
 		elseif current == node and node.Generation == current.Generation then
 			stats.Skipped = stats.Skipped + 1
