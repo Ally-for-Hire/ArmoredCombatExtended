@@ -2,7 +2,9 @@ if CLIENT then return end
 
 ACE = ACE or {}
 local this = ACE.Permissions
-local plyzones = {}
+local SafezoneState = ACE.SafezoneTransitionState or { Plyzones = {} }
+ACE.SafezoneTransitionState = SafezoneState
+local plyzones = SafezoneState.Plyzones
 local SafezoneSchedulerKey = "ACE.SafezoneTransition"
 local SafezoneThinkGeneration = 0
 local SafezoneThinkDelay = engine.TickInterval()

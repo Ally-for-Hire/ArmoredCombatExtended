@@ -41,7 +41,7 @@ REVIEWED_ROWS = {
         (reviewed(94), "migrated", "ACE.RenderPropDamage"),
     ],
     "lua/acf/server/sv_ace_safezone.lua": [
-        (reviewed(39, 48, 55), "migrated", "ACE.SafezoneTransition"),
+        (reviewed(41, 50, 57), "migrated", "ACE.SafezoneTransition"),
     ],
     "lua/acf/server/sv_ace_scheduler.lua": [(reviewed(175, 275), "engine-bound", "load-order/compatibility or server callback contract")],
     "lua/acf/server/sv_acfballistics.lua": [(reviewed(335), "blocked", "physics/fuse/entity-state contract")],
@@ -151,7 +151,7 @@ REVIEWED_FILE_HASHES = {
     'lua/acf/client/cl_acfballistics.lua': '8c606008e7bbfde6a470a43e455e624f15289c20b4cdf6b1b96bea8aba4efa88',
     'lua/acf/client/cl_soundbase.lua': 'e77e615403cb608916e43f34af8abcaf700871d69e6f2325e5f4cecce8c55ea3',
     'lua/acf/server/sv_ace_renderqueue.lua': '24dda5e333d7e8f1349611304dc9e85e40650c1cf9e1551766eeb1598270757e',
-    'lua/acf/server/sv_ace_safezone.lua': '9b9f856135808c2226fb636abdcebd910b47b4003cc4e31252927f34b5b2699c',
+    'lua/acf/server/sv_ace_safezone.lua': '76d669881dd6eb82ad437e8c96417ccd39af978c58263d665d6a6005da133c1a',
     'lua/acf/server/sv_ace_scheduler.lua': 'cc9f207adbd515a229b346af0cb2391725e173d60cdd47964d82bd600cce8eb1',
     'lua/acf/server/sv_acfballistics.lua': 'c416c4e00d297423a9c12358e395b37bc40f9aacfd2fd518750e6e7fb2bd3a99',
     'lua/acf/server/sv_acfdamage.lua': '90d965ac399b1a0c060e8589cd4c01f2405f7804d274b354aac2e41ea1bd67ce',
@@ -239,9 +239,9 @@ MIGRATED_EVIDENCE = {
 
 EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_renderqueue.lua", 94, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/acf/server/sv_ace_safezone.lua", 39, 1): "hook.Add(\"Think\"",
-    ("lua/acf/server/sv_ace_safezone.lua", 48, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/acf/server/sv_ace_safezone.lua", 55, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_ace_safezone.lua", 41, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_ace_safezone.lua", 50, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_ace_safezone.lua", 57, 1): "hook.Add(\"Think\"",
     ("lua/acf/server/sv_acfpermission.lua", 509, 1): "timer.Simple",
     ("lua/acf/server/sv_acfpermission.lua", 545, 1): "ACE.Scheduler.RegisterAdapter(",
     ("lua/acf/server/sv_acfpermission.lua", 551, 1): "timer.Simple",

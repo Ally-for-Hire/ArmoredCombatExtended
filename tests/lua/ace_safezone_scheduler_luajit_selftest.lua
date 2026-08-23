@@ -73,6 +73,21 @@ now = node.Due
 scheduler.Run(now)
 assert(_G.transitionCount == 2, "scheduled safe-zone exit was not delivered")
 
+fakePlayer.zone = "probe_zone"
+node = scheduler.GetNode("ACE.SafezoneTransition")
+now = node.Due
+scheduler.Run(now)
+assert(_G.transitionCount == 3, "scheduled safe-zone re-entry was not delivered")
+
+-- Enabled reload must preserve an already-observed zone and replace the keyed node in place.
+dofile(root .. "/lua/acf/server/sv_ace_safezone.lua")
+assert(not hookHandlers.Think.ACE_DetectSZTransition, "enabled reload restored the safe-zone Think hook")
+node = scheduler.GetNode("ACE.SafezoneTransition")
+assert(node, "enabled reload did not replace the safe-zone node")
+now = node.Due
+scheduler.Run(now)
+assert(_G.transitionCount == 3, "enabled reload emitted a duplicate safe-zone entry")
+
 assert(scheduler.Disable(), "scheduler did not disable")
 assert(scheduler.GetNode("ACE.SafezoneTransition") == nil, "safe-zone node remained after disable")
 assert(hookHandlers.Think.ACE_DetectSZTransition, "safe-zone fallback hook was not restored")
