@@ -41,11 +41,11 @@ check alongside the Python and LuaJIT offline suites.
 | Point invalidation flush | `lua/acf/server/sv_pointshandling.lua:465-470` | `migrated (opt-in; evidence partial)` | Existing coalescing queue now has a heap adapter; native load/enable/disable/teardown plus single-prop, two-prop, cross-contraption, and real linked `acf_gun`/`acf_ammo` ledger/dispatch parity fixtures passed. A 32-prop removal fixture also preserved point parity; its direct-vs-scheduled flush timings are preliminary dispatch samples, not server-lag measurements. Dynamic mutation sensitivity remains open because the native fixture stayed on the 13-point floor. |
 | Visual damage coalescing | `lua/acf/server/sv_ace_renderqueue.lua:94` | `migrated (opt-in; evidence partial)` | Presentation-only queue now has a one-shot heap adapter with 1 ms spacing, duplicate suppression, fallback-hook restoration, enabled-reload protection, and deterministic coalescing/cadence/invalid-entity tests. Native packet parity remains a targeted gate. |
 | Contraption periodic cleanup | `lua/acf/server/sv_contraption.lua:324` | `migrated (opt-in; evidence partial)` | Recurring heap node with explicit +3 s reschedule; native load/enable/disable/teardown round-trip passed. Active-contraption scaling remains a performance gate. |
-| Permission-mode cadence | `lua/acf/server/sv_acfpermission.lua:520` | `migrated (opt-in; evidence passing)` | ACE-owned self-scheduling mode-think loop now has a heap adapter with explicit next-delay rescheduling and timer restoration on disable. Native registration/activation/teardown passed; measured reschedule interval was `0.009999999999999787` s (approximately 10 ms). |
+| Permission-mode cadence | `lua/acf/server/sv_acfpermission.lua:509` | `migrated (opt-in; evidence passing)` | ACE-owned self-scheduling mode-think loop now has a heap adapter with explicit next-delay rescheduling and timer restoration on disable. Native registration/activation/teardown passed; measured reschedule interval was `0.009999999999999787` s (approximately 10 ms). |
 | Safe-zone transition detector | `lua/acf/server/sv_ace_safezone.lua:41-57` | `migrated (opt-in; evidence partial)` | Tick-preserving heap node with exact Think-hook fallback on disable; persistent zone state survives enabled reload. LuaJIT coverage and native activation, approximately 15.15 ms cadence, exactly two entry/exit callbacks, and teardown pass; relative hook-order parity remains open. |
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
 | Wind reset timer | `lua/autorun/acf_globals.lua:681-702` | `migrated (opt-in; evidence partial)` | Recurring heap node with explicit +60 s reschedule; native load/enable/disable/teardown round-trip passed. Wind broadcast/state parity and long-run cadence remain performance/behavior gates. |
-| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:275` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
+| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:275` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
 | Bullet flight Tick | `lua/acf/server/sv_acfballistics.lua:335` | `blocked` | Physics, collision, damage, and authoritative event ordering. |
 | Point/damage hook dispatch | `lua/acf/server/sv_acfbase.lua:100-132` | `blocked` | Hook return values are synchronous control flow. |
 | Radar/IRST/sonar Think | `lua/entities/ace_searchradar/init.lua:267`, `ace_trackingradar/init.lua:475`, `ace_irst/init.lua:417`, `ace_sonar/init.lua:994` | `engine-bound / blocked` | Explicitly dispositioned by the generated line inventory: entity Think/NextThink ordering is engine-bound or blocked by target selection, traces, Wire outputs, and lifecycle contracts; no heap migration is approved yet. |
@@ -68,8 +68,8 @@ engine-bound for the following reasons:
 
 - `lua/acf/server/sv_ace_safezone.lua` safe-zone transition hook: migrated opt-in; it polls live
   players at `engine.TickInterval()` through a keyed recurring node and restores the original
-  `Think` hook when disabled. LuaJIT fallback/load-order/cadence/transition/reload coverage passes;
-  native transition sequence and hook-order parity remain a required evidence gate.
+  `Think` hook when disabled. LuaJIT fallback/load-order/cadence/transition/reload coverage and
+  native transition delivery/cadence/teardown pass; relative hook-order parity remains open.
 - `lua/acf/server/sv_contraptionlegality.lua`, `lua/acf/server/sv_crewseat_base.lua`,
   `lua/acf/shared/sh_ace_functions.lua`, and `lua/autorun/server/sv_acf_missiles.lua`:
   `engine-bound`; their delayed work is tied to entity creation, compatibility initialization,
