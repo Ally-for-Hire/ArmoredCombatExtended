@@ -52,7 +52,7 @@ check alongside the Python and LuaJIT offline suites.
 | Missile and ammunition Think | `lua/entities/ace_missile/init.lua:114`, `lua/entities/acf_ammo/init.lua:786` | `blocked` | Guidance, flight, firing, and physics-sensitive state transitions. |
 | Engine/gun/gearbox/rack Think | `lua/entities/acf_engine/init.lua:503`, `acf_gun/init.lua:745`, `acf_gearbox/init.lua:424`, `acf_rack/init.lua:327` | `blocked` | Physics and Wire ordering; retain engine callbacks pending proof. |
 | Entity lifecycle hooks | `lua/acf/server/sv_contraption.lua:107-163`, `lua/acf/shared/sh_ace_functions.lua:982` | `engine-bound` | Creation/removal ordering and validity guarantees belong to engine hooks. |
-| Client render/effect Think | `lua/acf/client/cl_acfballistics.lua:14`, `lua/acf/client/cl_soundbase.lua:698`, `lua/acf/client/gui/cl_acfsetpermission.lua:263` | `engine-bound` | Client presentation is outside the first server scheduler. |
+| Client render/effect hooks | `lua/acf/client/cl_acfballistics.lua:14`, `lua/acf/client/cl_soundbase.lua:698` | `engine-bound` | Client presentation is outside the first server scheduler; the permission GUI uses SpawnMenuOpen/PopulateToolMenu hooks rather than Think. |
 
 ## File-level discovery ledger
 

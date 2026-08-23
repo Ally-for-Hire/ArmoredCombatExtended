@@ -17,6 +17,12 @@ class SchedulerManifestTests(unittest.TestCase):
         self.assertEqual(len(rows), 174)
         self.assertEqual({row["status"] for row in rows}, {"migrated", "engine-bound", "blocked"})
         self.assertTrue(all("evidence_state" in row for row in rows if row["status"] == "migrated"))
+        migrated = {(row["source"], row["line"], row["occurrence"]) for row in rows if row["status"] == "migrated"}
+        self.assertEqual(migrated, set(manifest.EXPECTED_MIGRATED_PRIMITIVES))
+        self.assertEqual(
+            {row["reason"] for row in rows if row["status"] == "migrated"},
+            set(manifest.MIGRATED_EVIDENCE),
+        )
 
     def test_reviewed_source_mutation_becomes_pending(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -42,6 +48,15 @@ class SchedulerManifestTests(unittest.TestCase):
             self.assertEqual(len(rows), 2)
             self.assertEqual({row["occurrence"] for row in rows}, {1, 2})
             self.assertTrue(all(row["status"] == "pending" for row in rows))
+
+        status, _ = manifest.disposition(
+            "lua/acf/server/sv_ace_renderqueue.lua", 94, 1, "ACE.Scheduler.RegisterAdapter("
+        )
+        self.assertEqual(status, "migrated")
+        status, _ = manifest.disposition(
+            "lua/acf/server/sv_ace_renderqueue.lua", 94, 2, "ACE.Scheduler.RegisterAdapter("
+        )
+        self.assertEqual(status, "pending")
 
     def test_migrated_row_requires_its_reviewed_primitive(self):
         status, _ = manifest.disposition(
