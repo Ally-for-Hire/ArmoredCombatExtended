@@ -13,6 +13,10 @@ ACE.WindSensorSchedulerState = State
 State.Records = State.Records or setmetatable({}, { __mode = "k" })
 State.NextId = State.NextId or 0
 
+if State.RemovalHookInstalled and hook then
+	hook.Remove("EntityRemoved", "ACE_WindSensorSchedulerEntityRemoved")
+end
+
 if State.Cleanup then State.Cleanup() end
 
 local function DetachRecord(record)
@@ -102,6 +106,11 @@ function ACE.MarkWindSensorFallback(ent, now)
 	local record = State.Records[ent]
 	if record then record.NextDue = now + record.Delay end
 end
+
+hook.Add("EntityRemoved", "ACE_WindSensorSchedulerEntityRemoved", function(ent)
+	ACE.UnregisterWindSensor(ent)
+end)
+State.RemovalHookInstalled = true
 
 local WindSensorAdapter = {
 	Enable = EnableWindSensorScheduler,

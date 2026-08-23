@@ -3,13 +3,22 @@ root = root:gsub("\\\\", "/"):gsub("/$", "")
 
 local entitySource = assert(io.open(root .. "/lua/entities/ace_wind_sensor/init.lua", "r")):read("*a")
 assert(entitySource:find("function ENT:OnRemove%(%).-%s+BaseClass%.OnRemove%(self%)"), "wind sensor removal does not preserve Wire base cleanup")
-assert(entitySource:find("CallOnRemove%(%\"ACE_WindSensorScheduler\""), "wind sensor removal hook is not explicitly registered")
+assert(entitySource:find("CallOnRemove%(%\"ACE_WindSensorScheduler\".-UnregisterWindSensor%(self%)"), "wind sensor removal hook does not capture the entity")
 
 CLIENT = false
 local now = 0
 function CurTime() return now end
 function IsValid(ent) return ent and ent.Valid == true end
-hook = { Add = function() end, Remove = function() end }
+local registeredHooks = {}
+hook = {
+	Add = function(name, identifier, callback)
+		registeredHooks[name] = registeredHooks[name] or {}
+		registeredHooks[name][identifier] = callback
+	end,
+	Remove = function(name, identifier)
+		if registeredHooks[name] then registeredHooks[name][identifier] = nil end
+	end,
+}
 
 dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
 dofile(root .. "/lua/acf/server/sv_ace_wind_sensor_scheduler.lua")
@@ -65,8 +74,10 @@ oldCallback(oldKey, 0.3, 0.3)
 assert(first.Updates == updatesBeforeStaleCallback, "stale reload callback updated the sensor")
 
 first.Valid = false
-ACE.UnregisterWindSensor(first)
+assert(registeredHooks.EntityRemoved and registeredHooks.EntityRemoved.ACE_WindSensorSchedulerEntityRemoved, "wind sensor removal hook was not registered")
+registeredHooks.EntityRemoved.ACE_WindSensorSchedulerEntityRemoved(first)
 assert(not scheduler.GetNode(reloadedRecord.Key), "removed sensor retained a heap node")
+assert(state.Records[first] == nil, "removed sensor retained scheduler state")
 
 local replacement = makeSensor()
 ACE.RegisterWindSensor(replacement)

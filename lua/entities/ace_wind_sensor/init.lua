@@ -23,8 +23,8 @@ function ENT:Initialize()
 	self:UpdateOutputs()
 	self:UpdateOverlayText()
 	if ACE.RegisterWindSensor then ACE.RegisterWindSensor(self) end
-	self:CallOnRemove("ACE_WindSensorScheduler", function(ent)
-		if ACE.UnregisterWindSensor then ACE.UnregisterWindSensor(ent) end
+	self:CallOnRemove("ACE_WindSensorScheduler", function()
+		if ACE.UnregisterWindSensor then ACE.UnregisterWindSensor(self) end
 	end)
 end
 
