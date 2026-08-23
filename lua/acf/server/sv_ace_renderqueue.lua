@@ -95,4 +95,6 @@ else
 	ACE.SchedulerAdapterDefinitions[RenderSchedulerKey] = RenderSchedulerAdapter
 end
 
-hook.Add("Think", "ACE_RenderPropDamage", ACE_SendVisualDamage)
+if not (ACE.Scheduler and ACE.Scheduler.Enabled) then
+	hook.Add("Think", "ACE_RenderPropDamage", ACE_SendVisualDamage)
+end

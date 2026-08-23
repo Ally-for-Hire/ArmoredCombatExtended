@@ -26,9 +26,11 @@ net = {
 	Broadcast = function() broadcasts = broadcasts + 1 end,
 }
 
-dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
 dofile(root .. "/lua/acf/server/sv_ace_renderqueue.lua")
+assert(ACE.SchedulerAdapterDefinitions["ACE.RenderPropDamage"], "render adapter was not retained before scheduler load")
+dofile(root .. "/lua/acf/server/sv_ace_scheduler.lua")
 local scheduler = ACE.Scheduler
+assert(scheduler.Adapters["ACE.RenderPropDamage"], "render adapter was not registered after scheduler load")
 
 local function entity(id)
 	local value = { id = id, valid = true, ACF = { MaxHealth = 100, Health = 50 } }
@@ -72,4 +74,10 @@ assert(scheduler.GetNode("ACE.RenderPropDamage") == nil, "invalid render work le
 
 scheduler.Disable()
 assert(hooks.Think.ACE_RenderPropDamage, "legacy render hook was not restored on disable")
+
+scheduler.Enable()
+dofile(root .. "/lua/acf/server/sv_ace_renderqueue.lua")
+assert(not hooks.Think.ACE_RenderPropDamage, "reload while enabled restored the legacy render hook")
+scheduler.Disable()
+assert(hooks.Think.ACE_RenderPropDamage, "legacy render hook was not restored after enabled reload")
 print("ACE render queue LuaJIT self-test: PASS")

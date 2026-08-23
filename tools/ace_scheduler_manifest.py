@@ -19,6 +19,7 @@ FUNCTION_RE = re.compile(
 )
 SURFACE_RE = re.compile(
     r"timer\.(?:Create|Simple|Adjust|Remove)|"
+    r"(?:ACE\.)?Scheduler\.RegisterAdapter\s*\(|"
     r"\b(?:NextThink|SetNextThink)\s*\(|"
     r"hook\.Add\s*\(\s*[\"'](?:Think|Tick)[\"']|"
     r"function\s+(?:ENT|SWEP):Think\s*\("
@@ -29,7 +30,7 @@ MIGRATED_RANGES = {
     "lua/acf/server/sv_contraption.lua": [(324, 360, "ACE.PeriodicCleanup")],
     "lua/acf/server/sv_acfpermission.lua": [(514, 570, "ACE.PermissionModeThink")],
     "lua/autorun/acf_globals.lua": [(672, 710, "ACE.Wind")],
-    "lua/acf/server/sv_ace_renderqueue.lua": [(86, 93, "ACE.RenderPropDamage")],
+    "lua/acf/server/sv_ace_renderqueue.lua": [(92, 92, "ACE.RenderPropDamage")],
 }
 
 BLOCKED_PARTS = (
