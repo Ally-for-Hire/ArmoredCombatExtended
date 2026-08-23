@@ -232,7 +232,7 @@ MIGRATED_EVIDENCE = {
     "ACE.PointFlush": ("partial", "native direct/scheduled point parity and teardown; dispatch timing sample only; dynamic mutation sensitivity open"),
     "ACE.PeriodicCleanup": ("partial", "native activation/disable/teardown; active-contraption scaling open"),
     "ACE.PermissionModeThink": ("passing", "native activation/teardown and approximately 10 ms cadence"),
-    "ACE.SafezoneTransition": ("partial", "opt-in tick-preserving adapter; native transition and hook-order parity open"),
+    "ACE.SafezoneTransition": ("partial", "native activation, approximately 15.15 ms cadence, entry/exit delivery, and teardown passed; relative hook-order parity remains open"),
     "ACE.Wind": ("partial", "native activation/disable/teardown; full reset broadcast/cadence parity open"),
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
 }
