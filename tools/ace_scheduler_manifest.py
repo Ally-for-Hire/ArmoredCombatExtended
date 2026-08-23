@@ -26,8 +26,8 @@ SURFACE_RE = re.compile(
     r"function\s+(?:ENT|SWEP):Think\s*\("
 )
 
-def reviewed(*lines: int) -> frozenset[int]:
-    return frozenset(lines)
+def reviewed(*lines: int) -> frozenset[tuple[int, int]]:
+    return frozenset((line, 1) for line in lines)
 
 
 # Every discovered row must appear here. This is deliberately line-specific: broad path or
@@ -232,10 +232,31 @@ MIGRATED_EVIDENCE = {
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
 }
 
+EXPECTED_MIGRATED_PRIMITIVES = {
+    ("lua/acf/server/sv_ace_renderqueue.lua", 94, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_acfpermission.lua", 525, 1): "timer.Simple",
+    ("lua/acf/server/sv_acfpermission.lua", 561, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_acfpermission.lua", 567, 1): "timer.Simple",
+    ("lua/acf/server/sv_contraption.lua", 324, 1): "timer.Create",
+    ("lua/acf/server/sv_contraption.lua", 329, 1): "timer.Remove",
+    ("lua/acf/server/sv_contraption.lua", 338, 1): "timer.Create",
+    ("lua/acf/server/sv_contraption.lua", 347, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_pointshandling.lua", 465, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_pointshandling.lua", 468, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_pointshandling.lua", 470, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/autorun/acf_globals.lua", 681, 1): "timer.Create",
+    ("lua/autorun/acf_globals.lua", 685, 1): "timer.Remove",
+    ("lua/autorun/acf_globals.lua", 694, 1): "timer.Create",
+    ("lua/autorun/acf_globals.lua", 699, 1): "ACE.Scheduler.RegisterAdapter(",
+}
 
-def disposition(relative: str, line: int, primitive: str) -> tuple[str, str]:
+
+def disposition(relative: str, line: int, occurrence: int, primitive: str) -> tuple[str, str]:
     for lines, status, reason in REVIEWED_ROWS.get(relative, []):
-        if line in lines:
+        if (line, occurrence) in lines:
+            expected = EXPECTED_MIGRATED_PRIMITIVES.get((relative, line, occurrence))
+            if expected and primitive != expected:
+                return "pending", "reviewed primitive changed; re-audit this row"
             return status, reason
     return "pending", "focused ownership and parity audit required"
 
@@ -261,7 +282,7 @@ def scan(root: Path) -> list[dict[str, object]]:
             for occurrence, match in enumerate(SURFACE_RE.finditer(line), 1):
                 primitive = match.group(0).strip()
                 if hash_reviewed:
-                    status, reason = disposition(relative, index + 1, primitive)
+                    status, reason = disposition(relative, index + 1, occurrence, primitive)
                 else:
                     status, reason = "pending", "reviewed source hash changed; re-audit every row"
                 row = {

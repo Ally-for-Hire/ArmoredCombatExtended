@@ -43,6 +43,12 @@ class SchedulerManifestTests(unittest.TestCase):
             self.assertEqual({row["occurrence"] for row in rows}, {1, 2})
             self.assertTrue(all(row["status"] == "pending" for row in rows))
 
+    def test_migrated_row_requires_its_reviewed_primitive(self):
+        status, _ = manifest.disposition(
+            "lua/acf/server/sv_ace_renderqueue.lua", 94, 1, "timer.Simple"
+        )
+        self.assertEqual(status, "pending")
+
 
 if __name__ == "__main__":
     unittest.main()
