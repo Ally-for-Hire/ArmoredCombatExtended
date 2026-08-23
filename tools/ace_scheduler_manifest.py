@@ -44,8 +44,9 @@ REVIEWED_ROWS = {
     "lua/acf/server/sv_acfballistics.lua": [(reviewed(335), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/server/sv_acfdamage.lua": [(reviewed(319, 1681), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/server/sv_acfpermission.lua": [
-        (reviewed(111, 159), "engine-bound", "load-order/compatibility or server callback contract"),
-        (reviewed(525, 561, 567), "migrated", "ACE.PermissionModeThink"),
+        (reviewed(111), "engine-bound", "load-order/compatibility or server callback contract"),
+        (reviewed(194, 203, 210), "migrated", "ACE.SafezoneTransition"),
+        (reviewed(563, 599, 605), "migrated", "ACE.PermissionModeThink"),
     ],
     "lua/acf/server/sv_contraption.lua": [
         (reviewed(108), "engine-bound", "load-order/compatibility or server callback contract"),
@@ -151,7 +152,7 @@ REVIEWED_FILE_HASHES = {
     'lua/acf/server/sv_ace_scheduler.lua': 'cc9f207adbd515a229b346af0cb2391725e173d60cdd47964d82bd600cce8eb1',
     'lua/acf/server/sv_acfballistics.lua': 'c416c4e00d297423a9c12358e395b37bc40f9aacfd2fd518750e6e7fb2bd3a99',
     'lua/acf/server/sv_acfdamage.lua': '90d965ac399b1a0c060e8589cd4c01f2405f7804d274b354aac2e41ea1bd67ce',
-    'lua/acf/server/sv_acfpermission.lua': '1db2931bd90406ce2a5e79fc834bc2e4e416e79ad47e5e983c6c5f1d4298fdaf',
+    'lua/acf/server/sv_acfpermission.lua': 'f22d818ab44533fbf12482ccf0e384577847f63e376882cefe4b2743dbd1bf12',
     'lua/acf/server/sv_contraption.lua': '962d7f283b25b2548b3d6aecfdf2f317801c602da4b72b024266f8af0611ad23',
     'lua/acf/server/sv_contraptionlegality.lua': '3be32102c36a13bf36f648eaa37665af8228461bd72becaeeb1cd0132ff82650',
     'lua/acf/server/sv_crewseat_base.lua': '84a3f83ab9356b1178790178de8374d1ebe536b3736187e8a1da72cd1fb04e84',
@@ -228,15 +229,19 @@ MIGRATED_EVIDENCE = {
     "ACE.PointFlush": ("partial", "native direct/scheduled point parity and teardown; dispatch timing sample only; dynamic mutation sensitivity open"),
     "ACE.PeriodicCleanup": ("partial", "native activation/disable/teardown; active-contraption scaling open"),
     "ACE.PermissionModeThink": ("passing", "native activation/teardown and approximately 10 ms cadence"),
+    "ACE.SafezoneTransition": ("partial", "opt-in tick-preserving adapter; native transition and hook-order parity open"),
     "ACE.Wind": ("partial", "native activation/disable/teardown; full reset broadcast/cadence parity open"),
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_renderqueue.lua", 94, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/acf/server/sv_acfpermission.lua", 525, 1): "timer.Simple",
-    ("lua/acf/server/sv_acfpermission.lua", 561, 1): "ACE.Scheduler.RegisterAdapter(",
-    ("lua/acf/server/sv_acfpermission.lua", 567, 1): "timer.Simple",
+    ("lua/acf/server/sv_acfpermission.lua", 194, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_acfpermission.lua", 203, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_acfpermission.lua", 210, 1): "hook.Add(\"Think\"",
+    ("lua/acf/server/sv_acfpermission.lua", 563, 1): "timer.Simple",
+    ("lua/acf/server/sv_acfpermission.lua", 599, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_acfpermission.lua", 605, 1): "timer.Simple",
     ("lua/acf/server/sv_contraption.lua", 324, 1): "timer.Create",
     ("lua/acf/server/sv_contraption.lua", 329, 1): "timer.Remove",
     ("lua/acf/server/sv_contraption.lua", 338, 1): "timer.Create",
