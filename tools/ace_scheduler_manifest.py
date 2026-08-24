@@ -97,7 +97,7 @@ REVIEWED_ROWS = {
         (reviewed(34), "blocked", "entity validity and delayed-callback contract"),
         (reviewed(52, 68), "engine-bound", "entity Think/lifecycle/Wire ordering contract"),
     ],
-    "lua/entities/ace_gforce_meter/init.lua": [(reviewed(159, 166), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
+    "lua/entities/ace_gforce_meter/init.lua": [(reviewed(161, 165, 178), "migrated", "ACE.GForceMeterThink")],
     "lua/entities/ace_grenade/init.lua": [(reviewed(34), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_irst/init.lua": [(reviewed(417, 446), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_mine/init.lua": [
@@ -124,6 +124,7 @@ REVIEWED_ROWS = {
     "lua/acf/server/sv_ace_wind_sensor_scheduler.lua": [(reviewed(49, 74, 121), "migrated", "ACE.WindSensorThink")],
     "lua/acf/server/sv_ace_scalability_scheduler.lua": [(reviewed(23, 51, 59, 77, 89, 127, 140), "migrated", "ACE.ScalableResync")],
     "lua/acf/server/sv_ace_vheat_source_scheduler.lua": [(reviewed(49, 74, 122), "migrated", "ACE.VHeatSourceThink")],
+    "lua/acf/server/sv_ace_gforce_meter_scheduler.lua": [(reviewed(46, 71, 119), "migrated", "ACE.GForceMeterThink")],
     "lua/entities/ace_wind_sensor/init.lua": [(reviewed(110, 113, 123), "migrated", "ACE.WindSensorThink")],
     "lua/entities/acf_ammo/init.lua": [(reviewed(786, 837, 870, 876, 882, 933, 962, 990), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/acf_engine/init.lua": [(reviewed(503, 561, 1132), "blocked", "physics/fuse/entity-state contract")],
@@ -194,7 +195,8 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_explosive/init.lua': '4433b504580fa2a0142be3bcbd1e78cae7b775a5239ccb17b6d1274f6f490c58',
     'lua/entities/ace_explosive_prebuilt/init.lua': 'f3b41a5d9e53e5167a8141e54cf25463c01966413cf84f30fa8341feb74a3994',
     'lua/entities/ace_flare/init.lua': '88d382152ddc2403f8671098f1736d4321dfdebbac2233fd54da03aae8f8d71e',
-    'lua/entities/ace_gforce_meter/init.lua': '8b9dda12f49306a209ca4f140d5f90f3a6a6e945efb8d84fc7b8800c7408d76f',
+    'lua/entities/ace_gforce_meter/init.lua': 'bde438fadfd068d41cc6dd7bc35879f050746a5c8b8f7e42af1b94aa2c2cfe33',
+    'lua/acf/server/sv_ace_gforce_meter_scheduler.lua': '72f34d9b26b747bb097aed025dbd7e13bab8e96fefb43c3e416a0dc6a2ff4be9',
     'lua/entities/ace_wind_sensor/init.lua': 'b49276a98f4824d6010131505db631f31e23b81421c3e1575fc12934bd4b6e5e',
     'lua/entities/ace_grenade/init.lua': '416eb0dcd5b384e7e1127f66eae9b5d1a7d6031d2aaa1c0bd0892f0a571c980b',
     'lua/entities/ace_irst/init.lua': '59f203bb2d3ff1ecdfbc6986856dc6f971fbb3b9d211b8a491395af41baff4a3',
@@ -253,6 +255,7 @@ MIGRATED_EVIDENCE = {
     "ACE.WindSensorThink": ("partial", "LuaJIT cadence, fallback, removal, reload, and key-ownership coverage; native v34 two-sensor cadence, one additional fallback update each, resume, output-snapshot parity, isolation, and deferred teardown pass; connected Wire packet ordering and larger-scale load scaling open"),
     "ACE.ScalableResync": ("partial", "LuaJIT reverse-order live-table parity, one-per-tick pacing, replacement, disconnect cancellation, reload, and enable/disable fallback coverage; native v36 real-bot recipient/order/toggle/teardown gate passed with 14.971-15.379 ms scheduled spacing and 15.009-30.029 ms fallback spacing; direct net receiver and disconnect cancellation remain open"),
     "ACE.VHeatSourceThink": ("partial", "LuaJIT fixed-step heat/clamp, Wire/overlay ordering, two-entity independence, phase-preserving fallback, removal, and enabled reload coverage; native v46 first-step parity for the first scheduled source, real-entity cadence/removal, and clean scheduler disable/enable teardown path passed with 106.613 ms first spacing and 105.530-107.074 ms survivor spacing; post-enable recurrence, connected Wire packet, and larger-scale load scaling remain open"),
+    "ACE.GForceMeterThink": ("partial", "LuaJIT fixed-step CalculateGForce/output/overlay ordering, independent entities, fallback phase, removal, and enabled reload coverage; native population, physics-value parity, connected Wire packet, and larger-scale load scaling evidence open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
@@ -300,6 +303,12 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_vheat_source_scheduler.lua", 49, 1): "NextThink(",
     ("lua/acf/server/sv_ace_vheat_source_scheduler.lua", 74, 1): "NextThink(",
     ("lua/acf/server/sv_ace_vheat_source_scheduler.lua", 122, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_ace_gforce_meter_scheduler.lua", 119, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_ace_gforce_meter_scheduler.lua", 46, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_gforce_meter_scheduler.lua", 71, 1): "NextThink(",
+    ("lua/entities/ace_gforce_meter/init.lua", 161, 1): "function ENT:Think(",
+    ("lua/entities/ace_gforce_meter/init.lua", 165, 1): "NextThink(",
+    ("lua/entities/ace_gforce_meter/init.lua", 178, 1): "NextThink(",
     ("lua/entities/ace_vheat_source/init.lua", 140, 1): "function ENT:Think(",
     ("lua/entities/ace_vheat_source/init.lua", 143, 1): "NextThink(",
     ("lua/entities/ace_vheat_source/init.lua", 157, 1): "NextThink(",
