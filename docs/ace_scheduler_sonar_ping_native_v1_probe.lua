@@ -64,6 +64,11 @@ local function cleanup()
 end
 
 local function begin()
+	-- ACE's addon bootstrap can replace the namespace after autorun discovery; load the
+	-- opt-in adapter again at the post-load boundary before inspecting its public API.
+	if not (ACE and ACE.ScheduleSonarPingExpiry) then
+		include("acf/server/sv_ace_sonar_scheduler.lua")
+	end
 	scheduler = ACE and ACE.Scheduler
 	if not scheduler or not ACE.ScheduleSonarPingExpiry then fail("sonar ping adapter missing") return cleanup() end
 	if scheduler.Enabled then scheduler.Disable() end
