@@ -40,6 +40,8 @@ local function reset()
 	for index = #debugoverlay.lines, 1, -1 do debugoverlay.lines[index] = nil end
 	ACE.SonarTravelSoundSchedulerState.Records = {}
 	ACE.SonarTravelSoundSchedulerState.NextId = 0
+	ACE.SonarPingExpirySchedulerState.Records = {}
+	ACE.SonarPingExpirySchedulerState.NextId = 0
 end
 
 reset()
@@ -91,6 +93,46 @@ local _, toggleCallback = next(timers)
 now = 41
 toggleCallback()
 assert(#toggled.sounds == 1, "fallback after disable did not emit")
+
+reset()
+local pingBase = makeBase()
+local pingContraption = {
+	SonarPings = { [7] = { Time = 5 } },
+	GetACEBaseplate = function(self) return self.base end,
+	base = pingBase,
+}
+now = 0
+assert(ACE.ScheduleSonarPingExpiry(pingContraption, 7, 6), "fallback ping expiry was rejected")
+assert(scheduler.GetSize() == 0 and next(timers) ~= nil, "disabled ping expiry did not use timer fallback")
+local _, pingFallback = next(timers)
+now = 6
+ACE.CurTime = now
+pingFallback()
+assert(pingContraption.SonarPings[7] == nil, "fallback ping expiry did not clear stale cache")
+
+reset()
+assert(scheduler.Enable(), "scheduler did not enable for ping expiry")
+pingContraption.SonarPings[7] = { Time = 5 }
+now = 10
+ACE.CurTime = now
+assert(ACE.ScheduleSonarPingExpiry(pingContraption, 7, 6), "heap ping expiry was rejected")
+local firstPingRecord = ACE.SonarPingExpirySchedulerState.Records[pingContraption][7]
+now = 10.5
+ACE.CurTime = now
+assert(ACE.ScheduleSonarPingExpiry(pingContraption, 7, 6), "replacement ping expiry was rejected")
+local record = ACE.SonarPingExpirySchedulerState.Records[pingContraption][7]
+assert(record == firstPingRecord and math.abs(record.Due - 16) < 0.000001, "ping expiry moved past the legacy earliest due time")
+assert(scheduler.GetSize() == 1, "ping expiry did not coalesce by contraption and ping id")
+pingContraption.SonarPings[7].Time = 15
+ACE.CurTime = 16
+local pingStats = scheduler.Run(16)
+assert(pingStats.Ran == 1 and pingContraption.SonarPings[7] == nil, "heap ping expiry did not clear stale cache")
+
+local invalidPingContraption = { GetACEBaseplate = function() return nil end }
+assert(ACE.ScheduleSonarPingExpiry(invalidPingContraption, 8, 1), "invalid-base ping expiry was rejected")
+ACE.CurTime = 30
+assert(scheduler.Run(30).Ran == 1, "invalid-base ping expiry did not retire its record")
+assert(next(ACE.SonarPingExpirySchedulerState.Records) == nil, "ping expiry retained invalid-base state")
 
 reset()
 print("ACE sonar scheduler LuaJIT self-test: PASS")

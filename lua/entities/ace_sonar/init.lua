@@ -564,14 +564,16 @@ function ENT:activeSonar()
 			Contraption.SonarPings[MyID].Angle = ACE_SonarCalculateAngle(BasePos, SelfPos)
 			Contraption.SonarPings[MyID].Time = CacheTime
 
-			timer.Simple( 6, function() --Longer than cachetime. Should always clear unless something else resets the time.
-				if not IsValid(Contraption:GetACEBaseplate()) then return end
-				--PrintTable(Contraption.SonarPings or {})
-				if ACE.CurTime > Contraption.SonarPings[MyID].Time then
-					Contraption.SonarPings[MyID] = nil
-					--table.remove(Contraption.SonarPings,MyID)
-				end
-			end)
+			if not (ACE.ScheduleSonarPingExpiry and ACE.ScheduleSonarPingExpiry(Contraption, MyID, 6)) then
+				timer.Simple( 6, function() --Longer than cachetime. Should always clear unless something else resets the time.
+					if not IsValid(Contraption:GetACEBaseplate()) then return end
+					--PrintTable(Contraption.SonarPings or {})
+					if ACE.CurTime > Contraption.SonarPings[MyID].Time then
+						Contraption.SonarPings[MyID] = nil
+						--table.remove(Contraption.SonarPings,MyID)
+					end
+				end)
+			end
 
 			--table.remove(self.SonarPositions,ID)
 
