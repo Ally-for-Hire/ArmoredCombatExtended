@@ -1,9 +1,9 @@
 if not SERVER then return end
 
--- The harness injects the scheduler module at the Lua root after addon autoruns are mounted.
--- Include the paired sonar adapter explicitly so this probe exercises the production adapter
--- even when the mounted addon bootstrap ran before the injected file existed.
-include("acf/server/sv_ace_sonar_scheduler.lua")
+-- The harness injects uniquely named copies at the Lua root so an older mounted addon copy
+-- cannot shadow the production modules under the same include path.
+include("acf/server/ace_scheduler_probe_core_v1.lua")
+include("acf/server/ace_sonar_scheduler_probe_v1.lua")
 
 local DIR = "ace_scheduler_sonar_ping_runtime_probe_v1"
 local result = { schema = 1, errors = {}, started_at = SysTime(), phases = {} }
@@ -67,7 +67,8 @@ local function begin()
 	-- ACE's addon bootstrap can replace the namespace after autorun discovery; load the
 	-- opt-in adapter again at the post-load boundary before inspecting its public API.
 	if not (ACE and ACE.ScheduleSonarPingExpiry) then
-		include("acf/server/sv_ace_sonar_scheduler.lua")
+		include("acf/server/ace_scheduler_probe_core_v1.lua")
+		include("acf/server/ace_sonar_scheduler_probe_v1.lua")
 	end
 	scheduler = ACE and ACE.Scheduler
 	if not scheduler or not ACE.ScheduleSonarPingExpiry then fail("sonar ping adapter missing") return cleanup() end
