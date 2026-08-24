@@ -14,8 +14,8 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
-The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 227
-scheduling rows: 85 `migrated`, 85 `engine-bound`, 57 `blocked`, and zero `pending`. It records
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 229
+scheduling rows: 86 `migrated`, 85 `engine-bound`, 58 `blocked`, and zero `pending`. It records
 the source file, line, occurrence, scheduling primitive, preceding-declaration hint, disposition,
 reason, and—when routed—its current evidence state. The hint is a navigation aid, not an ownership
 proof.
@@ -103,6 +103,11 @@ engine-bound for the following reasons:
   the per-player reverse-order request-time table reference and one-entity-per-engine-tick pacing.
   Native order, recipient, cadence, toggle, and teardown evidence passes in v36; a real
   client-triggered request and packet-delivery path plus actual-disconnect cancellation remain open.
+- `lua/entities/ace_scalability/init.lua:147` `timer.RepsLeft` is part of that preserved timer
+  fallback's repetition accounting and is included in the migrated adapter evidence; it is not an
+  independent callback surface.
+- `lua/acf/shared/armor/era.lua:105` `timer.Exists` guards a physics-critical ERA global reset timer;
+  it remains blocked with the adjacent ERA scheduling call rather than being routed through the heap.
 - `lua/entities/ace_vheat_source/init.lua`: migrated as a low-risk characterization adapter; its
   fixed 100 ms self-only heat update has no traces or target selection. Native v46 first-step parity
   for the first scheduled source, real-entity cadence/removal, and clean scheduler disable/enable

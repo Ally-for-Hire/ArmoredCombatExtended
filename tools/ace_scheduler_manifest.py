@@ -19,7 +19,7 @@ FUNCTION_RE = re.compile(
     r"(?:^|\s)(?:local\s+)?(?:function\s+([\w.:]+)|([\w.]+)\s*=\s*function)"
 )
 SURFACE_RE = re.compile(
-    r"timer\.(?:Create|Simple|Adjust|Remove)|"
+    r"timer\.(?:Create|Simple|Adjust|Remove|Exists|RepsLeft)|"
     r"ACE\.ScheduleSafezoneVisualization\s*\(|"
     r"ACE\.ScheduleLegalCheckReset\s*\(|"
     r"(?:ACE\.)?Scheduler\.RegisterAdapter\s*\(|"
@@ -64,7 +64,7 @@ REVIEWED_ROWS = {
     "lua/acf/server/sv_crewseat_base.lua": [(reviewed(105), "engine-bound", "load-order/compatibility or server callback contract")],
     "lua/acf/server/sv_pointshandling.lua": [(reviewed(465, 468, 470), "migrated", "ACE.PointFlush")],
     "lua/acf/shared/armor/du.lua": [(reviewed(67, 96), "blocked", "physics/fuse/entity-state contract")],
-    "lua/acf/shared/armor/era.lua": [(reviewed(106, 124), "blocked", "physics/fuse/entity-state contract")],
+    "lua/acf/shared/armor/era.lua": [(reviewed(105, 106, 124), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/shared/compatibility/cppiCompatibility.lua": [(reviewed(1), "engine-bound", "load-order/compatibility or server callback contract")],
     "lua/acf/shared/fuses/e_plunging.lua": [(reviewed(73), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/shared/rounds/roundclusterap.lua": [(reviewed(209), "blocked", "physics/fuse/entity-state contract")],
@@ -107,7 +107,7 @@ REVIEWED_ROWS = {
     "lua/entities/ace_missile/init.lua": [(reviewed(114, 121, 657), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/ace_rwr_dir/init.lua": [(reviewed(86, 89), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_rwr_sphere/init.lua": [(reviewed(84, 87), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
-    "lua/entities/ace_scalability/init.lua": [(reviewed(146), "migrated", "ACE.ScalableResync")],
+    "lua/entities/ace_scalability/init.lua": [(reviewed(146, 147), "migrated", "ACE.ScalableResync")],
     "lua/entities/ace_searchradar/init.lua": [(reviewed(146, 267, 273), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_slammine/cl_init.lua": [(reviewed(30), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_slammine/init.lua": [
@@ -359,6 +359,7 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/entities/ace_flare/init.lua", 57, 1): "function ENT:Think(",
     ("lua/entities/ace_flare/init.lua", 75, 1): "NextThink(",
     ("lua/entities/ace_scalability/init.lua", 146, 1): "timer.Create",
+    ("lua/entities/ace_scalability/init.lua", 147, 1): "timer.RepsLeft",
 }
 
 

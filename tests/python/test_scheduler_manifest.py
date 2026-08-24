@@ -32,8 +32,8 @@ class SchedulerManifestTests(unittest.TestCase):
 
     def test_current_inventory_is_explicit_and_evidenced(self):
         rows = manifest.scan(REPO)
-        self.assertEqual(len(rows), 227)
-        self.assertEqual(Counter(row["status"] for row in rows), Counter({"migrated": 85, "engine-bound": 85, "blocked": 57}))
+        self.assertEqual(len(rows), 229)
+        self.assertEqual(Counter(row["status"] for row in rows), Counter({"migrated": 86, "engine-bound": 85, "blocked": 58}))
         self.assertEqual({row["status"] for row in rows}, {"migrated", "engine-bound", "blocked"})
         self.assertTrue(all("evidence_state" in row for row in rows if row["status"] == "migrated"))
         migrated = {(row["source"], row["line"], row["occurrence"]) for row in rows if row["status"] == "migrated"}
