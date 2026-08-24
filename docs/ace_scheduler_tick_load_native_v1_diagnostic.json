@@ -1,0 +1,13 @@
+{
+  "ace_commit": "8e81fa2a796d04811470632ad9eaeed5e9bb3802",
+  "errors": [],
+  "ok": true,
+  "schema": 1,
+  "scope": "diagnostic only: the probe did not disable headless hibernation or gate repeated Think invocations to one sample per engine tick; do not use this artifact as a whole-server lag threshold",
+  "phases": [
+    {"size": 0, "warmup_ticks": 10, "measured_ticks": 59, "think_interval_ms_median": 0.09839999999883275, "think_interval_ms_max": 81.47689999999841, "scheduler_work_ms_median": 0, "scheduler_work_ms_max": 0, "dispatch_ms_median": 0, "dispatch_ms_max": 0},
+    {"size": 1000, "warmup_ticks": 10, "measured_ticks": 8, "think_interval_ms_median": 15.053600000001666, "think_interval_ms_max": 16.03229999999911, "scheduler_work_ms_median": 3.027500000001737, "scheduler_work_ms_max": 3.368199999997046, "dispatch_ms_median": 0.22789999999872634, "dispatch_ms_max": 0.2442999999985318},
+    {"size": 5000, "warmup_ticks": 10, "measured_ticks": 59, "think_interval_ms_median": 15.01419999999598, "think_interval_ms_max": 41.31079999999798, "scheduler_work_ms_median": 11.00309999999638, "scheduler_work_ms_max": 41.04570000000507, "dispatch_ms_median": 1.2167000000005146, "dispatch_ms_max": 2.975400000003958},
+    {"size": 10000, "warmup_ticks": 10, "measured_ticks": 59, "think_interval_ms_median": 23.357300000002578, "think_interval_ms_max": 67.88480000000163, "scheduler_work_ms_median": 23.117900000002578, "scheduler_work_ms_max": 67.65280000000473, "dispatch_ms_median": 2.599099999997634, "dispatch_ms_max": 5.877799999993272}
+  ]
+}
