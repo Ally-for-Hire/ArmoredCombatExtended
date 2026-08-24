@@ -228,7 +228,7 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_slammine/init.lua': 'ac71681068dcc2139c0995b420b6cd414214c977bfc88336b8c1e6d414133410',
     'lua/entities/ace_smokegrenade/init.lua': 'f06ab445e6c6e133ecfcd5498b3510bd5541bc85d568f6bdda0f6f1111900275',
     'lua/entities/ace_sonar/init.lua': '8cf20524aaac35158e1b01a76fccf20933c4a6f040cc8be772103bf154d09f30',
-    'lua/acf/server/sv_ace_sonar_scheduler.lua': '084bb5aabddef67e69db1dbc8c2ff81e61230ae0440646eff17fe83ecba86572',
+    'lua/acf/server/sv_ace_sonar_scheduler.lua': '4fc47d25d2437654879da249587ca1924ba5a0a53bab423675916294bb40a4e3',
     'lua/entities/ace_trackingradar/init.lua': '9c04e9839f76e8d4c6362278c1b07189b86fc0a87ce237c38ffe0c05ec7b7547',
     'lua/entities/ace_vheat_source/init.lua': '4256b6710b749adacc18beec7b991d83a6ff913903c478175641e74bd4001e39',
     'lua/acf/server/sv_ace_vheat_source_scheduler.lua': '876a06816d9a1374e69c6f19b28ac4ae99a89cc8342c8c2422b4272f02815c96',
@@ -281,7 +281,7 @@ MIGRATED_EVIDENCE = {
     "ACE.DamageDetonationEffect": ("partial", "LuaJIT heap/fallback parity for independent delayed detonation effects, argument preservation, reload, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
     "ACE.FlareThink": ("partial", "LuaJIT fixed-step signature parity, native fallback phase, underwater stop/frozen radar signature, disable, unregister, and enabled-reload coverage pass; native v2 real-entity cadence, disable-to-zero, re-enable fallback, and removal quiescence pass (docs/ace_scheduler_flare_native_v2.json); native underwater behavior and larger-scale cadence cost remain open"),
     "ACE.SonarTravelSound": ("partial", "LuaJIT behavioral parity plus native v1 real-entity adapter evidence for heap/timer selection, disable/re-enable fallback, due-time delivery, invalid-base cleanup, and post-cleanup quiescence; audible delivery and larger-scale dispatch cost remain open; see docs/ace_scheduler_sonar_native_v1.json"),
-    "ACE.SonarPingExpiry": ("partial", "LuaJIT heap/fallback parity for stale-cache expiry, per-contraption/ping coalescing, invalid-base retirement, and replacement; native cache mutation and larger-scale dispatch cost remain open"),
+    "ACE.SonarPingExpiry": ("partial", "LuaJIT heap/fallback parity for stale-cache expiry, per-contraption/ping coalescing, invalid-base rejection, and replacement; native cache mutation and larger-scale dispatch cost remain open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {

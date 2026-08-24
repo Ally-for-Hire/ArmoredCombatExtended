@@ -129,10 +129,8 @@ local pingStats = scheduler.Run(16)
 assert(pingStats.Ran == 1 and pingContraption.SonarPings[7] == nil, "heap ping expiry did not clear stale cache")
 
 local invalidPingContraption = { GetACEBaseplate = function() return nil end }
-assert(ACE.ScheduleSonarPingExpiry(invalidPingContraption, 8, 1), "invalid-base ping expiry was rejected")
-ACE.CurTime = 30
-assert(scheduler.Run(30).Ran == 1, "invalid-base ping expiry did not retire its record")
-assert(next(ACE.SonarPingExpirySchedulerState.Records) == nil, "ping expiry retained invalid-base state")
+assert(not ACE.ScheduleSonarPingExpiry(invalidPingContraption, 8, 1), "invalid-base ping expiry was accepted")
+assert(scheduler.GetSize() == 0 and next(ACE.SonarPingExpirySchedulerState.Records) == nil, "invalid-base ping expiry retained scheduler state")
 
 reset()
 print("ACE sonar scheduler LuaJIT self-test: PASS")

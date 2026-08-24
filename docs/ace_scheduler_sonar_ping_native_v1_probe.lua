@@ -127,7 +127,7 @@ local function begin()
 			local invalidBase = makeBase()
 			local invalid = makeContraption(invalidBase, 11, CurTime() - 1)
 			invalidBase:Remove()
-			if not ACE.ScheduleSonarPingExpiry(invalid, 11, 0.1) then fail("invalid-base request rejected") end
+			if ACE.ScheduleSonarPingExpiry(invalid, 11, 0.1) then fail("invalid-base request accepted") end
 			timer.Simple(0.25, function()
 				result.phases.invalid_base = { records = pingRecordCount(), heap = pingHeapCount() }
 				if result.phases.invalid_base.records ~= 0 or result.phases.invalid_base.heap ~= 0 then fail("invalid-base request retained state") end
