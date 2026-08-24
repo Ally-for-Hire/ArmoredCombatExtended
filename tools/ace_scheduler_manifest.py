@@ -116,8 +116,9 @@ REVIEWED_ROWS = {
     ],
     "lua/entities/ace_smokegrenade/init.lua": [(reviewed(43), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_sonar/init.lua": [
-        (reviewed(232, 994, 1035), "engine-bound", "entity Think/lifecycle/Wire ordering contract"),
-        (reviewed(446, 554, 565, 582, 588, 711), "blocked", "entity validity and delayed-callback contract"),
+        (reviewed(232, 996, 1037), "engine-bound", "entity Think/lifecycle/Wire ordering contract"),
+        (reviewed(446, 567, 584, 590, 713), "blocked", "entity validity and delayed-callback contract"),
+        (reviewed(555), "migrated", "ACE.SonarTravelSound"),
     ],
     "lua/entities/ace_trackingradar/init.lua": [(reviewed(149, 159, 475, 477), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_vheat_source/init.lua": [(reviewed(140, 143, 157), "migrated", "ACE.VHeatSourceThink")],
@@ -130,6 +131,7 @@ REVIEWED_ROWS = {
     "lua/acf/server/sv_ace_ammo_cookoff_scheduler.lua": [(reviewed(24, 37, 51, 73, 127), "migrated", "ACE.AmmoCookoffFlash")],
     "lua/acf/server/sv_ace_damage_effect_scheduler.lua": [(reviewed(24, 32, 44, 70, 118), "migrated", "ACE.DamageDetonationEffect")],
     "lua/acf/server/sv_ace_flare_scheduler.lua": [(reviewed(31, 131, 167, 173), "migrated", "ACE.FlareThink")],
+    "lua/acf/server/sv_ace_sonar_scheduler.lua": [(reviewed(24, 37, 47, 69, 132), "migrated", "ACE.SonarTravelSound")],
     "lua/entities/ace_wind_sensor/init.lua": [(reviewed(110, 113, 123), "migrated", "ACE.WindSensorThink")],
     "lua/entities/acf_ammo/init.lua": [(reviewed(786, 837, 870, 876, 882, 933, 992), "blocked", "physics/fuse/entity-state contract"), (reviewed(963), "migrated", "ACE.AmmoCookoffFlash")],
     "lua/entities/acf_engine/init.lua": [(reviewed(503, 561, 1132), "blocked", "physics/fuse/entity-state contract")],
@@ -219,7 +221,8 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_slammine/cl_init.lua': 'd1a37c94c25b3d7f31d2597c3cec5e5773150697f389997d3a5bf33064fe3e61',
     'lua/entities/ace_slammine/init.lua': 'ac71681068dcc2139c0995b420b6cd414214c977bfc88336b8c1e6d414133410',
     'lua/entities/ace_smokegrenade/init.lua': 'f06ab445e6c6e133ecfcd5498b3510bd5541bc85d568f6bdda0f6f1111900275',
-    'lua/entities/ace_sonar/init.lua': '57ab5a182962a2b4a2b86e46816d06799f34d5ea415cd4cc13f0f26d750f1ecd',
+    'lua/entities/ace_sonar/init.lua': 'd693edbdf1d4a0e925770dc06fe233eb04db7887d95eaf18f7bc1dd289435043',
+    'lua/acf/server/sv_ace_sonar_scheduler.lua': 'bb602c49224fe26df758d50710317315da32d4ee47fab3f25cf52fcd20bf87c2',
     'lua/entities/ace_trackingradar/init.lua': '9c04e9839f76e8d4c6362278c1b07189b86fc0a87ce237c38ffe0c05ec7b7547',
     'lua/entities/ace_vheat_source/init.lua': '4256b6710b749adacc18beec7b991d83a6ff913903c478175641e74bd4001e39',
     'lua/acf/server/sv_ace_vheat_source_scheduler.lua': '876a06816d9a1374e69c6f19b28ac4ae99a89cc8342c8c2422b4272f02815c96',
@@ -271,6 +274,7 @@ MIGRATED_EVIDENCE = {
     "ACE.AmmoCookoffFlash": ("partial", "LuaJIT heap/fallback parity for independent delayed flashes, dynamic position capture, invalid-ammo guard, invalidation-before-reload cleanup, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
     "ACE.DamageDetonationEffect": ("partial", "LuaJIT heap/fallback parity for independent delayed detonation effects, argument preservation, reload, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
     "ACE.FlareThink": ("partial", "LuaJIT fixed-step signature parity, native fallback phase, underwater stop/frozen radar signature, disable, unregister, and enabled-reload coverage pass; native v2 real-entity cadence, disable-to-zero, re-enable fallback, and removal quiescence pass (docs/ace_scheduler_flare_native_v2.json); native underwater behavior and larger-scale cadence cost remain open"),
+    "ACE.SonarTravelSound": ("partial", "LuaJIT behavioral parity for delayed sonar travel audio/debug presentation, independent records, invalid-base guarding, reload, and disable fallback pass; native delivery and larger-scale dispatch cost remain open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {

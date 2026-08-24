@@ -551,11 +551,13 @@ function ENT:activeSonar()
 
 			local Ratio = math.max(1 - (Dist / self.MaximumDistance * EnvironmentalFactor),0.4)
 
-			timer.Simple( TravelTime, function()
-				if not IsValid(Base) then return end
-				debugoverlay.Line(SelfPos, BasePos, TravelTime, Color(255, 0, 183), true)
-				Base:EmitSound(ActiveSound, 130, ActivePitch, 1 * Ratio, CHAN_WEAPON )
-			end)
+			if not (ACE.ScheduleSonarTravelSound and ACE.ScheduleSonarTravelSound(Base, TravelTime, SelfPos, BasePos, ActiveSound, ActivePitch, Ratio)) then
+				timer.Simple( TravelTime, function()
+					if not IsValid(Base) then return end
+					debugoverlay.Line(SelfPos, BasePos, TravelTime, Color(255, 0, 183), true)
+					Base:EmitSound(ActiveSound, 130, ActivePitch, 1 * Ratio, CHAN_WEAPON )
+				end)
+			end
 
 			Contraption.SonarPings = Contraption.SonarPings or {}
 			Contraption.SonarPings[MyID] = Contraption.SonarPings[MyID] or {}
