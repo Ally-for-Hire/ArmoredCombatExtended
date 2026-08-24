@@ -3,3 +3,4 @@ if not SERVER then return end
 if not ACE or not ACE.Scheduler then include("acf/server/sv_ace_scheduler.lua") end
 include("acf/server/sv_ace_wind_sensor_scheduler.lua")
 include("acf/server/sv_ace_scalability_scheduler.lua")
+include("acf/server/sv_ace_vheat_source_scheduler.lua")

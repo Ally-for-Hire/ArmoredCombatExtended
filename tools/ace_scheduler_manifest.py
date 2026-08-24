@@ -120,9 +120,10 @@ REVIEWED_ROWS = {
         (reviewed(446, 554, 565, 582, 588, 711), "blocked", "entity validity and delayed-callback contract"),
     ],
     "lua/entities/ace_trackingradar/init.lua": [(reviewed(149, 159, 475, 477), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
-    "lua/entities/ace_vheat_source/init.lua": [(reviewed(132, 134), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
+    "lua/entities/ace_vheat_source/init.lua": [(reviewed(140, 143, 157), "migrated", "ACE.VHeatSourceThink")],
     "lua/acf/server/sv_ace_wind_sensor_scheduler.lua": [(reviewed(49, 74, 121), "migrated", "ACE.WindSensorThink")],
     "lua/acf/server/sv_ace_scalability_scheduler.lua": [(reviewed(23, 51, 59, 77, 89, 127, 140), "migrated", "ACE.ScalableResync")],
+    "lua/acf/server/sv_ace_vheat_source_scheduler.lua": [(reviewed(49, 74, 122), "migrated", "ACE.VHeatSourceThink")],
     "lua/entities/ace_wind_sensor/init.lua": [(reviewed(110, 113, 123), "migrated", "ACE.WindSensorThink")],
     "lua/entities/acf_ammo/init.lua": [(reviewed(786, 837, 870, 876, 882, 933, 962, 990), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/acf_engine/init.lua": [(reviewed(503, 561, 1132), "blocked", "physics/fuse/entity-state contract")],
@@ -208,7 +209,8 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_smokegrenade/init.lua': 'f06ab445e6c6e133ecfcd5498b3510bd5541bc85d568f6bdda0f6f1111900275',
     'lua/entities/ace_sonar/init.lua': '57ab5a182962a2b4a2b86e46816d06799f34d5ea415cd4cc13f0f26d750f1ecd',
     'lua/entities/ace_trackingradar/init.lua': '9c04e9839f76e8d4c6362278c1b07189b86fc0a87ce237c38ffe0c05ec7b7547',
-    'lua/entities/ace_vheat_source/init.lua': 'd090a08eccd2832b8d5531c27cf427213acc615aa8878d0f7ed46cb2b3c87b0e',
+    'lua/entities/ace_vheat_source/init.lua': '4256b6710b749adacc18beec7b991d83a6ff913903c478175641e74bd4001e39',
+    'lua/acf/server/sv_ace_vheat_source_scheduler.lua': '876a06816d9a1374e69c6f19b28ac4ae99a89cc8342c8c2422b4272f02815c96',
     'lua/entities/acf_ammo/init.lua': '7b49cb5c309c869ec471345de98c45ad4b137ec5a371cce7361819d041547a87',
     'lua/entities/acf_engine/init.lua': '7fbccbf3fe01c49a99c8453da1bddf1b22cc608f58ce249b12ec18221eea8e4e',
     'lua/entities/acf_explosive/init.lua': '2c7c2bcc8cec9d3ddf219e8f83611f6b02d9dfcdecfedc55a48d34bb1f6422fc',
@@ -250,6 +252,7 @@ MIGRATED_EVIDENCE = {
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
     "ACE.WindSensorThink": ("partial", "LuaJIT cadence, fallback, removal, reload, and key-ownership coverage; native v34 two-sensor cadence, one additional fallback update each, resume, output-snapshot parity, isolation, and deferred teardown pass; connected Wire packet ordering and larger-scale load scaling open"),
     "ACE.ScalableResync": ("partial", "LuaJIT reverse-order live-table parity, one-per-tick pacing, replacement, disconnect cancellation, reload, and enable/disable fallback coverage; native v36 real-bot recipient/order/toggle/teardown gate passed with 14.971-15.379 ms scheduled spacing and 15.009-30.029 ms fallback spacing; direct net receiver and disconnect cancellation remain open"),
+    "ACE.VHeatSourceThink": ("partial", "LuaJIT fixed-step heat/clamp, Wire/overlay ordering, two-entity independence, phase-preserving fallback, removal, and enabled reload coverage; native population, Wire packet, and direct-versus-scheduled heat parity evidence open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
@@ -294,6 +297,12 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_scalability_scheduler.lua", 89, 1): "timer.Create",
     ("lua/acf/server/sv_ace_scalability_scheduler.lua", 127, 1): "timer.Create",
     ("lua/acf/server/sv_ace_scalability_scheduler.lua", 140, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/acf/server/sv_ace_vheat_source_scheduler.lua", 49, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_vheat_source_scheduler.lua", 74, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_vheat_source_scheduler.lua", 122, 1): "ACE.Scheduler.RegisterAdapter(",
+    ("lua/entities/ace_vheat_source/init.lua", 140, 1): "function ENT:Think(",
+    ("lua/entities/ace_vheat_source/init.lua", 143, 1): "NextThink(",
+    ("lua/entities/ace_vheat_source/init.lua", 157, 1): "NextThink(",
 }
 
 
