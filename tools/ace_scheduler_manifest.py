@@ -228,7 +228,7 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_slammine/init.lua': 'ac71681068dcc2139c0995b420b6cd414214c977bfc88336b8c1e6d414133410',
     'lua/entities/ace_smokegrenade/init.lua': 'f06ab445e6c6e133ecfcd5498b3510bd5541bc85d568f6bdda0f6f1111900275',
     'lua/entities/ace_sonar/init.lua': '8cf20524aaac35158e1b01a76fccf20933c4a6f040cc8be772103bf154d09f30',
-    'lua/acf/server/sv_ace_sonar_scheduler.lua': '4fc47d25d2437654879da249587ca1924ba5a0a53bab423675916294bb40a4e3',
+    'lua/acf/server/sv_ace_sonar_scheduler.lua': '67d4c9b6f236d55cd507122c0d08476e77eab396d5f5a472b6c4dde5f5097942',
     'lua/entities/ace_trackingradar/init.lua': '9c04e9839f76e8d4c6362278c1b07189b86fc0a87ce237c38ffe0c05ec7b7547',
     'lua/entities/ace_vheat_source/init.lua': '4256b6710b749adacc18beec7b991d83a6ff913903c478175641e74bd4001e39',
     'lua/acf/server/sv_ace_vheat_source_scheduler.lua': '876a06816d9a1374e69c6f19b28ac4ae99a89cc8342c8c2422b4272f02815c96',

@@ -237,7 +237,7 @@ end
 -- @param delay Seconds until the original expiry callback would run.
 -- @return boolean Whether the request was accepted.
 function ACE.ScheduleSonarPingExpiry(contraption, pingId, delay)
-	if not contraption or type(contraption.GetACEBaseplate) ~= "function" or not IsValid(contraption:GetACEBaseplate())
+	if not contraption or type(contraption.GetACEBaseplate) ~= "function" or not IsValid(contraption:GetACEBaseplate()) or contraption:GetACEBaseplate():IsMarkedForDeletion()
 	or pingId == nil or type(delay) ~= "number" or delay ~= delay or delay == math.huge or delay == -math.huge then
 		return false
 	end

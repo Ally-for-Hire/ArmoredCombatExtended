@@ -20,6 +20,7 @@ local function makeBase()
 	return {
 		valid = true,
 		sounds = {},
+		IsMarkedForDeletion = function() return false end,
 		EmitSound = function(self, sound, level, pitch, volume, channel)
 			table.insert(self.sounds, { sound, level, pitch, volume, channel })
 		end,
