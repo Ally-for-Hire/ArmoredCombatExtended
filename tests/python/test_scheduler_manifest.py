@@ -1,6 +1,7 @@
 """Regression tests for the fail-closed ACE scheduler surface inventory."""
 
 from pathlib import Path
+import re
 import shutil
 import tempfile
 import unittest
@@ -42,6 +43,16 @@ class SchedulerManifestTests(unittest.TestCase):
             {row["reason"] for row in rows if row["status"] == "migrated"},
             set(manifest.MIGRATED_EVIDENCE),
         )
+
+    def test_timer_member_audit_has_no_unclassified_methods(self):
+        methods = set()
+        for source_path in (REPO / "lua").rglob("*.lua"):
+            for line in source_path.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.lstrip().startswith("--"):
+                    continue
+                methods.update(re.findall(r"\btimer\s*\.\s*(\w+)", line))
+
+        self.assertEqual(methods, {"Create", "Simple", "Remove", "Exists", "RepsLeft"})
 
     def test_reviewed_source_mutation_becomes_pending(self):
         with tempfile.TemporaryDirectory() as directory:
