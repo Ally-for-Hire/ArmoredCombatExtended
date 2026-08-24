@@ -1,7 +1,9 @@
 if not SERVER then return end
 
 include("acf/server/sv_ace_scheduler.lua")
-RunConsoleCommand("sv_hibernate_think", "0")
+-- Keep the empty server's Think/timer clock advancing; the runner already launches with this
+-- mode, but making it explicit here prevents a future runner change from invalidating samples.
+RunConsoleCommand("sv_hibernate_think", "1")
 
 local DIR = "ace_scheduler_runtime_probe_v1"
 local result = { schema = 1, errors = {}, started_at = SysTime(), phases = {} }
