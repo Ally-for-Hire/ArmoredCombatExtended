@@ -1,0 +1,13 @@
+{
+  "elapsed_ms": 18719.4702,
+  "errors": [
+    "sonar ping adapter missing"
+  ],
+  "ok": false,
+  "phases": [],
+  "post_cleanup_heap": -1,
+  "post_cleanup_records": 0,
+  "post_cleanup_valid_entities": 0,
+  "schema": 1,
+  "started_at": 11.7580447
+}
