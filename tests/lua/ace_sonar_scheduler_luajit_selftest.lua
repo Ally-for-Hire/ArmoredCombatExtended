@@ -58,12 +58,13 @@ assert(scheduler.Enable(), "scheduler did not enable")
 local heapBase = makeBase()
 now = 10
 assert(ACE.ScheduleSonarTravelSound(heapBase, 0.6, "self-a", "base-a", "a.wav", 90, 0.4), "first heap request rejected")
-assert(ACE.ScheduleSonarTravelSound(heapBase, 0.7, "self-b", "base-b", "b.wav", 110, 0.8), "second heap request rejected")
+assert(ACE.ScheduleSonarTravelSound(heapBase, 0.7, "self-b", "base-b", "b.wav", 110, 0.8, 100, "auto", "return-color", 0.35), "second heap request rejected")
 assert(next(timers) == nil and scheduler.GetSize() == 2, "independent sounds were coalesced")
 assert(scheduler.Run(10.59).Ran == 0 and #heapBase.sounds == 0, "heap sound ran early")
 assert(scheduler.Run(10.6).Ran == 1 and #heapBase.sounds == 1, "first heap sound did not emit")
 assert(heapBase.sounds[1][1] == "a.wav" and #debugoverlay.lines == 1, "first heap arguments or debug line changed")
 assert(scheduler.Run(10.7).Ran == 1 and #heapBase.sounds == 2, "second heap sound did not emit")
+assert(heapBase.sounds[2][2] == 100 and heapBase.sounds[2][3] == 110 and heapBase.sounds[2][4] == 0.8 and heapBase.sounds[2][5] == "auto", "second heap sound arguments changed")
 
 local invalid = makeBase()
 invalid.valid = false

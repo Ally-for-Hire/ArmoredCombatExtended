@@ -551,7 +551,7 @@ function ENT:activeSonar()
 
 			local Ratio = math.max(1 - (Dist / self.MaximumDistance * EnvironmentalFactor),0.4)
 
-			if not (ACE.ScheduleSonarTravelSound and ACE.ScheduleSonarTravelSound(Base, TravelTime, SelfPos, BasePos, ActiveSound, ActivePitch, Ratio)) then
+			if not (ACE.ScheduleSonarTravelSound and ACE.ScheduleSonarTravelSound(Base, TravelTime, SelfPos, BasePos, ActiveSound, ActivePitch, Ratio, 130, CHAN_WEAPON, Color(255, 0, 183), TravelTime)) then
 				timer.Simple( TravelTime, function()
 					if not IsValid(Base) then return end
 					debugoverlay.Line(SelfPos, BasePos, TravelTime, Color(255, 0, 183), true)
@@ -581,11 +581,13 @@ function ENT:activeSonar()
 
 			local Ratio = math.max(1 - (2 * Dist / self.MaximumDistance * RecievingEnvironmentalFactor),0.4)
 
-			timer.Simple( TravelTime * 2, function()
-				debugoverlay.Line(SelfPos, BasePos, TravelTime, Color(43, 0, 255), true)
-				if not IsValid(self) then return end
-				self:EmitSound(ActiveSound, 100, ActivePitch * 1, 1 * Ratio, CHAN_AUTO )
-			end)
+			if not (ACE.ScheduleSonarTravelSound and ACE.ScheduleSonarTravelSound(self, TravelTime * 2, SelfPos, BasePos, ActiveSound, ActivePitch * 1, 1 * Ratio, 100, CHAN_AUTO, Color(43, 0, 255), TravelTime)) then
+				timer.Simple( TravelTime * 2, function()
+					debugoverlay.Line(SelfPos, BasePos, TravelTime, Color(43, 0, 255), true)
+					if not IsValid(self) then return end
+					self:EmitSound(ActiveSound, 100, ActivePitch * 1, 1 * Ratio, CHAN_AUTO )
+				end)
+			end
 
 			timer.Simple( TravelTime * 2 + self.PulseDuration * 0.5, function() --Needs to process the sonar pulse
 

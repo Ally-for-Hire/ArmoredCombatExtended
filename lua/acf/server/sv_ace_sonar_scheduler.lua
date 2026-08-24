@@ -39,8 +39,8 @@ local function Remove(record)
 
 	if not IsValid(record.Base) then return end
 
-	debugoverlay.Line(record.SelfPos, record.BasePos, record.TravelTime, Color(255, 0, 183), true)
-	record.Base:EmitSound(record.ActiveSound, 130, record.ActivePitch, record.Ratio, CHAN_WEAPON)
+	debugoverlay.Line(record.SelfPos, record.BasePos, record.DebugDuration, record.DebugColor, true)
+	record.Base:EmitSound(record.ActiveSound, record.Level, record.ActivePitch, record.Ratio, record.Channel)
 end
 
 local function Fallback(record)
@@ -97,7 +97,7 @@ State.Cleanup = Disable
 -- @param activePitch number Sound pitch.
 -- @param ratio number Sound volume ratio.
 -- @return boolean Whether the request was accepted.
-function ACE.ScheduleSonarTravelSound(base, delay, selfPos, basePos, activeSound, activePitch, ratio)
+function ACE.ScheduleSonarTravelSound(base, delay, selfPos, basePos, activeSound, activePitch, ratio, level, channel, debugColor, debugDuration)
 	if not IsValid(base) or type(delay) ~= "number" or delay ~= delay or delay == math.huge or delay == -math.huge then
 		return false
 	end
@@ -114,6 +114,10 @@ function ACE.ScheduleSonarTravelSound(base, delay, selfPos, basePos, activeSound
 		ActiveSound = activeSound,
 		ActivePitch = activePitch,
 		Ratio = ratio,
+		Level = level or 130,
+		Channel = channel,
+		DebugColor = debugColor,
+		DebugDuration = debugDuration or delay,
 		Token = 0,
 		ActiveToken = 0,
 	}
