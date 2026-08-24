@@ -124,14 +124,16 @@ local function begin()
 			}
 			if result.phases.reenabled.heap ~= 1 or result.phases.reenabled.timer then fail("re-enable did not restore heap path") end
 
-			local invalidBase = makeBase()
-			local invalid = makeContraption(invalidBase, 11, CurTime() - 1)
-			invalidBase:Remove()
-			if ACE.ScheduleSonarPingExpiry(invalid, 11, 0.1) then fail("invalid-base request accepted") end
-			timer.Simple(0.25, function()
-				result.phases.invalid_base = { records = pingRecordCount(), heap = pingHeapCount() }
-				if result.phases.invalid_base.records ~= 0 or result.phases.invalid_base.heap ~= 0 then fail("invalid-base request retained state") end
-				cleanup()
+			timer.Simple(1, function()
+				local invalidBase = makeBase()
+				local invalid = makeContraption(invalidBase, 11, CurTime() - 1)
+				invalidBase:Remove()
+				if ACE.ScheduleSonarPingExpiry(invalid, 11, 0.1) then fail("invalid-base request accepted") end
+				timer.Simple(0.25, function()
+					result.phases.invalid_base = { records = pingRecordCount(), heap = pingHeapCount() }
+					if result.phases.invalid_base.records ~= 0 or result.phases.invalid_base.heap ~= 0 then fail("invalid-base request retained state") end
+					cleanup()
+				end)
 			end)
 			end)
 		end)
