@@ -22,10 +22,17 @@ local Scheduler = {
 	Measure = false,
 	LastStats = {},
 	Adapters = ACE.SchedulerAdapterDefinitions or {},
+	AdapterSequence = 0,
 }
 
 ACE.Scheduler = Scheduler
 ACE.SchedulerAdapterDefinitions = Scheduler.Adapters
+
+for _, adapter in pairs(Scheduler.Adapters) do
+	if type(adapter.Order) == "number" and adapter.Order > Scheduler.AdapterSequence then
+		Scheduler.AdapterSequence = adapter.Order
+	end
+end
 
 local function IsEarlier(left, right)
 	if left.Due ~= right.Due then return left.Due < right.Due end
@@ -128,6 +135,34 @@ local function ValidatePriority(priority)
 	end
 end
 
+local function ForEachAdapter(callback)
+	local keys = {}
+	for key in pairs(Scheduler.Adapters) do keys[#keys + 1] = key end
+	table.sort(keys, function(left, right)
+		local leftType = type(left)
+		local rightType = type(right)
+		if leftType ~= rightType then return leftType < rightType end
+		if leftType == "number" and left ~= right then
+			local leftNaN = left ~= left
+			local rightNaN = right ~= right
+			if leftNaN ~= rightNaN then return not leftNaN end
+			if not leftNaN then return left < right end
+		end
+		if leftType == "string" and left ~= right then return left < right end
+
+		local leftAdapter = Scheduler.Adapters[left]
+		local rightAdapter = Scheduler.Adapters[right]
+		local leftOrder = leftAdapter.Order or 0
+		local rightOrder = rightAdapter.Order or 0
+		if leftOrder ~= rightOrder then return leftOrder < rightOrder end
+		return tostring(left) < tostring(right)
+	end)
+
+	for index = 1, #keys do
+		callback(Scheduler.Adapters[keys[index]], keys[index])
+	end
+end
+
 function Scheduler.Attach(key, callback, due, options)
 	if key == nil then error("ACE.Scheduler key must not be nil", 2) end
 	if type(callback) ~= "function" then error("ACE.Scheduler callback must be a function", 2) end
@@ -188,7 +223,13 @@ function Scheduler.RegisterAdapter(key, enable, disable)
 		error("ACE.Scheduler adapter callbacks must be functions", 2)
 	end
 
-	Scheduler.Adapters[key] = { Enable = enable, Disable = disable }
+	Scheduler.AdapterSequence = Scheduler.AdapterSequence + 1
+	local previous = Scheduler.Adapters[key]
+	Scheduler.Adapters[key] = {
+		Enable = enable,
+		Disable = disable,
+		Order = previous and previous.Order or Scheduler.AdapterSequence,
+	}
 	if Scheduler.Enabled then enable() end
 	return true
 end
@@ -285,7 +326,7 @@ function Scheduler.Enable()
 	hook.Add("Think", "ACE_SchedulerDispatch", function()
 		Scheduler.Run(CurTime())
 	end)
-	for _, adapter in pairs(Scheduler.Adapters) do adapter.Enable() end
+	ForEachAdapter(function(adapter) adapter.Enable() end)
 
 	return true
 end
@@ -294,7 +335,7 @@ function Scheduler.Disable()
 	if not Scheduler.Enabled then return false end
 
 	Scheduler.Enabled = false
-	for _, adapter in pairs(Scheduler.Adapters) do adapter.Disable() end
+	ForEachAdapter(function(adapter) adapter.Disable() end)
 	hook.Remove("Think", "ACE_SchedulerDispatch")
 	return true
 end

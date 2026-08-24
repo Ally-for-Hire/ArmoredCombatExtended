@@ -20,4 +20,5 @@ This gate does not claim native effect delivery or server-lag results.
 The focused LuaJIT fixture covers fallback, independent heap records, timing, argument
 preservation, adapter reload, and disable fallback. The Python integration assertion verifies
 that `ACE.HE` remains before the optional scheduler call and that the original timer/effect
-fallback remains present. No srcds launch was used.
+fallback remains present. The core scheduler fixture additionally verifies sorted adapter-key
+activation for same-due nodes. No srcds launch was used.

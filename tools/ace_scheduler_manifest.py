@@ -49,7 +49,7 @@ REVIEWED_ROWS = {
     "lua/acf/server/sv_ace_legalcheck.lua": [
         (reviewed(54, 63, 78, 85), "migrated", "ACE.ContraptionLegalCheck"),
     ],
-    "lua/acf/server/sv_ace_scheduler.lua": [(reviewed(185, 285), "engine-bound", "load-order/compatibility or server callback contract")],
+    "lua/acf/server/sv_ace_scheduler.lua": [(reviewed(220, 326), "engine-bound", "load-order/compatibility or server callback contract")],
     "lua/acf/server/sv_acfballistics.lua": [(reviewed(335), "blocked", "physics/fuse/entity-state contract")],
     "lua/acf/server/sv_acfdamage.lua": [(reviewed(319), "blocked", "physics/fuse/entity-state contract"), (reviewed(1682), "migrated", "ACE.DamageDetonationEffect")],
     "lua/acf/server/sv_acfpermission.lua": [
@@ -167,7 +167,7 @@ REVIEWED_FILE_HASHES = {
     'lua/acf/server/sv_ace_renderqueue.lua': '24dda5e333d7e8f1349611304dc9e85e40650c1cf9e1551766eeb1598270757e',
     'lua/acf/server/sv_ace_safezone.lua': '8c64609374b32a40da3496db25cc4fadc554e2731700c67152809b6a7003da62',
     'lua/acf/server/sv_ace_legalcheck.lua': '9dcf14326af1a07cdf639d7c94609d87db46e87982af03ff91fcac88f8118152',
-    'lua/acf/server/sv_ace_scheduler.lua': 'cd7271d52e28c59d9ca6e54c19756b86ea13b1e491d1b1ff6e60136d2d362f07',
+    'lua/acf/server/sv_ace_scheduler.lua': '6581cf59353ac1cc6661eab93bffa3125368e34b868652990a67c99fd49c5955',
     'lua/acf/server/sv_ace_wind_sensor_scheduler.lua': '9ae7e2986c50c3f37cee071d7494a94f565b6499beb76183d5407f71c0340329',
     'lua/acf/server/sv_ace_scalability_scheduler.lua': '0d61986e31d9ff6eca91507161e320d0ecb07d9b36a18c139ad7bc59509e8e54',
     'lua/acf/server/sv_acfballistics.lua': 'c416c4e00d297423a9c12358e395b37bc40f9aacfd2fd518750e6e7fb2bd3a99',
