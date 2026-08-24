@@ -107,7 +107,7 @@ REVIEWED_ROWS = {
     "lua/entities/ace_missile/init.lua": [(reviewed(114, 121, 657), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/ace_rwr_dir/init.lua": [(reviewed(86, 89), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_rwr_sphere/init.lua": [(reviewed(84, 87), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
-    "lua/entities/ace_scalability/init.lua": [(reviewed(147), "blocked", "entity validity and delayed-callback contract")],
+    "lua/entities/ace_scalability/init.lua": [(reviewed(146), "blocked", "entity validity and delayed-callback contract")],
     "lua/entities/ace_searchradar/init.lua": [(reviewed(146, 267, 273), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_slammine/cl_init.lua": [(reviewed(30), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_slammine/init.lua": [
@@ -122,6 +122,7 @@ REVIEWED_ROWS = {
     "lua/entities/ace_trackingradar/init.lua": [(reviewed(149, 159, 475, 477), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_vheat_source/init.lua": [(reviewed(132, 134), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/acf/server/sv_ace_wind_sensor_scheduler.lua": [(reviewed(49, 74, 121), "migrated", "ACE.WindSensorThink")],
+    "lua/acf/server/sv_ace_scalability_scheduler.lua": [(reviewed(23, 51, 59, 77, 89, 127, 140), "migrated", "ACE.ScalableResync")],
     "lua/entities/ace_wind_sensor/init.lua": [(reviewed(110, 113, 123), "migrated", "ACE.WindSensorThink")],
     "lua/entities/acf_ammo/init.lua": [(reviewed(786, 837, 870, 876, 882, 933, 962, 990), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/acf_engine/init.lua": [(reviewed(503, 561, 1132), "blocked", "physics/fuse/entity-state contract")],
@@ -162,6 +163,7 @@ REVIEWED_FILE_HASHES = {
     'lua/acf/server/sv_ace_legalcheck.lua': '9dcf14326af1a07cdf639d7c94609d87db46e87982af03ff91fcac88f8118152',
     'lua/acf/server/sv_ace_scheduler.lua': 'cd7271d52e28c59d9ca6e54c19756b86ea13b1e491d1b1ff6e60136d2d362f07',
     'lua/acf/server/sv_ace_wind_sensor_scheduler.lua': '9ae7e2986c50c3f37cee071d7494a94f565b6499beb76183d5407f71c0340329',
+    'lua/acf/server/sv_ace_scalability_scheduler.lua': '0d61986e31d9ff6eca91507161e320d0ecb07d9b36a18c139ad7bc59509e8e54',
     'lua/acf/server/sv_acfballistics.lua': 'c416c4e00d297423a9c12358e395b37bc40f9aacfd2fd518750e6e7fb2bd3a99',
     'lua/acf/server/sv_acfdamage.lua': '90d965ac399b1a0c060e8589cd4c01f2405f7804d274b354aac2e41ea1bd67ce',
     'lua/acf/server/sv_acfpermission.lua': '31bc3973e4d41f5f71b3ba831a2de00c102c3d5a0fb9a1f9261d3a19c4b9e655',
@@ -199,7 +201,7 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_missile/init.lua': '77b0b6d9edff7d59d5f1581fecc8a6e5319f5684bd4ba4a7c2dc7d0186c22f90',
     'lua/entities/ace_rwr_dir/init.lua': 'ac3b32705072f845fb1223887aebafd630e911833770b34409323a0727d6ecc4',
     'lua/entities/ace_rwr_sphere/init.lua': '79aa4a58bec4b845cb7227f47d4c447d52977239a40862b4cb3e768f887695c4',
-    'lua/entities/ace_scalability/init.lua': '8c72c8e7cfdf2f318edc9db02b0568cee006062f24e0832e88eeb913261fbdf9',
+    'lua/entities/ace_scalability/init.lua': 'd5bd0298636d2d6169ea306c884f5aeee71498b6bce3d9b71516c052410e50a8',
     'lua/entities/ace_searchradar/init.lua': 'bc4045c48b85f71eda52d7ed47c1debcc0214483f9cd8cf3e6aedfa168924f21',
     'lua/entities/ace_slammine/cl_init.lua': 'd1a37c94c25b3d7f31d2597c3cec5e5773150697f389997d3a5bf33064fe3e61',
     'lua/entities/ace_slammine/init.lua': 'ac71681068dcc2139c0995b420b6cd414214c977bfc88336b8c1e6d414133410',
@@ -247,6 +249,7 @@ MIGRATED_EVIDENCE = {
     "ACE.Wind": ("partial", "native activation/disable/teardown; full reset broadcast/cadence parity open"),
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
     "ACE.WindSensorThink": ("partial", "LuaJIT cadence, fallback, removal, reload, and key-ownership coverage; native v34 two-sensor cadence, one additional fallback update each, resume, output-snapshot parity, isolation, and deferred teardown pass; connected Wire packet ordering and larger-scale load scaling open"),
+    "ACE.ScalableResync": ("partial", "LuaJIT reverse-order snapshot, one-per-tick pacing, replacement, disconnect cancellation, and enable/disable fallback coverage; native recipient/order/tick pacing and lifecycle evidence open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
@@ -284,6 +287,13 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/entities/ace_wind_sensor/init.lua", 110, 1): "function ENT:Think(",
     ("lua/entities/ace_wind_sensor/init.lua", 113, 1): "NextThink(",
     ("lua/entities/ace_wind_sensor/init.lua", 123, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 23, 1): "timer.Remove",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 51, 1): "timer.Remove",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 59, 1): "timer.Create",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 77, 1): "timer.Remove",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 89, 1): "timer.Create",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 127, 1): "timer.Create",
+    ("lua/acf/server/sv_ace_scalability_scheduler.lua", 140, 1): "ACE.Scheduler.RegisterAdapter(",
 }
 
 
@@ -306,8 +316,10 @@ def nearest_symbol(lines: list[str], index: int) -> str:
 
 
 def scan(root: Path) -> list[dict[str, object]]:
+    root = root.resolve()
     rows: list[dict[str, object]] = []
     for path in sorted((root / "lua").rglob("*.lua")):
+        path = path.resolve()
         relative = path.relative_to(root).as_posix()
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         # Hash normalized LF bytes so the reviewed ledger is stable across Git

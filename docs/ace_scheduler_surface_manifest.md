@@ -14,8 +14,8 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
-The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 188
-scheduling rows: 34 `migrated`, 91 `engine-bound`, 63 `blocked`, and zero `pending`. It records
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 195
+scheduling rows: 41 `migrated`, 91 `engine-bound`, 63 `blocked`, and zero `pending`. It records
 the source file, line, occurrence, scheduling primitive, preceding-declaration hint, disposition,
 reason, and—when routed—its current evidence state. The hint is a navigation aid, not an ownership
 proof.
@@ -52,7 +52,8 @@ explicit integer priority without changing the timing contract of current caller
 | ACE internal clock | `lua/autorun/acf_globals.lua:606` | `engine-bound` | Clock source feeds unrelated consumers; do not replace with scheduler time. |
 | Wind reset timer | `lua/autorun/acf_globals.lua:681-702` | `migrated (opt-in; evidence partial)` | Recurring heap node with explicit +60 s reschedule; native load/enable/disable/teardown round-trip passed. Wind broadcast/state parity and long-run cadence remain performance/behavior gates. |
 | Wind sensor cadence | `lua/entities/ace_wind_sensor/init.lua:110-123`, `lua/acf/server/sv_ace_wind_sensor_scheduler.lua:49-121` | `migrated (opt-in; evidence partial)` | Per-instance 100 ms Wire/output cadence uses unique scheduler keys, immutable callback tokens, explicit `CallOnRemove`/`OnRemove` plus `EntityRemoved` detachment, preserved next-due phase, and engine Think fallback when disabled. LuaJIT adapter coverage passes cadence, fallback phase, removal, reload, and key-reuse checks; native v34 passes two real sensors with 100 ms cadence, one scheduled update each, one additional fallback update each, one resumed update each, output-snapshot parity, first-removal isolation, and deferred teardown. Connected Wire packet ordering and larger-scale load scaling remain open. |
-| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:285` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, and visual-damage adapters; physics and lifecycle callbacks remain outside it. |
+| Scalable-entity resync | `lua/entities/ace_scalability/init.lua:131-153`, `lua/acf/server/sv_ace_scalability_scheduler.lua:1-151` | `migrated (opt-in; evidence partial)` | Per-player reverse-order resync uses one keyed heap job, the request-captured live table reference, one entity per engine tick, replacement/cancellation, disconnect cleanup, and timer fallback when disabled. Deterministic LuaJIT contract coverage passes; native recipient/order/tick pacing and lifecycle evidence remain open. |
+| ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:285` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, visual-damage, and scalable-resync adapters; physics and lifecycle callbacks remain outside it. |
 | Bullet flight Tick | `lua/acf/server/sv_acfballistics.lua:335` | `blocked` | Physics, collision, damage, and authoritative event ordering. |
 | Point/damage hook dispatch | `lua/acf/server/sv_acfbase.lua:100-132` | `blocked` | Hook return values are synchronous control flow. |
 | Radar/IRST/sonar Think | `lua/entities/ace_searchradar/init.lua:267`, `ace_trackingradar/init.lua:475`, `ace_irst/init.lua:417`, `ace_sonar/init.lua:994` | `engine-bound / blocked` | Explicitly dispositioned by the generated line inventory: entity Think/NextThink ordering is engine-bound or blocked by target selection, traces, Wire outputs, and lifecycle contracts; no heap migration is approved yet. |
@@ -86,8 +87,9 @@ engine-bound for the following reasons:
   application, compatibility initialization, or lifecycle callbacks rather than an independent ACE
   cadence. Replacing the zero-delay engine callbacks with the heap would change the post-create
   ordering contract, so no migration is approved without a dedicated ordering fixture.
-- `lua/entities/ace_scalability/init.lua`: `blocked`; its zero-period network resync timer is
-  per-player, cancellation-sensitive, and intentionally sends one entity per engine tick.
+- `lua/entities/ace_scalability/init.lua`: migrated behind the scheduler cvar; the adapter keeps
+  the per-player reverse-order snapshot and one-entity-per-engine-tick pacing, with native
+  recipient/order/tick pacing and lifecycle evidence still open.
 - `lua/entities/ace_debris.lua`, `ace_flare/init.lua`, `ace_explosive/init.lua`,
   `ace_explosive_prebuilt/init.lua`, `ace_mine/init.lua`, `ace_slammine/init.lua`, and
   `ace_smokegrenade/init.lua`: `blocked`; delayed removal, arming, and detonation callbacks
