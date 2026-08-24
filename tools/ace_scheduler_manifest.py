@@ -249,7 +249,7 @@ MIGRATED_EVIDENCE = {
     "ACE.Wind": ("partial", "native activation/disable/teardown; full reset broadcast/cadence parity open"),
     "ACE.RenderPropDamage": ("partial", "LuaJIT coalescing/cadence/reload/teardown; native packet parity open"),
     "ACE.WindSensorThink": ("partial", "LuaJIT cadence, fallback, removal, reload, and key-ownership coverage; native v34 two-sensor cadence, one additional fallback update each, resume, output-snapshot parity, isolation, and deferred teardown pass; connected Wire packet ordering and larger-scale load scaling open"),
-    "ACE.ScalableResync": ("partial", "LuaJIT reverse-order snapshot, one-per-tick pacing, replacement, disconnect cancellation, and enable/disable fallback coverage; native recipient/order/tick pacing and lifecycle evidence open"),
+    "ACE.ScalableResync": ("partial", "LuaJIT reverse-order live-table parity, one-per-tick pacing, replacement, disconnect cancellation, reload, and enable/disable fallback coverage; native v36 real-bot recipient/order/toggle/teardown gate passed with 14.971-15.379 ms scheduled spacing and 15.009-30.029 ms fallback spacing; direct net receiver and disconnect cancellation remain open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
