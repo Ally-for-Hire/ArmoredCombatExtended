@@ -22,10 +22,18 @@ class SchedulerManifestTests(unittest.TestCase):
         self.assertLess(source.index(damage_call), source.index(route))
         self.assertIn('util.Effect( "ACE_Scaled_Detonation", Flash )', source[source.index(route):])
 
+    def test_flare_think_integration_routes_lifecycle_and_fallback(self):
+        source = (REPO / "lua/entities/ace_flare/init.lua").read_text(encoding="utf-8")
+        self.assertIn("if ACE.RegisterFlareThink then ACE.RegisterFlareThink(self) end", source)
+        self.assertIn("if ACE.UnregisterFlareThink then ACE.UnregisterFlareThink(ent) end", source)
+        self.assertIn("local scheduled = ACE.FlareThink and ACE.FlareThink(self)", source)
+        self.assertIn("if scheduled ~= nil then return scheduled end", source)
+        self.assertIn("self:StopParticles()", source)
+
     def test_current_inventory_is_explicit_and_evidenced(self):
         rows = manifest.scan(REPO)
-        self.assertEqual(len(rows), 223)
-        self.assertEqual(Counter(row["status"] for row in rows), Counter({"migrated": 79, "engine-bound": 87, "blocked": 57}))
+        self.assertEqual(len(rows), 227)
+        self.assertEqual(Counter(row["status"] for row in rows), Counter({"migrated": 85, "engine-bound": 85, "blocked": 57}))
         self.assertEqual({row["status"] for row in rows}, {"migrated", "engine-bound", "blocked"})
         self.assertTrue(all("evidence_state" in row for row in rows if row["status"] == "migrated"))
         migrated = {(row["source"], row["line"], row["occurrence"]) for row in rows if row["status"] == "migrated"}

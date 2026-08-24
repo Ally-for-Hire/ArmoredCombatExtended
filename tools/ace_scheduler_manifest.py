@@ -95,7 +95,7 @@ REVIEWED_ROWS = {
     "lua/entities/ace_explosive_prebuilt/init.lua": [(reviewed(153), "blocked", "entity validity and delayed-callback contract")],
     "lua/entities/ace_flare/init.lua": [
         (reviewed(35), "migrated", "ACE.EntityRemoval"),
-        (reviewed(55, 71), "engine-bound", "entity Think/lifecycle/Wire ordering contract"),
+        (reviewed(57, 75), "migrated", "ACE.FlareThink"),
     ],
     "lua/entities/ace_gforce_meter/init.lua": [(reviewed(161, 165, 178), "migrated", "ACE.GForceMeterThink")],
     "lua/entities/ace_grenade/init.lua": [(reviewed(34), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
@@ -129,6 +129,7 @@ REVIEWED_ROWS = {
     "lua/acf/server/sv_ace_gun_autosound_scheduler.lua": [(reviewed(24, 32, 42, 69, 121), "migrated", "ACE.GunAutoSound")],
     "lua/acf/server/sv_ace_ammo_cookoff_scheduler.lua": [(reviewed(24, 37, 51, 73, 127), "migrated", "ACE.AmmoCookoffFlash")],
     "lua/acf/server/sv_ace_damage_effect_scheduler.lua": [(reviewed(24, 32, 44, 70, 118), "migrated", "ACE.DamageDetonationEffect")],
+    "lua/acf/server/sv_ace_flare_scheduler.lua": [(reviewed(31, 131, 167, 173), "migrated", "ACE.FlareThink")],
     "lua/entities/ace_wind_sensor/init.lua": [(reviewed(110, 113, 123), "migrated", "ACE.WindSensorThink")],
     "lua/entities/acf_ammo/init.lua": [(reviewed(786, 837, 870, 876, 882, 933, 992), "blocked", "physics/fuse/entity-state contract"), (reviewed(963), "migrated", "ACE.AmmoCookoffFlash")],
     "lua/entities/acf_engine/init.lua": [(reviewed(503, 561, 1132), "blocked", "physics/fuse/entity-state contract")],
@@ -198,13 +199,14 @@ REVIEWED_FILE_HASHES = {
     'lua/entities/ace_ecm/init.lua': 'ee0dac09f89f4b9fd8e877b343b0fac4282e59246288abbd5b972c1051aa1097',
     'lua/entities/ace_explosive/init.lua': '4433b504580fa2a0142be3bcbd1e78cae7b775a5239ccb17b6d1274f6f490c58',
     'lua/entities/ace_explosive_prebuilt/init.lua': 'f3b41a5d9e53e5167a8141e54cf25463c01966413cf84f30fa8341feb74a3994',
-    'lua/entities/ace_flare/init.lua': 'b8fcc1742a7ff1e869395bb0096aa877e43f8e3900dbd0f66b9aedbef68adee7',
+    'lua/entities/ace_flare/init.lua': 'd342bd1739001803443ddd206404ead3720578278314ab287679b35978cc86e6',
     'lua/entities/ace_gforce_meter/init.lua': 'bde438fadfd068d41cc6dd7bc35879f050746a5c8b8f7e42af1b94aa2c2cfe33',
     'lua/acf/server/sv_ace_gforce_meter_scheduler.lua': '72f34d9b26b747bb097aed025dbd7e13bab8e96fefb43c3e416a0dc6a2ff4be9',
     'lua/acf/server/sv_ace_debris_scheduler.lua': '4ced35a03edbf543a0b46e31ffb3627e1cac51ef487b298d77dbbb2553bec4d8',
     'lua/acf/server/sv_ace_gun_autosound_scheduler.lua': '7c29be7b7bd1892d9647b64f1b8032bc10a04d97baebf031d9c6ac01505e434e',
     'lua/acf/server/sv_ace_ammo_cookoff_scheduler.lua': '9b209ac32d95d7c769f3f29e3c897d3e4e47efeb935904b7136940aa1618cd7d',
     'lua/acf/server/sv_ace_damage_effect_scheduler.lua': '38ed788825d1437eddced18ee1762e6ce1540b6ea6827d2466c242bb83040939',
+    'lua/acf/server/sv_ace_flare_scheduler.lua': 'b8ee6454b88d87260dcf57d717fe88a81dc6cb4ba7e082d956a05a618b3bd2c2',
     'lua/entities/ace_wind_sensor/init.lua': 'b49276a98f4824d6010131505db631f31e23b81421c3e1575fc12934bd4b6e5e',
     'lua/entities/ace_grenade/init.lua': '416eb0dcd5b384e7e1127f66eae9b5d1a7d6031d2aaa1c0bd0892f0a571c980b',
     'lua/entities/ace_irst/init.lua': '59f203bb2d3ff1ecdfbc6986856dc6f971fbb3b9d211b8a491395af41baff4a3',
@@ -268,6 +270,7 @@ MIGRATED_EVIDENCE = {
     "ACE.GunAutoSound": ("partial", "LuaJIT heap/fallback parity for independent delayed gun sounds, argument preservation, invalid-gun guard, invalidation-before-delivery, reload, and disable restoration pass; native sound delivery and larger-scale dispatch cost remain open"),
     "ACE.AmmoCookoffFlash": ("partial", "LuaJIT heap/fallback parity for independent delayed flashes, dynamic position capture, invalid-ammo guard, invalidation-before-reload cleanup, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
     "ACE.DamageDetonationEffect": ("partial", "LuaJIT heap/fallback parity for independent delayed detonation effects, argument preservation, reload, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
+    "ACE.FlareThink": ("partial", "LuaJIT fixed-step signature parity, native fallback phase, underwater stop/frozen radar signature, disable, unregister, and enabled-reload coverage pass; native flare/radar observation and larger-scale cadence cost remain open"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
@@ -344,11 +347,17 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_damage_effect_scheduler.lua", 32, 1): "timer.Remove",
     ("lua/acf/server/sv_ace_damage_effect_scheduler.lua", 44, 1): "timer.Create",
     ("lua/acf/server/sv_ace_damage_effect_scheduler.lua", 70, 1): "timer.Remove",
+    ("lua/acf/server/sv_ace_flare_scheduler.lua", 31, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_flare_scheduler.lua", 131, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_flare_scheduler.lua", 167, 1): "NextThink(",
+    ("lua/acf/server/sv_ace_flare_scheduler.lua", 173, 1): "ACE.Scheduler.RegisterAdapter(",
     ("lua/acf/server/sv_acfdamage.lua", 1682, 1): "timer.Simple",
     ("lua/entities/acf_ammo/init.lua", 963, 1): "timer.Simple",
     ("lua/entities/acf_gun/init.lua", 1174, 1): "timer.Simple",
     ("lua/entities/ace_debris.lua", 30, 1): "timer.Simple",
     ("lua/entities/ace_flare/init.lua", 35, 1): "timer.Simple",
+    ("lua/entities/ace_flare/init.lua", 57, 1): "function ENT:Think(",
+    ("lua/entities/ace_flare/init.lua", 75, 1): "NextThink(",
     ("lua/entities/ace_scalability/init.lua", 146, 1): "timer.Create",
 }
 

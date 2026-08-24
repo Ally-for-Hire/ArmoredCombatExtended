@@ -22,4 +22,7 @@ replies to maintainers are the human author's own words.
 - **Namespace `ACE.`** for new code (`ACF.` / `ACF_` are legacy aliases).
 - **No build step.** Lint: glualint (`.glualint.json`). Tests: `python tests/run_luajit_tests.py`;
   native GLuaTest specs in `lua/tests/ace/*.lua` run in CI on a real GMod server.
+- **Test behavior, not arbitrary internals.** Prefer comparisons with the prior/legacy path across
+  representative inputs and lifecycle transitions. Keep exact assertions only where they protect an
+  explicit existing contract or integration boundary.
 - **Document public functions with LDoc** (format in [CONTRIBUTING.md](CONTRIBUTING.md)).

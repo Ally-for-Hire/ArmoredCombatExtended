@@ -44,15 +44,19 @@ function ENT:Initialize()
 
 
 	ACE.CMTable[self] = true
+	if ACE.RegisterFlareThink then ACE.RegisterFlareThink(self) end
 
 	self:CallOnRemove( "ACEFlareRemove", function(ent)
 		ACE.CMTable[ent] = nil
+		if ACE.UnregisterFlareThink then ACE.UnregisterFlareThink(ent) end
 	end )
 
 	table.insert( ACE.contraptionEnts, self )
 end
 
 function ENT:Think()
+	local scheduled = ACE.FlareThink and ACE.FlareThink(self)
+	if scheduled ~= nil then return scheduled end
 
 	if self:WaterLevel() == 3 then
 		self.Thermal = 0
