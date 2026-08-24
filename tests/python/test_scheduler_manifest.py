@@ -13,10 +13,19 @@ REPO = Path(__file__).resolve().parents[2]
 
 
 class SchedulerManifestTests(unittest.TestCase):
+    def test_damage_effect_route_preserves_synchronous_damage_and_fallback(self):
+        source = (REPO / "lua/acf/server/sv_acfdamage.lua").read_text(encoding="utf-8")
+        damage_call = "ACE.HE( AvgPos , vector_origin , HEWeight , HEWeight , Inflictor , ent, ent, BlastPenRatio )"
+        route = "if not (ACE and ACE.ScheduleDamageDetonationEffect and ACE.ScheduleDamageDetonationEffect(AvgPos, VisualRadius, 0.001)) then\n\t\t\ttimer.Simple(0.001, function()"
+        self.assertIn(damage_call, source)
+        self.assertIn(route, source)
+        self.assertLess(source.index(damage_call), source.index(route))
+        self.assertIn('util.Effect( "ACE_Scaled_Detonation", Flash )', source[source.index(route):])
+
     def test_current_inventory_is_explicit_and_evidenced(self):
         rows = manifest.scan(REPO)
-        self.assertEqual(len(rows), 218)
-        self.assertEqual(Counter(row["status"] for row in rows), Counter({"migrated": 73, "engine-bound": 87, "blocked": 58}))
+        self.assertEqual(len(rows), 223)
+        self.assertEqual(Counter(row["status"] for row in rows), Counter({"migrated": 79, "engine-bound": 87, "blocked": 57}))
         self.assertEqual({row["status"] for row in rows}, {"migrated", "engine-bound", "blocked"})
         self.assertTrue(all("evidence_state" in row for row in rows if row["status"] == "migrated"))
         migrated = {(row["source"], row["line"], row["occurrence"]) for row in rows if row["status"] == "migrated"}
