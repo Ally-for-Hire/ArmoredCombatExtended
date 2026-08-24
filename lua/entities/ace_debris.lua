@@ -26,10 +26,13 @@ function ENT:Initialize()
 	end
 
 	if ACE.DebrisLifeTime > 0 then
-		timer.Simple(ACE.DebrisLifeTime, function()
-			if IsValid(self) then
-				self:Remove()
-			end
+		if not (ACE.ScheduleDebrisRemoval and ACE.ScheduleDebrisRemoval(self, ACE.DebrisLifeTime)) then
+			timer.Simple(ACE.DebrisLifeTime, function()
+				if IsValid(self) then self:Remove() end
+			end)
+		end
+		self:CallOnRemove("ACE_DebrisSchedulerRemove", function(ent)
+			if ACE.UnregisterDebrisRemoval then ACE.UnregisterDebrisRemoval(ent) end
 		end)
 	end
 end

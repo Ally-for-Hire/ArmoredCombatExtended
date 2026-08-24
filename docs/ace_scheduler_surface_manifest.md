@@ -14,8 +14,8 @@ The first scan found 127 `hook.Add`/`hook.Run` references, 83 timer references, 
 non-scheduling event hooks and compatibility aliases, so they are discovery counts, not migration
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
-The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 203
-scheduling rows: 53 `migrated`, 87 `engine-bound`, 63 `blocked`, and zero `pending`. It records
+The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 208
+scheduling rows: 59 `migrated`, 87 `engine-bound`, 62 `blocked`, and zero `pending`. It records
 the source file, line, occurrence, scheduling primitive, preceding-declaration hint, disposition,
 reason, and—when routed—its current evidence state. The hint is a navigation aid, not an ownership
 proof.
@@ -55,6 +55,7 @@ explicit integer priority without changing the timing contract of current caller
 | Scalable-entity resync | `lua/entities/ace_scalability/init.lua:131-153`, `lua/acf/server/sv_ace_scalability_scheduler.lua:1-144` | `migrated (opt-in; evidence partial)` | Per-player reverse-order resync uses one keyed heap job, the request-captured live table reference, one entity per engine tick, replacement/cancellation, disconnect cleanup, and timer fallback when disabled. LuaJIT coverage passes; native v36 with real entities and a bot recipient passed order, recipient assertions, scheduler/fallback toggle, teardown, and measured scheduled spacing of 14.971-15.379 ms plus fallback spacing of 15.009-30.029 ms. A real client-triggered request/packet-delivery path and disconnect-cancellation evidence remain open. |
 | Virtual heat-source cadence | `lua/entities/ace_vheat_source/init.lua:133-159`, `lua/acf/server/sv_ace_vheat_source_scheduler.lua:1-126` | `migrated (opt-in; evidence partial)` | Self-contained fixed 100 ms heat integration uses one keyed heap node per entity, preserves the exact fixed-step update, Wire output/overlay order, entity removal, fallback phase, and enabled reload cleanup. LuaJIT coverage passes; native v46 first-step parity for the first scheduled source, real-entity cadence/removal, and clean scheduler disable/enable teardown path pass with 106.613 ms first spacing and 105.530-107.074 ms survivor spacing. Post-enable recurrence, connected Wire packet, and larger-scale load scaling remain open. |
 | G-force-meter cadence | `lua/entities/ace_gforce_meter/init.lua:161-178`, `lua/acf/server/sv_ace_gforce_meter_scheduler.lua:1-119` | `migrated (opt-in; evidence partial)` | Self-contained fixed 50 ms position-delta acceleration, smoothing, five Wire outputs, and overlay update use one keyed heap node per entity while preserving output/overlay order and engine fallback. LuaJIT coverage passes cadence, fallback phase, removal, and enabled reload cleanup; native v51 real entities passed stationary first-step parity at `GForce=1`, 59.486-61.438 ms survivor cadence, removal isolation, and clean disable/enable teardown. Dynamic physics parity, connected Wire packet, and larger-scale load scaling remain open. |
+| Debris lifetime removal | `lua/entities/ace_debris.lua:28-36`, `lua/acf/server/sv_ace_debris_scheduler.lua:1-130` | `migrated (opt-in; evidence partial)` | One-shot validity-guarded removal uses a stable heap key when enabled and restores the original timer behavior when disabled or unavailable. LuaJIT coverage passes heap/fallback parity, replacement, cancellation, invalid-entity guard, and disable restoration. Native real-debris lifetime and larger-scale timer/dispatch cost remain open. |
 | ACE scheduler dispatch | `lua/acf/server/sv_ace_scheduler.lua:285` | `migrated` | Shared dispatch now hosts opt-in point, cleanup, wind, permission, safe-zone, visual-damage, scalable-resync, and virtual-heat-source adapters; physics and lifecycle callbacks remain outside it. |
 | Bullet flight Tick | `lua/acf/server/sv_acfballistics.lua:335` | `blocked` | Physics, collision, damage, and authoritative event ordering. |
 | Point/damage hook dispatch | `lua/acf/server/sv_acfbase.lua:100-132` | `blocked` | Hook return values are synchronous control flow. |
@@ -105,8 +106,8 @@ engine-bound for the following reasons:
   `GForce=1`, 59.486-61.438 ms survivor cadence, removal isolation, and clean disable/enable
   teardown. Dynamic physics parity, connected Wire packets, and larger-scale load scaling remain
   open; v50 remains diagnostic-only because its first probe used the descriptive Wire name.
-- `lua/entities/ace_debris.lua`, `ace_flare/init.lua`, `ace_explosive/init.lua`,
-  `ace_explosive_prebuilt/init.lua`, `ace_mine/init.lua`, `ace_slammine/init.lua`, and
+- `ace_flare/init.lua`, `ace_explosive/init.lua`, `ace_explosive_prebuilt/init.lua`,
+  `ace_mine/init.lua`, `ace_slammine/init.lua`, and
   `ace_smokegrenade/init.lua`: `blocked`; delayed removal, arming, and detonation callbacks
   capture entities and must preserve validity, damage, and effect ordering.
 - `lua/acf/shared/rounds/roundclusterap.lua`, `roundclusterhe.lua`, `roundclusterheat.lua`,
