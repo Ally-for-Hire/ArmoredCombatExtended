@@ -87,6 +87,16 @@ assert(scheduler.Run(0).Ran == 1 and snapshotCount == 1, "new due work ran in th
 assert(scheduler.Run(0).Ran == 1 and snapshotCount == 11, "deferred work did not run on the next pass")
 
 reset()
+local limitedOrder = {}
+for _, key in ipairs({ "first", "second", "third" }) do
+	scheduler.Attach(key, function() limitedOrder[#limitedOrder + 1] = key end, 0)
+end
+local limitedStats = scheduler.Run(0, 2)
+assert(limitedStats.Due == 2 and limitedStats.Ran == 2, "callback budget did not limit the current snapshot")
+assert(scheduler.GetSize() == 1 and table.concat(limitedOrder) == "firstsecond", "limited dispatch changed FIFO behavior")
+assert(scheduler.Run(0).Ran == 1 and table.concat(limitedOrder) == "firstsecondthird", "budgeted work was lost or duplicated")
+
+reset()
 local replaced = 0
 scheduler.Attach("same", function() replaced = replaced + 1 end, 5)
 scheduler.Attach("same", function() replaced = replaced + 10 end, 5)

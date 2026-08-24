@@ -24,6 +24,11 @@ means a new scheduling row has not yet received an explicit line-level dispositi
 also carry an evidence state (`passing` or `partial`) and a concise gate note. CI runs this strict
 check alongside the Python and LuaJIT offline suites.
 
+The zero-pending result proves completeness only for the generator's recognized static call
+patterns. It does not prove that dynamically constructed, aliased, or indirect timer/hook calls
+are absent; those require a separate source audit before the manifest can be treated as exhaustive
+beyond this grammar.
+
 The heap ordering key is `(due time, priority, insertion sequence)`. Priority defaults to zero, so
 existing adapters retain their FIFO order for equal due times; future phase adapters can use an
 explicit integer priority without changing the timing contract of current callers.
