@@ -1,0 +1,13 @@
+{
+  "ace_commit": "252794272e3ce2cf8b8cf68628aa3ff7cd5f79b7",
+  "errors": [],
+  "ok": true,
+  "schema": 1,
+  "scope": "diagnostic only: the probe sampled Think rather than the engine Tick hook; idle cadence and the 1000-callback phase are not sufficient for a final whole-server lag claim",
+  "phases": [
+    {"size": 0, "warmup_ticks": 10, "measured_ticks": 59, "think_interval_ms_median": 0.09799999999771103, "think_interval_ms_max": 92.72620000000131, "scheduler_work_ms_median": 0, "scheduler_work_ms_max": 0, "dispatch_ms_median": 0, "dispatch_ms_max": 0},
+    {"size": 1000, "warmup_ticks": 10, "measured_ticks": 8, "think_interval_ms_median": 15.043399999999707, "think_interval_ms_max": 15.939500000001772, "scheduler_work_ms_median": 2.5940999999995995, "scheduler_work_ms_max": 2.8962999999997407, "dispatch_ms_median": 0.19899999999850593, "dispatch_ms_max": 0.2655999999987557},
+    {"size": 5000, "warmup_ticks": 10, "measured_ticks": 59, "think_interval_ms_median": 12.27180000000061, "think_interval_ms_max": 41.25450000000086, "scheduler_work_ms_median": 11.67029999999869, "scheduler_work_ms_max": 40.88119999999762, "dispatch_ms_median": 1.4103000000034172, "dispatch_ms_max": 2.7588999999998975},
+    {"size": 10000, "warmup_ticks": 10, "measured_ticks": 59, "think_interval_ms_median": 22.852499999999054, "think_interval_ms_max": 68.48540000000014, "scheduler_work_ms_median": 22.55830000000003, "scheduler_work_ms_max": 68.22700000000026, "dispatch_ms_median": 2.7485999999967703, "dispatch_ms_max": 5.768299999999726}
+  ]
+}
