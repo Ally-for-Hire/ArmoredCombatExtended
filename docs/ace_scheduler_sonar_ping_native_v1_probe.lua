@@ -132,6 +132,29 @@ local function begin()
 				timer.Simple(0.25, function()
 					result.phases.invalid_base = { records = pingRecordCount(), heap = pingHeapCount() }
 					if result.phases.invalid_base.records ~= 0 or result.phases.invalid_base.heap ~= 0 then fail("invalid-base request retained state") end
+
+					local scaleBase = makeBase()
+					result.phases.scale = {}
+					for _, count in ipairs({ 1000, 5000, 10000 }) do
+						local due = CurTime() + 0.1
+						local enqueueStart = SysTime()
+						for pingId = 1, count do
+							local scaled = makeContraption(scaleBase, count * 100000 + pingId, CurTime() - 1)
+							if not ACE.ScheduleSonarPingExpiry(scaled, count * 100000 + pingId, 0.1) then fail("scale request rejected") end
+						end
+						local enqueueMs = (SysTime() - enqueueStart) * 1000
+						local dispatchStart = SysTime()
+						local stats = scheduler.Run(due)
+						local dispatchMs = (SysTime() - dispatchStart) * 1000
+						result.phases.scale[tostring(count)] = {
+							enqueue_ms = enqueueMs,
+							dispatch_ms = dispatchMs,
+							ran = stats.Ran,
+							heap = pingHeapCount(),
+							records = pingRecordCount(),
+						}
+						if stats.Ran ~= count or result.phases.scale[tostring(count)].heap ~= 0 or result.phases.scale[tostring(count)].records ~= 0 then fail("scale run did not drain") end
+					end
 					cleanup()
 				end)
 			end)
