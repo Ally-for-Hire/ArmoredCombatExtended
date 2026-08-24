@@ -274,7 +274,7 @@ MIGRATED_EVIDENCE = {
     "ACE.AmmoCookoffFlash": ("partial", "LuaJIT heap/fallback parity for independent delayed flashes, dynamic position capture, invalid-ammo guard, invalidation-before-reload cleanup, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
     "ACE.DamageDetonationEffect": ("partial", "LuaJIT heap/fallback parity for independent delayed detonation effects, argument preservation, reload, and disable restoration pass; native effect delivery and larger-scale dispatch cost remain open"),
     "ACE.FlareThink": ("partial", "LuaJIT fixed-step signature parity, native fallback phase, underwater stop/frozen radar signature, disable, unregister, and enabled-reload coverage pass; native v2 real-entity cadence, disable-to-zero, re-enable fallback, and removal quiescence pass (docs/ace_scheduler_flare_native_v2.json); native underwater behavior and larger-scale cadence cost remain open"),
-    "ACE.SonarTravelSound": ("partial", "LuaJIT behavioral parity for delayed sonar travel audio/debug presentation, independent records, invalid-base guarding, reload, and disable fallback pass; native delivery and larger-scale dispatch cost remain open"),
+    "ACE.SonarTravelSound": ("partial", "LuaJIT behavioral parity plus native v1 real-entity adapter evidence for heap/timer selection, disable/re-enable fallback, due-time delivery, invalid-base cleanup, and post-cleanup quiescence; audible delivery and larger-scale dispatch cost remain open; see docs/ace_scheduler_sonar_native_v1.json"),
 }
 
 EXPECTED_MIGRATED_PRIMITIVES = {
