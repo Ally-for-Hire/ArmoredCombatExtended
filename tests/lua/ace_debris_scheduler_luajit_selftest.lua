@@ -62,6 +62,12 @@ assert(next(timers) == nil and scheduler.GetSize() == 1, "enabled scheduling did
 assert(scheduler.Run(4).Ran == 0 and heapEntity.removed == 0, "heap callback ran early")
 assert(scheduler.Run(5).Ran == 1 and heapEntity.removed == 1, "heap callback did not remove debris")
 
+local flare = makeEntity()
+now = 10
+assert(ACE.ScheduleEntityRemoval(flare, 2, "Flare"), "generic flare scheduling was rejected")
+assert(scheduler.Run(11).Ran == 0 and flare.removed == 0, "flare callback ran early")
+assert(scheduler.Run(12).Ran == 1 and flare.removed == 1, "generic flare callback did not remove entity")
+
 local toggled = makeEntity()
 now = 10
 assert(ACE.ScheduleDebrisRemoval(toggled, 5), "toggle fixture was rejected")

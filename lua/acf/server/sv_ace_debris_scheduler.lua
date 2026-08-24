@@ -2,13 +2,14 @@ if CLIENT then return end
 
 ACE = ACE or {}
 
-local AdapterKey = "ACE.DebrisRemoval"
-local State = ACE.DebrisRemovalSchedulerState or {
+local AdapterKey = "ACE.EntityRemoval"
+local State = ACE.EntityRemovalSchedulerState or ACE.DebrisRemovalSchedulerState or {
 	Records = setmetatable({}, { __mode = "k" }),
 	NextId = 0,
 	Enabled = false,
 }
 
+ACE.EntityRemovalSchedulerState = State
 ACE.DebrisRemovalSchedulerState = State
 State.Records = State.Records or setmetatable({}, { __mode = "k" })
 State.NextId = State.NextId or 0
@@ -16,7 +17,7 @@ State.NextId = State.NextId or 0
 if State.Cleanup then State.Cleanup() end
 
 local function TimerName(record)
-	return "ACE_DebrisRemoval_" .. record.Id
+	return "ACE_EntityRemoval_" .. record.Id
 end
 
 local function Detach(record)
@@ -84,11 +85,12 @@ end
 
 State.Cleanup = Disable
 
---- Schedules one-shot debris lifetime removal through the optional heap.
--- @param ent Entity Debris entity to remove after its lifetime.
+--- Schedules one-shot entity removal through the optional heap.
+-- @param ent Entity Entity to remove after its lifetime.
 -- @param delay number Lifetime in seconds; values below zero are clamped to now.
+-- @param kind string Stable adapter key category for the entity class.
 -- @return boolean Whether the request was accepted.
-function ACE.ScheduleDebrisRemoval(ent, delay)
+function ACE.ScheduleEntityRemoval(ent, delay, kind)
 	if not IsValid(ent) or type(delay) ~= "number" or delay ~= delay or delay == math.huge or delay == -math.huge then
 		return false
 	end
@@ -99,7 +101,7 @@ function ACE.ScheduleDebrisRemoval(ent, delay)
 	State.NextId = State.NextId + 1
 	local record = {
 		Id = State.NextId,
-		Key = AdapterKey .. "." .. State.NextId,
+		Key = AdapterKey .. "." .. (kind or "Entity") .. "." .. State.NextId,
 		Due = CurTime() + math.max(0, delay),
 		Token = 0,
 		ActiveToken = 0,
@@ -114,11 +116,16 @@ function ACE.ScheduleDebrisRemoval(ent, delay)
 	return true
 end
 
---- Cancels a pending debris lifetime removal.
--- @param ent Entity Debris entity whose removal should be canceled.
-function ACE.UnregisterDebrisRemoval(ent)
+--- Cancels a pending entity lifetime removal.
+-- @param ent Entity Entity whose removal should be canceled.
+function ACE.UnregisterEntityRemoval(ent)
 	Cancel(ent, State.Records[ent])
 end
+
+ACE.ScheduleDebrisRemoval = function(ent, delay)
+	return ACE.ScheduleEntityRemoval(ent, delay, "Debris")
+end
+ACE.UnregisterDebrisRemoval = ACE.UnregisterEntityRemoval
 
 local Adapter = { Enable = Enable, Disable = Disable }
 if ACE.Scheduler then
@@ -128,4 +135,3 @@ else
 	ACE.SchedulerAdapterDefinitions = ACE.SchedulerAdapterDefinitions or {}
 	ACE.SchedulerAdapterDefinitions[AdapterKey] = Adapter
 end
-

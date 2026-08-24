@@ -31,10 +31,13 @@ function ENT:Initialize()
 		phys:Wake()
 	end
 
-	timer.Simple(self.Life, function()
-		if IsValid(self) then
-			self:Remove()
-		end
+	if not (ACE.ScheduleEntityRemoval and ACE.ScheduleEntityRemoval(self, self.Life, "Flare")) then
+		timer.Simple(self.Life, function()
+			if IsValid(self) then self:Remove() end
+		end)
+	end
+	self:CallOnRemove("ACE_FlareSchedulerRemove", function(ent)
+		if ACE.UnregisterEntityRemoval then ACE.UnregisterEntityRemoval(ent) end
 	end)
 
 	self:SetRenderMode( RENDERMODE_TRANSCOLOR )
