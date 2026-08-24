@@ -15,7 +15,7 @@ non-scheduling event hooks and compatibility aliases, so they are discovery coun
 targets. The scan found 79 files with at least one timer, Think/NextThink, or Think/Tick hook.
 
 The reproducible line-level generator `tools/ace_scheduler_manifest.py` currently emits 208
-scheduling rows: 60 `migrated`, 87 `engine-bound`, 61 `blocked`, and zero `pending`. It records
+scheduling rows: 61 `migrated`, 87 `engine-bound`, 60 `blocked`, and zero `pending`. It records
 the source file, line, occurrence, scheduling primitive, preceding-declaration hint, disposition,
 reason, and—when routed—its current evidence state. The hint is a navigation aid, not an ownership
 proof.

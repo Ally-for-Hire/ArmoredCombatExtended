@@ -107,7 +107,7 @@ REVIEWED_ROWS = {
     "lua/entities/ace_missile/init.lua": [(reviewed(114, 121, 657), "blocked", "physics/fuse/entity-state contract")],
     "lua/entities/ace_rwr_dir/init.lua": [(reviewed(86, 89), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_rwr_sphere/init.lua": [(reviewed(84, 87), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
-    "lua/entities/ace_scalability/init.lua": [(reviewed(146), "blocked", "entity validity and delayed-callback contract")],
+    "lua/entities/ace_scalability/init.lua": [(reviewed(146), "migrated", "ACE.ScalableResync")],
     "lua/entities/ace_searchradar/init.lua": [(reviewed(146, 267, 273), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_slammine/cl_init.lua": [(reviewed(30), "engine-bound", "entity Think/lifecycle/Wire ordering contract")],
     "lua/entities/ace_slammine/init.lua": [
@@ -322,6 +322,7 @@ EXPECTED_MIGRATED_PRIMITIVES = {
     ("lua/acf/server/sv_ace_debris_scheduler.lua", 132, 1): "ACE.Scheduler.RegisterAdapter(",
     ("lua/entities/ace_debris.lua", 30, 1): "timer.Simple",
     ("lua/entities/ace_flare/init.lua", 35, 1): "timer.Simple",
+    ("lua/entities/ace_scalability/init.lua", 146, 1): "timer.Create",
 }
 
 
