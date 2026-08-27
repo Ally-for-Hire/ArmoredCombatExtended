@@ -144,7 +144,7 @@ function ACE_CreateBullet( BulletData )
 	BulletData.Index		= ACE.CurBulletIndex
 	BulletData.ActiveFrame = CurrentBallisticsFrame
 	ACE.RegisterBullet(ACE.CurBulletIndex, BulletData)
-	ACE.BulletClient( ACE.CurBulletIndex, ACE.Bullet[ACE.CurBulletIndex], "Init" , 0 )
+	ACE.Net.QueueProjectile( ACE.CurBulletIndex, ACE.Bullet[ACE.CurBulletIndex], "Init" , 0 )
 	ACE.CalcBulletFlight( ACE.CurBulletIndex, ACE.Bullet[ACE.CurBulletIndex] )
 
 	hook.Run("ACE_OnBulletCreation", ACE.CurBulletIndex, ACE.Bullet[ACE.CurBulletIndex] or BulletData)
@@ -253,7 +253,7 @@ do
 	--[[------------------------------------------------------------------------------------------------
 	handles non-terminal ballistics and fusing of bullets
 	]]--------------------------------------------------------------------------------------------------
-	function ACE_CalcBulletFlight( Index, Bullet, BackTraceOverride )
+	function ACE.CalcBulletFlight( Index, Bullet, BackTraceOverride )
 
 		-- perf concern: use direct function call stored on bullet over hook system.
 		if Bullet.PreCalcFlight then Bullet:PreCalcFlight() end
@@ -449,17 +449,17 @@ do
 					ACE.BallisticsStats.Impacts = ACE.BallisticsStats.Impacts + 1
 					if Bullet.ImpactCount and Bullet.ImpactCount > ACE.BallisticsLimits.Impacts then
 
-						ACE.BulletClient( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
+						ACE.Net.QueueProjectile( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
 						ACE.BulletEndFlight = ACE.RoundTypes[Bullet.Type]["endflight"]
 						ACE.BulletEndFlight( Index, Bullet, FlightRes.HitPos, FlightRes.HitNormal )
 					else
 
-						ACE.BulletClient( Index, Bullet, "Update" , 2 , FlightRes.HitPos  )
+						ACE.Net.QueueProjectile( Index, Bullet, "Update" , 2 , FlightRes.HitPos  )
 						ACE.DoBulletsFlight( Index, Bullet )
 					end
 				else
 
-					ACE.BulletClient( Index, Bullet, "Update" , 2 , FlightRes.HitPos  )
+					ACE.Net.QueueProjectile( Index, Bullet, "Update" , 2 , FlightRes.HitPos  )
 					--ACE_CalcBulletFlight( Index, Bullet, true )		--The world ain't going to move, so we say True for the backtrace override
 					ACE.CalcBulletFlight( Index, Bullet, true )		--Backtrace needed for world penetration effects
 				end
@@ -487,12 +487,12 @@ do
 				ACE.BallisticsStats.Impacts = ACE.BallisticsStats.Impacts + 1
 				if Bullet.ImpactCount and Bullet.ImpactCount > ACE.BallisticsLimits.Impacts then
 
-					ACE.BulletClient( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
+					ACE.Net.QueueProjectile( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
 					ACE.BulletEndFlight = ACE.RoundTypes[Bullet.Type]["endflight"]
 					ACE.BulletEndFlight( Index, Bullet, FlightRes.HitPos, FlightRes.HitNormal )
 				else
 
-					ACE.BulletClient( Index, Bullet, "Update" , 3 , FlightRes.HitPos  )
+					ACE.Net.QueueProjectile( Index, Bullet, "Update" , 3 , FlightRes.HitPos  )
 					ACE.CalcBulletFlight( Index, Bullet, true )
 				end
 			end,
@@ -509,7 +509,7 @@ do
 					Bullet.OnEndFlight(Index, Bullet, FlightRes)
 				end
 
-				ACE.BulletClient( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
+				ACE.Net.QueueProjectile( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
 				ACE.BulletEndFlight = ACE.RoundTypes[Bullet.Type]["endflight"]
 				ACE.BulletEndFlight( Index, Bullet, FlightRes.HitPos, FlightRes.HitNormal )
 
@@ -547,7 +547,7 @@ do
 				Bullet.OnEndFlight(Index, Bullet, nil)
 			end -- nil was flightres, garbage data this early in code
 
-				ACE.BulletClient( Index, Bullet, "Update" , 1 , ScaledPos  ) -- defined at bottom
+				ACE.Net.QueueProjectile( Index, Bullet, "Update" , 1 , ScaledPos  )
 				ACE.BulletEndFlight = ACE.RoundTypes[Bullet.Type]["endflight"]
 				ACE.BulletEndFlight( Index, Bullet, ScaledPos, Bullet.Flight:GetNormalized() )
 
@@ -750,10 +750,6 @@ end
 --[[------------------------------------------------------------------------------------------------
 	Provides the data for the bullet effect
 ]]--------------------------------------------------------------------------------------------------
-function ACE_BulletClient( Index, Bullet, Type, Hit, HitPos )
-	ACE.Net.QueueProjectile(Index, Bullet, Type, Hit, HitPos)
-end
-
 --Example Missiledata
 --[[
 MDat = {

@@ -47,7 +47,7 @@ function ACE_Missile_BulletLaunch(BulletData)
 	BulletData.ActiveFrame = ACE.BallisticsFrame
 	local ActiveBullet = ACE.AcquireBullet(BulletData)
 	ACE.RegisterBullet(ACE.CurBulletIndex, ActiveBullet)
-	ACE.BulletClient( ACE.CurBulletIndex, ACE.Bullet[ACE.CurBulletIndex], "Init" , 0 )
+	ACE.Net.QueueProjectile( ACE.CurBulletIndex, ACE.Bullet[ACE.CurBulletIndex], "Init" , 0 )
 
 end
 

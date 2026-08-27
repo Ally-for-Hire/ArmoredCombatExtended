@@ -33,9 +33,11 @@ function ACE_RegisterBullet(Index, Bullet)
 	ACE.Bullet[Index] = Bullet
 end
 
-function ACE_BulletClient(_, Bullet)
-	clientBullet = Bullet
-end
+ACE.Net = {
+	QueueProjectile = function(_, Bullet)
+		clientBullet = Bullet
+	end,
+}
 
 setmetatable(ACE, {
 	__index = function(_, key)

@@ -226,13 +226,13 @@ function ENT:DoReplicatedPropHit(Bullet)
 
 		if Bullet.OnPenetrated then Bullet.OnPenetrated(Index, Bullet, FlightRes) end
 
-		ACE_BulletClient( Index, Bullet, "Update" , 2 , FlightRes.HitPos  )
-		ACE_CalcBulletFlight( Index, Bullet, true )
+		ACE.Net.QueueProjectile( Index, Bullet, "Update" , 2 , FlightRes.HitPos  )
+		ACE.CalcBulletFlight( Index, Bullet, true )
 	else
 
 		if Bullet.OnEndFlight then Bullet.OnEndFlight(Index, Bullet, FlightRes) end
 
-		ACE_BulletClient( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
+		ACE.Net.QueueProjectile( Index, Bullet, "Update" , 1 , FlightRes.HitPos  )
 		local bulletEndFlight = ACE.RoundTypes[Bullet.Type]["endflight"]
 		bulletEndFlight( Index, Bullet, FlightRes.HitPos, FlightRes.HitNormal )
 	end

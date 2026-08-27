@@ -27,7 +27,7 @@ net.Receive("ACE_HotProjectile", function()
 	end
 end)
 
-function ACE_ManageBulletEffects()
+local function ManageBulletEffects()
 
 	if next(ACE.BulletEffect) then
 
@@ -37,9 +37,9 @@ function ACE_ManageBulletEffects()
 	end
 end
 hook.Remove( "Think", "ACE_ManageBulletEffects" )
-hook.Add("Think", "ACE_ManageBulletEffects", ACE_ManageBulletEffects)
+hook.Add("Think", "ACE_ManageBulletEffects", ManageBulletEffects)
 
-function ACE_SimBulletFlight( Bullet, Index )
+function ACE.SimBulletFlight( Bullet, Index )
 
 	if not Bullet or not Index then return end
 

@@ -19,7 +19,9 @@ replies to maintainers are the human author's own words.
 
 - **Line endings: LF.** Don't bulk-reformat; verify a diff's churn is real with
   `git diff --numstat` vs `git diff --ignore-all-space --numstat`.
-- **Namespace `ACE.`** for new code (`ACF.` / `ACF_` are legacy aliases).
+- **Namespace `ACE.`** for new code (`ACF.` / `ACF_` are legacy aliases). Do not add canonical
+  process-wide `ACE_*` Lua functions: public APIs belong under `ACE.*`, private helpers are local,
+  and a retained old spelling requires an explicitly verified external consumer and adapter note.
 - **No build step.** Lint: glualint (`.glualint.json`). Tests: `python tests/run_luajit_tests.py`;
   native GLuaTest specs in `lua/tests/ace/*.lua` run in CI on a real GMod server.
 - **Document public functions with LDoc** (format in [CONTRIBUTING.md](CONTRIBUTING.md)).
