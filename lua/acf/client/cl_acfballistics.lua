@@ -1,6 +1,32 @@
 
 ACE.BulletEffect = ACE.BulletEffect or {}
 
+net.Receive("ACE_HotProjectile", function()
+	local Count = net.ReadUInt(6)
+
+	for _ = 1, Count do
+		local Data = EffectData()
+		local Index = net.ReadUInt(13)
+		local IsSpawn = net.ReadBool()
+		local Pos = net.ReadVector()
+		local Flight = net.ReadVector()
+
+		Data:SetMaterialIndex(Index)
+		Data:SetOrigin(Pos)
+		Data:SetStart(Flight / 10)
+
+		if IsSpawn then
+			Data:SetEntity(net.ReadEntity())
+			Data:SetScale(0)
+			Data:SetAttachment(net.ReadBool() and 1 or 0)
+		else
+			Data:SetScale(net.ReadUInt(2))
+		end
+
+		util.Effect("ACE_BulletEffect", Data, true, true)
+	end
+end)
+
 function ACE_ManageBulletEffects()
 
 	if next(ACE.BulletEffect) then
