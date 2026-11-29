@@ -1,0 +1,1533 @@
+{
+  "schema": 1,
+  "findings": [
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/client/cl_acemenu_gui.lua",
+      "line": 1638,
+      "message": "recursive function Refresh needs a finite runtime termination contract",
+      "symbol": "Refresh",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/client/cl_acemenu_gui.lua",
+      "line": 469,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/client/cl_acemenu_gui.lua",
+      "line": 790,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/acf/client/cl_acemenu_gui.lua",
+      "line": 790,
+      "message": "timer 'ACE_DebounceSettingUpdate_' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/client/cl_soundbase.lua",
+      "line": 681,
+      "message": "recursive function event:OnArrived needs a finite runtime termination contract",
+      "symbol": "event:OnArrived",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_acfdamage.lua",
+      "line": 372,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_acfdamage.lua",
+      "line": 1837,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 586,
+      "message": "recursive function plyBySID needs a finite runtime termination contract",
+      "symbol": "plyBySID",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 645,
+      "message": "recursive function this.RefreshPlyDPFriends needs a finite runtime termination contract",
+      "symbol": "this.RefreshPlyDPFriends",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 661,
+      "message": "recursive function this.SendPermissionsState needs a finite runtime termination contract",
+      "symbol": "this.SendPermissionsState",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 111,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 524,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 524,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 526,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/acf/server/sv_acfpermission.lua",
+      "line": 526,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_contraption.lua",
+      "line": 108,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_contraption.lua",
+      "line": 324,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/acf/server/sv_contraption.lua",
+      "line": 324,
+      "message": "timer 'PeriodicCleanup' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/server/sv_contraptionlegality.lua",
+      "line": 369,
+      "message": "recursive function ACE.EnsurePointsState needs a finite runtime termination contract",
+      "symbol": "ACE.EnsurePointsState",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_contraptionlegality.lua",
+      "line": 76,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/server/sv_crewseat_base.lua",
+      "line": 126,
+      "message": "recursive function dumpSeat needs a finite runtime termination contract",
+      "symbol": "dumpSeat",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/server/sv_crewseat_base.lua",
+      "line": 105,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/sh_ace_armor_behaviors.lua",
+      "line": 469,
+      "message": "recursive function ImpactRandom needs a finite runtime termination contract",
+      "symbol": "ImpactRandom",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_ace_armor_behaviors.lua",
+      "line": 508,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_ace_armor_behaviors.lua",
+      "line": 553,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/acf/shared/sh_ace_armor_behaviors.lua",
+      "line": 553,
+      "message": "timer 'ACE_ERA_Reset' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/acf/shared/sh_ace_armor_behaviors.lua",
+      "line": 553,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/sh_ace_functions.lua",
+      "line": 1159,
+      "message": "recursive function consider needs a finite runtime termination contract",
+      "symbol": "consider",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/sh_ace_functions.lua",
+      "line": 1407,
+      "message": "recursive function add needs a finite runtime termination contract",
+      "symbol": "add",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_ace_functions.lua",
+      "line": 479,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/acf/shared/sh_ace_functions.lua",
+      "line": 479,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_ace_functions.lua",
+      "line": 491,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_acfm_roundinject.lua",
+      "line": 182,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/acf/shared/sh_acfm_roundinject.lua",
+      "line": 182,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_acfm_roundinject.lua",
+      "line": 183,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/acf/shared/sh_acfm_roundinject.lua",
+      "line": 183,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/sh_acfm_roundinject.lua",
+      "line": 184,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/acf/shared/sh_acfm_roundinject.lua",
+      "line": 184,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/armor/modular_legacy_profiles.lua",
+      "line": 40,
+      "message": "recursive function CommonResolverConfig needs a finite runtime termination contract",
+      "symbol": "CommonResolverConfig",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/compatibility/cppiCompatibility.lua",
+      "line": 1,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/fuses/c_radio.lua",
+      "line": 83,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/fuses/e_plunging.lua",
+      "line": 73,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/fuses/f_overshoot.lua",
+      "line": 49,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/c_antimissile.lua",
+      "line": 36,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/d_infrared.lua",
+      "line": 49,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/e_laser.lua",
+      "line": 28,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/f_radar.lua",
+      "line": 46,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/g_gps.lua",
+      "line": 29,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/h_antiradiation.lua",
+      "line": 41,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/i_radarsemi.lua",
+      "line": 41,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/j_topattackir.lua",
+      "line": 53,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/k_beamrider.lua",
+      "line": 28,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/l_straightrunning.lua",
+      "line": 31,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/m_acoustic_spiral.lua",
+      "line": 48,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/m_acoustic_straight.lua",
+      "line": 45,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/n_gps_terrain_avoiding.lua",
+      "line": 31,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/guidances/o_command.lua",
+      "line": 28,
+      "message": "recursive function this:Configure needs a finite runtime termination contract",
+      "symbol": "this:Configure",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/rounds/roundclusterap.lua",
+      "line": 209,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/rounds/roundclusterhe.lua",
+      "line": 230,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/acf/shared/rounds/roundclusterheat.lua",
+      "line": 301,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/rounds/roundheat.lua",
+      "line": 307,
+      "message": "recursive function Round.pierceeffect needs a finite runtime termination contract",
+      "symbol": "Round.pierceeffect",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/rounds/roundheatfs.lua",
+      "line": 307,
+      "message": "recursive function Round.pierceeffect needs a finite runtime termination contract",
+      "symbol": "Round.pierceeffect",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/acf/shared/rounds/roundtheat.lua",
+      "line": 399,
+      "message": "recursive function Round.pierceeffect needs a finite runtime termination contract",
+      "symbol": "Round.pierceeffect",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/autorun/ace_legacy_convars.lua",
+      "line": 93,
+      "message": "recursive function setValue needs a finite runtime termination contract",
+      "symbol": "setValue",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/autorun/ace_legacy_convars.lua",
+      "line": 120,
+      "message": "recursive function bridgeList needs a finite runtime termination contract",
+      "symbol": "bridgeList",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/autorun/ace_lib_inherit.lua",
+      "line": 50,
+      "message": "recursive function new_class:instanceof needs a finite runtime termination contract",
+      "symbol": "new_class:instanceof",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/autorun/acf_globals.lua",
+      "line": 53,
+      "message": "recursive function RemoveCompatibilityView needs a finite runtime termination contract",
+      "symbol": "RemoveCompatibilityView",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/acf_globals.lua",
+      "line": 582,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/acf_globals.lua",
+      "line": 655,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/autorun/acf_globals.lua",
+      "line": 655,
+      "message": "timer 'ACE_Wind' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/client/cl_acfm_menuinject.lua",
+      "line": 299,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/autorun/client/cl_acfm_menuinject.lua",
+      "line": 299,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/client/cl_acfm_menuinject.lua",
+      "line": 308,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/client/cl_acfm_menuinject.lua",
+      "line": 379,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/autorun/client/cl_acfm_menuinject.lua",
+      "line": 379,
+      "message": "timer 'FindACEMenuPanel' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_POSSIBLY_UNBOUNDED_LOOP",
+      "path": "lua/autorun/server/duplicatorDeny.lua",
+      "line": 9,
+      "message": "while true loop needs a visible cap, break condition, or allowlist reason",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/server/sv_acf_missiles.lua",
+      "line": 242,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/autorun/server/sv_acf_missiles.lua",
+      "line": 242,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/autorun/server/sv_acf_missiles.lua",
+      "line": 251,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_debris.lua",
+      "line": 29,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_crewseat_driver/init.lua",
+      "line": 121,
+      "message": "recursive function ENT:BuildDupeInfo needs a finite runtime termination contract",
+      "symbol": "ENT:BuildDupeInfo",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_crewseat_driver/init.lua",
+      "line": 128,
+      "message": "recursive function ENT:ApplyDupeInfo needs a finite runtime termination contract",
+      "symbol": "ENT:ApplyDupeInfo",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_crewseat_driver/init.lua",
+      "line": 200,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/entities/ace_crewseat_driver/init.lua",
+      "line": 200,
+      "message": "timer 'CrewDie' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_crewseat_gunner/init.lua",
+      "line": 215,
+      "message": "recursive function ENT:BuildDupeInfo needs a finite runtime termination contract",
+      "symbol": "ENT:BuildDupeInfo",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_crewseat_gunner/init.lua",
+      "line": 222,
+      "message": "recursive function ENT:ApplyDupeInfo needs a finite runtime termination contract",
+      "symbol": "ENT:ApplyDupeInfo",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_crewseat_gunner/init.lua",
+      "line": 190,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_TEARDOWN",
+      "path": "lua/entities/ace_crewseat_gunner/init.lua",
+      "line": 190,
+      "message": "timer 'CrewDie' has no obvious timer.Remove teardown in the same file",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_crewseat_loader/init.lua",
+      "line": 215,
+      "message": "recursive function ENT:BuildDupeInfo needs a finite runtime termination contract",
+      "symbol": "ENT:BuildDupeInfo",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_crewseat_loader/init.lua",
+      "line": 222,
+      "message": "recursive function ENT:ApplyDupeInfo needs a finite runtime termination contract",
+      "symbol": "ENT:ApplyDupeInfo",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_ecm/cl_init.lua",
+      "line": 5,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_explosive/init.lua",
+      "line": 167,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_explosive_prebuilt/init.lua",
+      "line": 153,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_flare/init.lua",
+      "line": 34,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_mine/init.lua",
+      "line": 40,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_mine/init.lua",
+      "line": 79,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_missile/init.lua",
+      "line": 13,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_missile/init.lua",
+      "line": 656,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_rwr_dir/cl_init.lua",
+      "line": 5,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_rwr_sphere/cl_init.lua",
+      "line": 5,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_scalability/cl_init.lua",
+      "line": 99,
+      "message": "recursive function CreatePropVisualScale needs a finite runtime termination contract",
+      "symbol": "CreatePropVisualScale",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_scalability/cl_init.lua",
+      "line": 147,
+      "message": "recursive function ENT:EnableMatrix needs a finite runtime termination contract",
+      "symbol": "ENT:EnableMatrix",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_scalability/cl_init.lua",
+      "line": 163,
+      "message": "recursive function ENT:DisableMatrix needs a finite runtime termination contract",
+      "symbol": "ENT:DisableMatrix",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_scalability/init.lua",
+      "line": 167,
+      "message": "recursive function ENT:OnDuplicated needs a finite runtime termination contract",
+      "symbol": "ENT:OnDuplicated",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_scalability/init.lua",
+      "line": 181,
+      "message": "recursive function ENT:PostEntityPaste needs a finite runtime termination contract",
+      "symbol": "ENT:PostEntityPaste",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_scalability/init.lua",
+      "line": 147,
+      "message": "timer.Create should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_searchradar/cl_init.lua",
+      "line": 5,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_slammine/init.lua",
+      "line": 103,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 446,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 446,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 554,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 565,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 582,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 582,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 588,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/ace_sonar/init.lua",
+      "line": 711,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_trackingradar/cl_init.lua",
+      "line": 5,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/ace_vheat_source/cl_init.lua",
+      "line": 5,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_ammo/init.lua",
+      "line": 876,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/entities/acf_ammo/init.lua",
+      "line": 876,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_ammo/init.lua",
+      "line": 882,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_ammo/init.lua",
+      "line": 933,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_ammo/init.lua",
+      "line": 962,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/entities/acf_ammo/init.lua",
+      "line": 962,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_engine/init.lua",
+      "line": 1070,
+      "message": "recursive function ENT:PreEntityCopy needs a finite runtime termination contract",
+      "symbol": "ENT:PreEntityCopy",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_engine/init.lua",
+      "line": 1126,
+      "message": "recursive function ENT:PostEntityPaste needs a finite runtime termination contract",
+      "symbol": "ENT:PostEntityPaste",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_engine/init.lua",
+      "line": 1132,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_explosive/init.lua",
+      "line": 200,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_fueltank/init.lua",
+      "line": 136,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gearbox/init.lua",
+      "line": 496,
+      "message": "recursive function ENT:Calc needs a finite runtime termination contract",
+      "symbol": "ENT:Calc",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gearbox/init.lua",
+      "line": 606,
+      "message": "recursive function ENT:Act needs a finite runtime termination contract",
+      "symbol": "ENT:Act",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gearbox/init.lua",
+      "line": 846,
+      "message": "recursive function ENT:PreEntityCopy needs a finite runtime termination contract",
+      "symbol": "ENT:PreEntityCopy",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gearbox/init.lua",
+      "line": 874,
+      "message": "recursive function ENT:PostEntityPaste needs a finite runtime termination contract",
+      "symbol": "ENT:PostEntityPaste",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_gearbox/init.lua",
+      "line": 880,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gun/cl_init.lua",
+      "line": 8,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gun/cl_init.lua",
+      "line": 38,
+      "message": "recursive function ENT:Think needs a finite runtime termination contract",
+      "symbol": "ENT:Think",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 1185,
+      "message": "recursive function ENT:PreEntityCopy needs a finite runtime termination contract",
+      "symbol": "ENT:PreEntityCopy",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 1215,
+      "message": "recursive function ENT:PostEntityPaste needs a finite runtime termination contract",
+      "symbol": "ENT:PostEntityPaste",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 322,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 535,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 535,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 596,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 596,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 1030,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 1168,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/entities/acf_gun/init.lua",
+      "line": 1168,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_missileradar/cl_init.lua",
+      "line": 8,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_missileradar/init.lua",
+      "line": 24,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_rack/cl_init.lua",
+      "line": 9,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_rack/init.lua",
+      "line": 35,
+      "message": "recursive function ENT:Initialize needs a finite runtime termination contract",
+      "symbol": "ENT:Initialize",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_rack/init.lua",
+      "line": 807,
+      "message": "recursive function ENT:PreEntityCopy needs a finite runtime termination contract",
+      "symbol": "ENT:PreEntityCopy",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/acf_rack/init.lua",
+      "line": 829,
+      "message": "recursive function ENT:PostEntityPaste needs a finite runtime termination contract",
+      "symbol": "ENT:PostEntityPaste",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/entities/gmod_wire_expression2/core/custom/acf.lua",
+      "line": 167,
+      "message": "recursive function searchForGearboxLinks needs a finite runtime termination contract",
+      "symbol": "searchForGearboxLinks",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/armor_spall_corpus.lua",
+      "line": 9,
+      "message": "recursive function resolveSpall needs a finite runtime termination contract",
+      "symbol": "resolveSpall",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/general_use_contracts.lua",
+      "line": 1,
+      "message": "recursive function assertRegistryEntries needs a finite runtime termination contract",
+      "symbol": "assertRegistryEntries",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/live_armor_scenarios.lua",
+      "line": 202,
+      "message": "recursive function writeRun needs a finite runtime termination contract",
+      "symbol": "writeRun",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/registries.lua",
+      "line": 1,
+      "message": "recursive function countEntries needs a finite runtime termination contract",
+      "symbol": "countEntries",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/spall_rubber.lua",
+      "line": 48,
+      "message": "recursive function withSuccessfulArmorRoll needs a finite runtime termination contract",
+      "symbol": "withSuccessfulArmorRoll",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/spall_rubber.lua",
+      "line": 143,
+      "message": "recursive function captureFor needs a finite runtime termination contract",
+      "symbol": "captureFor",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/tests/ace/spall_rubber.lua",
+      "line": 279,
+      "message": "recursive function expectedEnergy needs a finite runtime termination contract",
+      "symbol": "expectedEnergy",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/gmod_tool/stools/acearmorprop.lua",
+      "line": 151,
+      "message": "recursive function safeNumber needs a finite runtime termination contract",
+      "symbol": "safeNumber",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/gmod_tool/stools/acearmorprop.lua",
+      "line": 714,
+      "message": "recursive function addPointsLine needs a finite runtime termination contract",
+      "symbol": "addPointsLine",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/gmod_tool/stools/acechaircam.lua",
+      "line": 30,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_base/cl_ace_spawnmenu.lua",
+      "line": 5,
+      "message": "recursive function createSpawnIcon needs a finite runtime termination contract",
+      "symbol": "createSpawnIcon",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_base/init.lua",
+      "line": 133,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_base/shared.lua",
+      "line": 109,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_ENTITY_CAPTURE",
+      "path": "lua/weapons/weapon_ace_base/shared.lua",
+      "line": 109,
+      "message": "timer callback appears to capture entity-like state without an IsValid check in the callback window",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_flaregun/shared.lua",
+      "line": 44,
+      "message": "recursive function increaseDrag needs a finite runtime termination contract",
+      "symbol": "increaseDrag",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_flaregun/shared.lua",
+      "line": 49,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_grenade/shared.lua",
+      "line": 54,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/weapons/weapon_ace_grenade/shared.lua",
+      "line": 54,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_grenade/shared.lua",
+      "line": 56,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_javelin/shared.lua",
+      "line": 86,
+      "message": "recursive function SWEP:SetupDataTables needs a finite runtime termination contract",
+      "symbol": "SWEP:SetupDataTables",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_javelin/shared.lua",
+      "line": 544,
+      "message": "recursive function SWEP:Holster needs a finite runtime termination contract",
+      "symbol": "SWEP:Holster",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 199,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 275,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 291,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 291,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 295,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 406,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_minedetector/init.lua",
+      "line": 585,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_minedetector/shared.lua",
+      "line": 118,
+      "message": "recursive function SWEP:SetupDataTables needs a finite runtime termination contract",
+      "symbol": "SWEP:SetupDataTables",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_minedetector/shared.lua",
+      "line": 237,
+      "message": "recursive function AddMine needs a finite runtime termination contract",
+      "symbol": "AddMine",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_portablemortar/shared.lua",
+      "line": 192,
+      "message": "recursive function SWEP:SetupDataTables needs a finite runtime termination contract",
+      "symbol": "SWEP:SetupDataTables",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_slam/shared.lua",
+      "line": 67,
+      "message": "recursive function SWEP:SetupDataTables needs a finite runtime termination contract",
+      "symbol": "SWEP:SetupDataTables",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_smokegrenade/shared.lua",
+      "line": 54,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_SELF_RESCHEDULE",
+      "path": "lua/weapons/weapon_ace_smokegrenade/shared.lua",
+      "line": 54,
+      "message": "timer callback appears to reschedule timer.Simple work",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_TIMER_CALLBACK_SUBSTITUTE",
+      "path": "lua/weapons/weapon_ace_smokegrenade/shared.lua",
+      "line": 56,
+      "message": "timer.Simple should be audited against lifecycle/event callbacks",
+      "symbol": null,
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_stinger/shared.lua",
+      "line": 85,
+      "message": "recursive function SWEP:SetupDataTables needs a finite runtime termination contract",
+      "symbol": "SWEP:SetupDataTables",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_stinger/shared.lua",
+      "line": 499,
+      "message": "recursive function SWEP:Holster needs a finite runtime termination contract",
+      "symbol": "SWEP:Holster",
+      "severity": "warning"
+    },
+    {
+      "rule_id": "ACE_RECURSION",
+      "path": "lua/weapons/weapon_ace_xm25/shared.lua",
+      "line": 69,
+      "message": "recursive function SWEP:SetupDataTables needs a finite runtime termination contract",
+      "symbol": "SWEP:SetupDataTables",
+      "severity": "warning"
+    }
+  ]
+}
