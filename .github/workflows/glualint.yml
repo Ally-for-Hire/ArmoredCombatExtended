@@ -9,12 +9,18 @@ on:
       - '!lua/entities/gmod_wire_expression2/**'
       - '.glualint.json'
       - '.github/workflows/glualint.yml'
+      - 'tests/**'
+      - 'artifacts/**'
+      - 'tools/**'
   pull_request:
     paths:
       - 'lua/**'
       - '!lua/entities/gmod_wire_expression2/**'
       - '.glualint.json'
       - '.github/workflows/glualint.yml'
+      - 'tests/**'
+      - 'artifacts/**'
+      - 'tools/**'
 
 permissions:
   contents: read
