@@ -40,6 +40,7 @@ local V = {
 list.Set( "Vehicles", "ACE_pilotseat", V )
 
 -- Keep old dupes using the former ACF vehicle key without adding a duplicate spawn-menu entry.
+<<<<<<< HEAD
 local Vehicles = list.GetForEdit( "Vehicles" )
 local VehiclesMeta = getmetatable( Vehicles ) or {}
 local VehiclesIndex = VehiclesMeta.__index
@@ -49,3 +50,5 @@ VehiclesMeta.__index = function( self, key )
 	if istable( VehiclesIndex ) then return VehiclesIndex[ key ] end
 end
 setmetatable( Vehicles, VehiclesMeta )
+=======
+>>>>>>> 48df9c192110cba778dca44f37f845af83f2276d

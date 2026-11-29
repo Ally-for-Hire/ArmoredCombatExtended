@@ -7,7 +7,7 @@ include("acf/shared/sh_ace_points_model.lua")
 AddCSLuaFile("acf/shared/sh_ace_manufacturing.lua")
 include("acf/shared/sh_ace_manufacturing.lua")
 
-local floor, Clamp = math.floor, math.Clamp
+local floor, Clamp, min = math.floor, math.Clamp, math.min
 
 -- returns last parent in chain, which has physics
 function ACE_GetPhysicalParent( obj )
@@ -816,6 +816,18 @@ if SERVER then
 			return Start + 1
 		end
 	end
+
+	local ACE_mID_Index = 0
+
+	function ACE_AssignMissileUniqueID(Missile) --Assigns a unique ID to a missile
+		Missile.MissileID = ACE_mID_Index
+
+		ACE_mID_Index = ACE_mID_Index + 1
+
+		if ACE_mID_Index > 1000 then
+			ACE_mID_Index = 0
+		end
+	end
 end
 
 -- ============================================================
@@ -1500,4 +1512,14 @@ function ACE_GetEntPoints(ent)
 
 	local scale = (ACE.PointsModel and ACE.PointsModel.Scale) or 1
 	return (tonumber(ent.ACEPoints) or 0) * scale
+end
+
+if CLIENT then
+	function ACE.ScreenShake(pos, amplitude, frequency, duration, radius, airshake)
+		amplitude = min(amplitude, 200)
+		frequency = Clamp(frequency, 5, 40)
+		duration = min(duration, 5)
+
+		util.ScreenShake(pos, amplitude, frequency, duration, radius, airshake)
+	end
 end

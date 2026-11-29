@@ -5,6 +5,7 @@ local ACECompatibilityView = not ACFAddonInstalled and (ACF == nil or rawget(ACF
 ACF = ACF or {}
 
 ACE               = ACE or {}
+local InstalledLegacyGlobals = {}
 
 -- Resolve the remaining legacy function symbols through ACE. without copying
 -- them into new globals. This keeps existing extensions working while callers
@@ -42,6 +43,18 @@ end
 
 ACE.LegacyCompatibility = ACECompatibilityView
 
+-- Exposed so files that are include()'d later (e.g. sh_ace_loader.lua) can
+-- install legacy globals themselves, ahead of any content they in turn load.
+-- This must exist before anything that might load third-party content packs
+-- still calling pre-rename ACF_ names directly.
+function ACE_InstallLegacyGlobal(name, implementation)
+    if not ACE.LegacyCompatibility then return end
+    if rawget(_G, name) == nil and implementation ~= nil then
+        rawset(_G, name, implementation)
+        InstalledLegacyGlobals[name] = implementation
+    end
+end
+
 function ACE_RunLegacyHook(Name, ...)
     if ACE.LegacyCompatibility then
         return hook.Run(Name, ...)
@@ -56,6 +69,10 @@ local function RemoveCompatibilityView()
     ACE.LegacyCompatibility = false
     rawset(ACF, "__ACECompatibilityView", nil)
     setmetatable(ACF, nil)
+
+    for name, value in pairs(InstalledLegacyGlobals) do
+        if rawget(_G, name) == value then rawset(_G, name, nil) end
+    end
 end
 
 hook.Add("ACE_OnLoadAddon", "ACE_RemoveCompatibilityView", RemoveCompatibilityView)
@@ -338,7 +355,7 @@ if SERVER then
 
     -- Spalling
     CreateConVar("ace_spalling", 1, FCVAR_ARCHIVE)
-    CreateConVar("ace_spalling_multipler", 1, FCVAR_ARCHIVE)
+    CreateConVar("ace_spalling_multiplier", 1, FCVAR_ARCHIVE)
 
     -- Scaled Explosions
     CreateConVar("ace_explosions_scaled_he_max", 100, FCVAR_ARCHIVE)
@@ -360,7 +377,7 @@ if SERVER then
             ACE.AmmoMod = 1 * math.max(New, 0.01)
         elseif CVar == "ace_spalling" then
             ACE.Spalling = math.floor(math.Clamp(New, 0, 1))
-        elseif CVar == "ace_spalling_multipler" then
+        elseif CVar == "ace_spalling_multiplier" then
             ACE.SpallMult = math.Clamp(New, 1, 5)
         elseif CVar == "ace_gunfire" then
             ACE.GunfireEnabled = tobool( New )
@@ -395,7 +412,7 @@ cvars.AddChangeCallback("ace_healthmod", ACE_CVarChangeCallback)
 cvars.AddChangeCallback("ace_armormod", ACE_CVarChangeCallback)
 cvars.AddChangeCallback("ace_ammomod", ACE_CVarChangeCallback)
 cvars.AddChangeCallback("ace_spalling", ACE_CVarChangeCallback)
-cvars.AddChangeCallback("ace_spalling_multipler", ACE_CVarChangeCallback)
+cvars.AddChangeCallback("ace_spalling_multiplier", ACE_CVarChangeCallback)
 cvars.AddChangeCallback("ace_gunfire", ACE_CVarChangeCallback)
 cvars.AddChangeCallback("ace_debris_lifetime", ACE_CVarChangeCallback)
 cvars.AddChangeCallback("ace_debris_children", ACE_CVarChangeCallback)
@@ -415,7 +432,7 @@ local startupSync = {
     "ace_armormod",
     "ace_ammomod",
     "ace_spalling",
-    "ace_spalling_multipler",
+    "ace_spalling_multiplier",
     "ace_gunfire",
     "ace_debris_lifetime",
     "ace_debris_children",
@@ -485,7 +502,7 @@ if SERVER then
     include("acf/server/sv_legality.lua")
     include("acf/server/sv_acfpermission.lua")
     include("acf/server/sv_contraptionlegality.lua")
-
+    include("acf/server/sv_adminsettings.lua")
     AddCSLuaFile("acf/client/cl_acfballistics.lua")
     AddCSLuaFile("acf/client/cl_acemenu_gui.lua")
     AddCSLuaFile("acf/client/cl_acfrender.lua")
@@ -677,13 +694,28 @@ ACE.MarkArmorDirty = ACE_MarkArmorDirty
 
 -- The unchanged adapters still call these legacy global entry points. Preserve
 -- an independently loaded ACF implementation, otherwise route them to ACE.
+--
+-- Note: ACF_DefineEngine/DefineGearbox/DefineFuelTankSize are installed
+-- earlier, from within sh_ace_loader.lua, before its folder-scan loop
+-- include()'s third-party content packs that may call those names directly.
+-- See the ACE_InstallLegacyGlobal calls there.
 if ACECompatibilityView then
-    ACF_CalcArmor = ACF_CalcArmor or ACE_CalcArmor
-    ACF_Check = ACF_Check or ACE_Check
-    ACF_CheckClips = ACF_CheckClips or ACE_CheckClips
-    ACF_GetHitAngle = ACF_GetHitAngle or ACE_GetHitAngle
-    ACF_GetLinkedWheels = ACF_GetLinkedWheels or ACE_GetLinkedWheels
-    ACF_SendNotify = ACF_SendNotify or ACE_SendNotify
+    local LegacyGlobals = {
+        ACF_CalcArmor = ACE_CalcArmor,
+        ACF_Check = ACE_Check,
+        ACF_CheckClips = ACE_CheckClips,
+        ACF_GetHitAngle = ACE_GetHitAngle,
+        ACF_GetLinkedWheels = ACE_GetLinkedWheels,
+        ACF_SendNotify = ACE_SendNotify,
+        ACF_GetPhysicalParent = ACE_GetPhysicalParent,
+        ACF_Kinetic = ACE_Kinetic,
+        ACF_MuzzleVelocity = ACE_MuzzleVelocity,
+        ACF_HE = ACE_HE
+    }
+
+    for name, implementation in pairs(LegacyGlobals) do
+        ACE_InstallLegacyGlobal(name, implementation)
+    end
 end
 
 AddCSLuaFile("autorun/acf_missile/folder.lua")

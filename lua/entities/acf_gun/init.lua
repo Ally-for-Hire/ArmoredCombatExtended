@@ -45,7 +45,12 @@ local function GetGunReloadTime(Gun, BulletData, RoFMul)
 
 	if CanUseLoader then
 		local CrewReload = Loader.Stamina / 100
-		return math.Clamp(LowestReloadTime / CrewReload, LowestReloadTime, DefaultReloadTime), Loader
+		-- Crew stamina scales the reload down toward the fire-rate floor, but that floor is a hard
+		-- minimum: a ROFLimit (or undersized ammo) slower than the shell's physical reload leaves
+		-- LowestReloadTime > DefaultReloadTime, so the upper bound is raised to LowestReloadTime to
+		-- keep the clamp band from inverting -- otherwise the loader would fire past the set cap.
+		local SlowestReloadTime = math.max(LowestReloadTime, DefaultReloadTime)
+		return math.Clamp(LowestReloadTime / CrewReload, LowestReloadTime, SlowestReloadTime), Loader
 	end
 
 	return math.max(DefaultReloadTime, LowestReloadTime)
@@ -995,16 +1000,19 @@ do
 
 				self:MuzzleEffect( MuzzlePos, MuzzleVec )
 
-				local GPos = self:GetPos()
-				local TestVel = self:WorldToLocal(ACE_GetPhysicalParent(self):GetVelocity() + GPos)
+				local Parent = ACE_GetPhysicalParent(self)
+				local ParentVelocity = IsValid(Parent) and Parent:GetVelocity() or vector_origin
 
-				--Traceback component
-				TestVel = self:LocalToWorld(Vector(math.max(TestVel.x,-0.1),TestVel.y,TestVel.z)) - GPos
-
-				self.BulletData.Pos = MuzzlePos + TestVel * self.DeltaTime * 5 --Less clipping on fast vehicles, especially moving perpindicular since traceback doesnt compensate for that. A multiplier of 3 is semi-reliable. A multiplier of 5 guarentees it doesnt happen.
-				self.BulletData.Flight = ShootVec * self.BulletData.MuzzleVel * 39.37 + TestVel
+				-- The projectile must start at the physical muzzle. Ballistics adds traceback
+				-- compensation while tracing, so shifting this origin by vehicle motion is incorrect.
+				self.BulletData.Pos = MuzzlePos
+				self.BulletData.Flight = ShootVec * self.BulletData.MuzzleVel * 39.37 + ParentVelocity
 				self.BulletData.Owner = self.User
 				self.BulletData.Gun = self
+
+				local Contraption = self:CFW_GetContraption()
+				local BulletFilter = Contraption and Contraption.BulletFilter
+				self.BulletData.Filter = BulletFilter or { self }
 
 				--local Cal = self.Caliber
 
