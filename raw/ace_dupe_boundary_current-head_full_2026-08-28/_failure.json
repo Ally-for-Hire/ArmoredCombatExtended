@@ -1,0 +1,14 @@
+{
+  "schema": "ace.points.groundtruth.failure.v1",
+  "backend": "ACE",
+  "selected_dupe_count": 295,
+  "termination": "timeout_or_early_exit",
+  "sentinels": {
+    "points": "error: lua/autorun/server/ace_points_groundtruth_probe.lua:201: dupe file missing: dupe__people__chiyo__imperial_knight_026"
+  },
+  "last_progress": {
+    "points": "[34.5] dupe dupe__people__chiyo__gladius: pasting 104 ents (35 chips stripped)"
+  },
+  "process_exit_code": null,
+  "console_log": "C:/Users/dabes/gmodds/server\\garrysmod\\console.log"
+}

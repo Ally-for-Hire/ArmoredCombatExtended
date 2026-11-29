@@ -1,0 +1,20 @@
+dupe batch: 295 entries (manifest inventory=3077 excluded_older=2782 ambiguous=0); 0 missing; 17 exact-content duplicate groups
+  duplicate content retained: 1000-3000, dupe__public_dupes__pt76_final_public
+  duplicate content retained: 10000-11000, dupe__public_dupes__vt4a1
+  duplicate content retained: 13000-16000, dupe__people__rdc__leclerc
+  duplicate content retained: 2000to4000, dupe__public_dupes__bobbington
+  duplicate content retained: 4000-6000_2, dupe__public_dupes__m60a1_public
+  duplicate content retained: 6000-8000, dupe__ifv1__21a_updated_lead
+  duplicate content retained: 9000-11000, dupe__people__ed__ed_cattb__2_8_initial_conversion__8_notsolid_added, dupe__people__ed__ed_cattb__9_initially_converted, dupe__people__ed__ed_cattb__releases__cattb_initialconversion
+  duplicate content retained: dupe__ifv1__fv8_40_v317, dupe__pre_2026__fv8_40__315_modernization__317
+  duplicate content retained: dupe__people__chiyo__itpsv_93, dupe__pre_2024__itpsv__itpsv_93
+  duplicate content retained: dupe__people__doitsu__aj37, dupe__pre_2024__dootsy_aj37__26
+  duplicate content retained: dupe__people__ed__ed_cattb__cattb_finished_fully, dupe__people__ed__ed_cattb__releases__cattb_finished_fully
+  duplicate content retained: dupe__pre_2024__competitive__cas_chally2__v34, dupe__pre_2024__old_challenger_custom
+  duplicate content retained: dupe__pre_2024__cv90120, dupe__pre_2024__cv90120_based_light_tank__lighttank__101
+  duplicate content retained: dupe__pre_2024__pure_testbed__ace_armor_abuser__20, dupe__pre_2024__pure_testbed__ace_armor_abuser__point_system_abuser_9000_v21
+  duplicate content retained: dupe__pre_2026__fv8_40__advanced_systems__269_from_starfall_aimer_to_main_270, dupe__pre_2026__fv8_40__advanced_systems__starfall_aimer__268_to_advanced_systems_269
+  duplicate content retained: dupe__pre_2026__omt11_105__86_functionality__135, dupe__pre_2026__omt11_105__86_functionality__mt11_105_functionality_vers135
+  duplicate content retained: dupe__pre_2026__omt12_test__turret__58, dupe__pre_2026__omt12_test__turret__mt12_turret_vers58
+wrote selected/excluded audit manifest: raw\ace_dupe_boundary_current-head_full_2026-08-28\_dupe_manifest.json
+launching srcds (steals focus once); 295 dupes + AdvDupe2 boundary-only
