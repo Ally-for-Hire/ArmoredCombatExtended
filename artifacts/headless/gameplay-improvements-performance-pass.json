@@ -1,0 +1,1102 @@
+{
+  "ace_loaded": true,
+  "ace_path": "C:\\Users\\dabes\\Documents\\ACE-general-use-suite",
+  "benches": [
+    {
+      "count": 100,
+      "last": 0.006204901265637532,
+      "max_us": 61.1,
+      "mean_us": 1.969,
+      "min_us": 9.2,
+      "name": "armor_resolution_rubber",
+      "p50_us": 1,
+      "p95_us": 2.6,
+      "total_ms": 0.1969
+    },
+    {
+      "calls": 1,
+      "elapsed_ms": 0.0773,
+      "errors": 0,
+      "found": 97,
+      "name": "he_find_96_targets",
+      "targets": 96
+    },
+    {
+      "calls": 1,
+      "elapsed_ms": 1.0896,
+      "errors": 0,
+      "name": "he_96_targets",
+      "targets": 96
+    },
+    {
+      "calls": 1,
+      "elapsed_ms": 0.0689,
+      "errors": 0,
+      "kill": false,
+      "name": "apfsds_round_impact_20mm",
+      "penetrated": false
+    },
+    {
+      "calls": 1000,
+      "elapsed_ms": 228.7892,
+      "errors": 0,
+      "hit_angle": 0.019782341029446364,
+      "iterations": 1000,
+      "name": "penetration_spall_core",
+      "ricochet_x": -0.9999999403953552,
+      "shockwave_calls": 1000,
+      "spall_trace_calls": 167000,
+      "trace_hull_calls": 4000
+    },
+    {
+      "calls": 1000,
+      "created": 1000,
+      "elapsed_ms": 3.1536,
+      "errors": 0,
+      "iterations": 1000,
+      "name": "ballistics_registry_contract"
+    },
+    {
+      "calls": 1000,
+      "elapsed_ms": 1.0971,
+      "errors": 0,
+      "iterations": 1000,
+      "name": "cppi_fallback_contract"
+    },
+    {
+      "calls": 41000,
+      "errors": 0,
+      "finite_results": 41000,
+      "functions": {
+        "ACE.Points.ChargeEntCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.2661,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.PropArmor": {
+          "calls": 1000,
+          "elapsed_ms": 0.7732,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CalcArmor": {
+          "calls": 1000,
+          "elapsed_ms": 0.0644,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CalcCurve": {
+          "calls": 1000,
+          "elapsed_ms": 0.2988,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CalcEnginePerformanceData": {
+          "calls": 1000,
+          "elapsed_ms": 10.1629,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CalcPenetration": {
+          "calls": 1000,
+          "elapsed_ms": 0.2789,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckAmmo": {
+          "calls": 1000,
+          "elapsed_ms": 0.0709,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckEngine": {
+          "calls": 1000,
+          "elapsed_ms": 0.0633,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckFuelTank": {
+          "calls": 1000,
+          "elapsed_ms": 0.0642,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckGearbox": {
+          "calls": 1000,
+          "elapsed_ms": 0.0632,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckGun": {
+          "calls": 1000,
+          "elapsed_ms": 0.0597,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckMaterial": {
+          "calls": 1000,
+          "elapsed_ms": 0.052,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckRack": {
+          "calls": 1000,
+          "elapsed_ms": 0.0609,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_CheckRound": {
+          "calls": 1000,
+          "elapsed_ms": 0.0811,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_ClearArmorPointCache": {
+          "calls": 1000,
+          "elapsed_ms": 0.2669,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoBlastMass": {
+          "calls": 1000,
+          "elapsed_ms": 0.2067,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoCookoffAmmoCount": {
+          "calls": 1000,
+          "elapsed_ms": 0.0783,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoCookoffBlastMass": {
+          "calls": 1000,
+          "elapsed_ms": 0.2373,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoCookoffClass": {
+          "calls": 1000,
+          "elapsed_ms": 0.0459,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoCookoffPropScale": {
+          "calls": 1000,
+          "elapsed_ms": 0.0627,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoCookoffStorageScale": {
+          "calls": 1000,
+          "elapsed_ms": 0.0861,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoGunClass": {
+          "calls": 1000,
+          "elapsed_ms": 0.1991,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetAmmoMaxPen": {
+          "calls": 1000,
+          "elapsed_ms": 0.202,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetArmorPoints": {
+          "calls": 1000,
+          "elapsed_ms": 2.4485,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetConfigurableName": {
+          "calls": 1000,
+          "elapsed_ms": 0.1279,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetCrewSeatPointCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.2846,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetEntPoints": {
+          "calls": 1000,
+          "elapsed_ms": 0.2292,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetMaterialData": {
+          "calls": 1000,
+          "elapsed_ms": 0.1534,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetMaterialName": {
+          "calls": 1000,
+          "elapsed_ms": 0.0458,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetMissileWarheadType": {
+          "calls": 1000,
+          "elapsed_ms": 0.0449,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetPhysicalParent": {
+          "calls": 1000,
+          "elapsed_ms": 0.4308,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_GetSurvivabilityIndex": {
+          "calls": 1000,
+          "elapsed_ms": 1.1529,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_InDist": {
+          "calls": 1000,
+          "elapsed_ms": 0.3244,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_IsAmmoMissileType": {
+          "calls": 1000,
+          "elapsed_ms": 0.2689,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_IsEnt": {
+          "calls": 1000,
+          "elapsed_ms": 0.1083,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_IsGLATGMAmmoType": {
+          "calls": 1000,
+          "elapsed_ms": 0.0497,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_IsMissileEntity": {
+          "calls": 1000,
+          "elapsed_ms": 0.1856,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_IsWireEntity": {
+          "calls": 1000,
+          "elapsed_ms": 0.2696,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_Kinetic": {
+          "calls": 1000,
+          "elapsed_ms": 0.4152,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_MuzzleVelocity": {
+          "calls": 1000,
+          "elapsed_ms": 0.0286,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE_ResolveAmmoType": {
+          "calls": 1000,
+          "elapsed_ms": 0.4807,
+          "errors": 0,
+          "finite_results": 1000
+        }
+      },
+      "iterations": 1000,
+      "name": "shared_ace_helper_contracts"
+    },
+    {
+      "calls": 4000,
+      "client_only": [
+        "ACE_AmmoCapacity",
+        "ACE_AmmoCapacityDisplay",
+        "CreateRealScale",
+        "VerifyScale",
+        "VerifyVector"
+      ],
+      "errors": 0,
+      "fixture": {
+        "caliber": 17.8,
+        "class_type": "missile",
+        "gun_id": "AIM-120 AAM",
+        "gunclass": "AAM"
+      },
+      "functions": {
+        "ACE_PenRanging": {
+          "calls": 1000,
+          "elapsed_ms": 0.8303,
+          "errors": 0,
+          "valid_results": 1000
+        },
+        "ACE_RicoProbability": {
+          "calls": 1000,
+          "elapsed_ms": 0.1487,
+          "errors": 0,
+          "valid_results": 1000
+        },
+        "ACE_RoundBaseGunpowder": {
+          "calls": 1000,
+          "elapsed_ms": 9.1262,
+          "errors": 0,
+          "valid_results": 1000
+        },
+        "ACE_RoundShellCapacity": {
+          "calls": 1000,
+          "elapsed_ms": 0.1566,
+          "errors": 0,
+          "valid_results": 1000
+        }
+      },
+      "iterations": 1000,
+      "name": "shared_round_function_contracts"
+    },
+    {
+      "calls": 20000,
+      "errors": 0,
+      "finite_results": 20000,
+      "functions": {
+        "ACE.Points.ArmorProp": {
+          "calls": 1000,
+          "elapsed_ms": 0.0439,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.BaseRoundCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.3026,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.ChargeCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.5434,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.CrewCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.0274,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.EffectiveMm": {
+          "calls": 1000,
+          "elapsed_ms": 0.0307,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.EngineCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.0343,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.Gate": {
+          "calls": 1000,
+          "elapsed_ms": 0.0277,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.GatePen": {
+          "calls": 1000,
+          "elapsed_ms": 0.1311,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.GuidanceMul": {
+          "calls": 1000,
+          "elapsed_ms": 0.0435,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.GunCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.0327,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.IntrinsicValueMul": {
+          "calls": 1000,
+          "elapsed_ms": 0.0502,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.LethalityPen": {
+          "calls": 1000,
+          "elapsed_ms": 0.1216,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.PostPenMult": {
+          "calls": 1000,
+          "elapsed_ms": 0.1443,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.PostPenParts": {
+          "calls": 1000,
+          "elapsed_ms": 0.2308,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.RackCost": {
+          "calls": 1000,
+          "elapsed_ms": 0.0407,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.RackCostFromRate": {
+          "calls": 1000,
+          "elapsed_ms": 0.025,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.RackRate": {
+          "calls": 1000,
+          "elapsed_ms": 0.0252,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.RateFloor": {
+          "calls": 1000,
+          "elapsed_ms": 0.0226,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.RoundScore": {
+          "calls": 1000,
+          "elapsed_ms": 0.3381,
+          "errors": 0,
+          "finite_results": 1000
+        },
+        "ACE.Points.SustainedRps": {
+          "calls": 1000,
+          "elapsed_ms": 0.0337,
+          "errors": 0,
+          "finite_results": 1000
+        }
+      },
+      "iterations": 1000,
+      "name": "points_model_contracts"
+    },
+    {
+      "calls": 2,
+      "checks": {
+        "cache clear leaves global version stable": {
+          "ok": true
+        },
+        "entity armor cache clears": {
+          "ok": true
+        },
+        "initial armor total finite and positive": {
+          "detail": "634.41507519856",
+          "ok": true
+        },
+        "initial rebuild succeeds": {
+          "detail": "nil",
+          "ok": true
+        },
+        "removal rebuild succeeds": {
+          "detail": "nil",
+          "ok": true
+        },
+        "removal reduces armor total": {
+          "detail": "before=634.41507519856 after=502.23699057366",
+          "ok": true
+        }
+      },
+      "elapsed_ms": 0.5868,
+      "errors": 0,
+      "iterations": 1,
+      "name": "synthetic_points_cache_transitions",
+      "teardown_marked": 4,
+      "teardown_remaining": 0
+    },
+    {
+      "calls": 1000,
+      "can_damage_fast_path": 1000,
+      "clears": 1000,
+      "elapsed_ms": 2.1152,
+      "errors": 0,
+      "grants": 1000,
+      "iterations": 1000,
+      "name": "permission_state_contracts",
+      "safezone_hits": 1000,
+      "safezone_misses": 1000
+    },
+    {
+      "calls": 6000,
+      "errors": 0,
+      "iterations": 1000,
+      "modes": {
+        "battle": {
+          "boolean_results": 1000,
+          "calls": 1000,
+          "elapsed_ms": 0.0135,
+          "errors": 0,
+          "nil_results": 0
+        },
+        "build": {
+          "boolean_results": 1000,
+          "calls": 1000,
+          "elapsed_ms": 0.0231,
+          "errors": 0,
+          "nil_results": 0
+        },
+        "godbased": {
+          "boolean_results": 1000,
+          "calls": 1000,
+          "elapsed_ms": 0.0173,
+          "errors": 0,
+          "nil_results": 0
+        },
+        "none": {
+          "boolean_results": 1000,
+          "calls": 1000,
+          "elapsed_ms": 0.0522,
+          "errors": 0,
+          "nil_results": 0
+        },
+        "safe": {
+          "boolean_results": 1000,
+          "calls": 1000,
+          "elapsed_ms": 0.0127,
+          "errors": 0,
+          "nil_results": 0
+        },
+        "strictbuild": {
+          "boolean_results": 1000,
+          "calls": 1000,
+          "elapsed_ms": 0.0167,
+          "errors": 0,
+          "nil_results": 0
+        }
+      },
+      "name": "permission_mode_callbacks"
+    },
+    {
+      "calls": 6000,
+      "errors": 0,
+      "iterations": 1000,
+      "modes": {
+        "battle": {
+          "calls": 1000,
+          "elapsed_ms": 0.7839,
+          "errors": 0,
+          "nil_results": 0,
+          "numeric_results": 1000
+        },
+        "build": {
+          "calls": 1000,
+          "elapsed_ms": 0.0134,
+          "errors": 0,
+          "nil_results": 1000,
+          "numeric_results": 0
+        },
+        "godbased": {
+          "calls": 1000,
+          "elapsed_ms": 0.0026,
+          "errors": 0,
+          "nil_results": 1000,
+          "numeric_results": 0
+        },
+        "none": {
+          "calls": 1000,
+          "elapsed_ms": 0.0387,
+          "errors": 0,
+          "nil_results": 1000,
+          "numeric_results": 0
+        },
+        "safe": {
+          "calls": 1000,
+          "elapsed_ms": 0.0025,
+          "errors": 0,
+          "nil_results": 1000,
+          "numeric_results": 0
+        },
+        "strictbuild": {
+          "calls": 1000,
+          "elapsed_ms": 0.0026,
+          "errors": 0,
+          "nil_results": 1000,
+          "numeric_results": 0
+        }
+      },
+      "name": "permission_mode_thinks"
+    },
+    {
+      "calls": 10000,
+      "elapsed_ms": 36.813299999998605,
+      "errors": 0,
+      "finite_results": 10000,
+      "iterations": 10000,
+      "name": "direct_calc_damage"
+    },
+    {
+      "calls": 1000,
+      "elapsed_ms": 5.862300000000431,
+      "engine_damage_stubbed": true,
+      "errors": 0,
+      "finite_results": 1000,
+      "health_changed": 1000,
+      "iterations": 1000,
+      "name": "direct_prop_damage_ap"
+    },
+    {
+      "calls": 1000,
+      "elapsed_ms": 0.9614999999989493,
+      "errors": 0,
+      "iterations": 1000,
+      "name": "direct_engine_take_damage"
+    },
+    {
+      "ballistics_stats": {
+        "ActivePeak": 64,
+        "Frames": 1,
+        "Impacts": 0,
+        "TraceCalls": 0,
+        "VisibilityRetries": 0
+      },
+      "count": 1,
+      "last": true,
+      "max_us": 14.1,
+      "mean_us": 14.1,
+      "min_us": 14.1,
+      "name": "scheduler_5000_stale_64_active",
+      "p50_us": 14.1,
+      "p95_us": 14.1,
+      "total_ms": 0.0141
+    },
+    {
+      "ballistics_stats": {
+        "ActivePeak": 64,
+        "Frames": 30,
+        "Impacts": 0,
+        "TraceCalls": 3840,
+        "VisibilityRetries": 0
+      },
+      "bullets_started": 64,
+      "elapsed_ms": 12.331199999998432,
+      "errors": 0,
+      "frames": 30,
+      "name": "bullet_flight",
+      "remaining_before_cleanup": 64
+    },
+    {
+      "calls": 1000,
+      "elapsed_ms": 16.22640000000075,
+      "errors": 0,
+      "iterations": 1000,
+      "kills": 0,
+      "last_hit": {
+        "Continue": true,
+        "Damage": 157.0796,
+        "Kill": false,
+        "Loss": 0.006282691013465365,
+        "Overkill": 3163.1010932881627,
+        "RemainingKinetic": 99371730.89865346,
+        "RemainingPenetration": 993717.3089865346,
+        "Ricochet": false
+      },
+      "name": "round_impact_ap",
+      "penetrations": 1000,
+      "target_health_after": 999842920.4000235
+    }
+  ],
+  "branch_label": "My Garry's Mod Server",
+  "correctness": {
+    "material_stress": {
+      "iterations_per_cell": 1000,
+      "materials": [
+        {
+          "calls": 5000,
+          "elapsed_ms": 5.034800000000672,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "Alum",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 1.0046000000016875,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 1.0359999999991487,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.994699999999682,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 1.0115000000006091,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.9879999999995448,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 3.3388000000016405,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "CHA",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.6640999999980579,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.6647000000015169,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.6757999999997821,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.6783000000005757,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.6559000000017079,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 3.7850999999946566,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "Cer",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.7841000000006204,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.754199999999372,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.744099999998582,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.7585999999975002,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.744099999998582,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 5.154499999999729,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "DU",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.7880000000000109,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.7413000000013881,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.7485000000002628,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 1.1738999999977295,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 1.7028000000003374,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 5.079899999994808,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "ERA",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 1.3697999999990884,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.9255000000010227,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.9966999999981851,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.841699999998724,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.9461999999977877,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 3.683500000001061,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "RHA",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.6495999999991398,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.6673999999975422,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.6575000000026421,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.8651000000021725,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.8438999999995644,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 4.047299999999865,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "Rub",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.7346999999988668,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.7520000000020843,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.749199999997785,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.7703000000027771,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 1.0410999999983517,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 3.8468999999992093,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "Texto",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.8000000000016882,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.7522000000008688,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.7553999999991845,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.7596999999996967,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.779599999997771,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        },
+        {
+          "calls": 5000,
+          "elapsed_ms": 3.305999999998477,
+          "errors": 0,
+          "finite_results": 5000,
+          "material": "Ti",
+          "types": {
+            "AP": {
+              "calls": 1000,
+              "elapsed_ms": 0.6571000000015204,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HE": {
+              "calls": 1000,
+              "elapsed_ms": 0.6623999999995078,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HEAT": {
+              "calls": 1000,
+              "elapsed_ms": 0.6561999999981083,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "HESH": {
+              "calls": 1000,
+              "elapsed_ms": 0.6693999999995981,
+              "errors": 0,
+              "finite_results": 1000
+            },
+            "Spall": {
+              "calls": 1000,
+              "elapsed_ms": 0.6608999999997422,
+              "errors": 0,
+              "finite_results": 1000
+            }
+          }
+        }
+      ],
+      "name": "all_materials_five_impact_types",
+      "totals": {
+        "calls": 45000,
+        "errors": 0,
+        "finite_results": 45000,
+        "materials": 9
+      }
+    },
+    "rubber": {
+      "has_rubber": true,
+      "has_textolite": true,
+      "rubber_loss": 0.006205,
+      "rubber_ok": true,
+      "rubber_overkill": 99.37951,
+      "textolite_loss": 0.185484,
+      "textolite_ok": true,
+      "textolite_overkill": 81.451614
+    }
+  },
+  "errors": [],
+  "has_ballistics_stats": true,
+  "has_post_penetration": true,
+  "label": "gameplay-improvements-performance-pass",
+  "ok": true,
+  "probe_reason": "ok",
+  "time": "2026-08-06T19:17:33Z"
+}
