@@ -1,0 +1,42 @@
+{
+  "ace_loaded": true,
+  "ace_path": "C:\\Users\\dabes\\Documents\\ACE-Workspaces\\ACE-upstream-dev",
+  "benches": [
+    {
+      "name": "he_find_32_targets",
+      "skipped": "excluded from bounded live calibration: ACF_HEFind exceeds window"
+    },
+    {
+      "name": "he_96_targets",
+      "skipped": "excluded from bounded live calibration: ACF_HE exceeds window"
+    },
+    {
+      "name": "apfsds_round_impact_20mm",
+      "skipped": "excluded from bounded live calibration: ACF_RoundImpact exceeds window"
+    },
+    {
+      "name": "scheduler_scan",
+      "skipped": "ACF_ManageBullets missing"
+    }
+  ],
+  "branch_label": "My Garry's Mod Server",
+  "correctness": {
+    "rubber": {
+      "has_rubber": true,
+      "has_textolite": true,
+      "rubber_loss": 0.018615,
+      "rubber_ok": true,
+      "rubber_overkill": 98.13853,
+      "textolite_loss": 0.185484,
+      "textolite_ok": true,
+      "textolite_overkill": 81.451614
+    }
+  },
+  "errors": [],
+  "has_ballistics_stats": true,
+  "has_post_penetration": false,
+  "label": "live-upstream-dev-focused-v3",
+  "ok": true,
+  "probe_reason": "ok",
+  "time": "2026-08-06T06:55:22Z"
+}
